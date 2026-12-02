@@ -143,6 +143,10 @@ class MathArchiveApp {
   // データ読み込み & 保存
   // --------------------------------------------------------
   async loadData() {
+    if (!this.remoteQuestionsMap) {
+      this.remoteQuestionsMap = new Map();
+    }
+
     // 1. 理解度ステータスをロード
     try {
       const storedStatus = localStorage.getItem(STATUS_STORAGE_KEY);
@@ -165,27 +169,45 @@ class MathArchiveApp {
       }
     }
 
-    // 3. questions.json から最新データを取得してマージを試みる（GitHub Pages公開時に他端末の変更を自動反映）
+    // 3. questions.json から最新データを取得してマージを試みる（スマホ・他端末で常に最新の問題を自動反映）
     try {
-      const res = await fetch('questions.json?t=' + Date.now());
+      const res = await fetch('questions.json?t=' + Date.now(), { cache: 'no-store' });
       if (res.ok) {
         const remoteData = await res.json();
         if (Array.isArray(remoteData) && remoteData.length > 0) {
+          this.remoteQuestionsMap.clear();
+          remoteData.forEach(rq => {
+            if (rq && rq.id) {
+              this.remoteQuestionsMap.set(rq.id, rq.updatedAt || rq.createdAt || '');
+            }
+          });
+
           if (!localQuestions) {
             this.questions = remoteData;
           } else {
-            // リモートとローカルをIDベースで新しい方を優先マージ
-            const map = new Map();
-            localQuestions.forEach(q => map.set(q.id, q));
-            remoteData.forEach(rq => {
-              const existing = map.get(rq.id);
-              if (!existing || new Date(rq.updatedAt || 0) >= new Date(existing.updatedAt || 0)) {
-                map.set(rq.id, rq);
+            // リモート(questions.json)の新しい順をベースにしつつ、この端末固有の新規問題や新しい編集を優先マージ
+            const remoteById = new Map();
+            remoteData.forEach(rq => remoteById.set(rq.id, rq));
+
+            const localOnlyNew = [];
+            const mergedRemote = remoteData.map(rq => {
+              const lq = localQuestions.find(item => item.id === rq.id);
+              if (lq && new Date(lq.updatedAt || 0) > new Date(rq.updatedAt || 0)) {
+                return lq;
+              }
+              return rq;
+            });
+
+            localQuestions.forEach(lq => {
+              if (!remoteById.has(lq.id)) {
+                localOnlyNew.push(lq);
               }
             });
-            this.questions = Array.from(map.values());
+
+            this.questions = [...localOnlyNew, ...mergedRemote];
           }
           this.saveQuestions(false);
+          this.updateUnsyncedBanner();
           return;
         }
       }
@@ -195,16 +217,66 @@ class MathArchiveApp {
 
     if (localQuestions) {
       this.questions = localQuestions;
+      this.updateUnsyncedBanner();
       return;
     }
 
     // フォールバック
     this.questions = [...FALLBACK_QUESTIONS];
     this.saveQuestions(false);
+    this.updateUnsyncedBanner();
+  }
+
+  async reloadFromCloud() {
+    try {
+      this.showToast('🔄 最新の問題データを同期中...');
+      await this.loadData();
+      this.render();
+      if (this.currentMode === 'admin') {
+        this.renderAdminTable();
+        this.updateAdminCount();
+      }
+      this.showToast(`☁️ 最新データを同期しました！（全 ${this.questions.length} 問）`);
+    } catch (e) {
+      this.showToast('⚠️ 同期に失敗しました');
+    }
+  }
+
+  updateUnsyncedBanner() {
+    const banner = document.getElementById('unsynced-alert-banner');
+    const countEl = document.getElementById('unsynced-count');
+    if (!banner || !countEl) return;
+
+    if (!this.remoteQuestionsMap || this.remoteQuestionsMap.size === 0) {
+      banner.style.display = 'none';
+      return;
+    }
+
+    let unsynced = 0;
+    for (const q of this.questions) {
+      if (!q || !q.id) continue;
+      if (!this.remoteQuestionsMap.has(q.id)) {
+        unsynced++;
+      } else {
+        const remUpdated = this.remoteQuestionsMap.get(q.id);
+        if (q.updatedAt && remUpdated && new Date(q.updatedAt) > new Date(remUpdated)) {
+          unsynced++;
+        }
+      }
+    }
+
+    if (unsynced > 0) {
+      countEl.textContent = String(unsynced);
+      banner.style.display = 'flex';
+      this.refreshIcons();
+    } else {
+      banner.style.display = 'none';
+    }
   }
 
   saveQuestions(triggerAutoSync = false) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(this.questions));
+    this.updateUnsyncedBanner();
     if (triggerAutoSync && this.githubConfig?.autoSync && this.githubConfig?.repo && this.githubConfig?.token) {
       this.pushToGitHub(true);
     }
@@ -266,7 +338,18 @@ class MathArchiveApp {
       }
     });
 
-    // ランダム出題（単問閲覧ページへ直接ジャンプ）
+    // ランダム出題（単問閲覧ページへ直接ジャンプ） & 最新クラウド同期
+    document.getElementById('btn-sync-reload')?.addEventListener('click', () => this.reloadFromCloud());
+    document.getElementById('btn-banner-export-upload')?.addEventListener('click', () => {
+      this.exportGitHubJson();
+      const repo = (this.githubConfig?.repo || 'Acky-volley/math-archive').trim();
+      const branch = (this.githubConfig?.branch || 'main').trim();
+      window.open(`https://github.com/${repo}/upload/${branch}`, '_blank', 'noopener');
+    });
+    document.getElementById('btn-banner-open-sync')?.addEventListener('click', () => {
+      this.navigateTo('admin');
+      this.setAdminTab('data-transfer');
+    });
     document.getElementById('btn-random').addEventListener('click', () => this.openRandomQuestionPage());
     document.getElementById('btn-close-modal')?.addEventListener('click', () => this.closeRandomModal());
     document.getElementById('btn-close-modal-bottom')?.addEventListener('click', () => this.closeRandomModal());
@@ -867,33 +950,100 @@ class MathArchiveApp {
     return s;
   }
 
-  // グラフタイトル・凡例HTML用の数式レンダリング (\sqrt{...} や $...$ を KaTeX で美しく描画)
+  convertUnicodeMathToLatex(str) {
+    return String(str || '')
+      .replace(/√\s*\{([^{}]+)\}/g, '\\sqrt{$1}')
+      .replace(/√\s*\(([^()]+)\)/g, '\\sqrt{$1}')
+      .replace(/√\s*([a-zA-Z0-9α-ω]+)/g, '\\sqrt{$1}')
+      .replace(/∛\s*\{([^{}]+)\}/g, '\\sqrt[3]{$1}')
+      .replace(/∛\s*\(([^()]+)\)/g, '\\sqrt[3]{$1}')
+      .replace(/∛\s*([a-zA-Z0-9α-ω]+)/g, '\\sqrt[3]{$1}')
+      .replace(/∜\s*\{([^{}]+)\}/g, '\\sqrt[4]{$1}')
+      .replace(/∜\s*\(([^()]+)\)/g, '\\sqrt[4]{$1}')
+      .replace(/∜\s*([a-zA-Z0-9α-ω]+)/g, '\\sqrt[4]{$1}')
+      .replace(/<=/g, ' \\leqq ')
+      .replace(/>=/g, ' \\geqq ')
+      .replace(/[≦≤]/g, ' \\leqq ')
+      .replace(/[≧≥]/g, ' \\geqq ')
+      .replace(/₁/g, '_1')
+      .replace(/₂/g, '_2')
+      .replace(/₃/g, '_3')
+      .replace(/₄/g, '_4');
+  }
+
+  // グラフタイトル・下部凡例・点ラベル用の完全 LaTeX (KaTeX) レンダリング
   renderGraphLabelHtml(raw) {
-    if (!raw) return '';
+    if (raw === undefined || raw === null) return '';
     const str = String(raw).trim();
-    if (window.katex) {
-      // 1. $...$ で囲まれた部分があれば KaTeX 変換
-      if (str.includes('$')) {
-        return str.replace(/\$([^$]+)\$/g, (_, math) => {
-          try {
-            return window.katex.renderToString(math, { throwOnError: false, strict: false });
-          } catch (_) {
-            return this.escapeHtml(this.formatCanvasMathLabel(math));
-          }
-        });
-      }
-      // 2. 裸の \sqrt{...} や \frac{...}{...} が含まれる場合は該当数式またはラベルを KaTeX 変換
-      if (/\\(?:sqrt|d?frac|alpha|beta|gamma|theta|pi|leqq|geqq|le|ge)\b/.test(str)) {
-        return this.escapeHtml(str).replace(/\\(?:sqrt(?:\[[^\]]*\])?\s*\{[^{}]*\}|d?frac\s*\{[^{}]*\}\s*\{[^{}]*\})/g, (m) => {
-          try {
-            return window.katex.renderToString(m, { throwOnError: false, strict: false });
-          } catch (_) {
-            return this.escapeHtml(this.formatCanvasMathLabel(m));
-          }
-        });
-      }
+    if (!str) return '';
+    if (!window.katex) {
+      return this.escapeHtml(this.formatCanvasMathLabel(str));
     }
-    return this.escapeHtml(this.formatCanvasMathLabel(str));
+
+    const renderMathSegment = (seg) => {
+      const trimmed = seg.trim();
+      if (!trimmed) return this.escapeHtml(seg);
+      // 記号のみの区切り文字 (コロンやスラッシュ単体など) はそのままエスケープ
+      if (/^[:：,、/／・|\-\s[\]()]+$/.test(trimmed)) {
+        return this.escapeHtml(seg);
+      }
+      const leadSpace = /^\s+/.test(seg) ? ' ' : '';
+      const trailSpace = /\s+$/.test(seg) ? ' ' : '';
+      const latex = this.convertUnicodeMathToLatex(trimmed);
+      try {
+        return leadSpace + window.katex.renderToString(latex, {
+          throwOnError: false,
+          strict: false,
+          trust: true
+        }) + trailSpace;
+      } catch (_) {
+        return this.escapeHtml(this.formatCanvasMathLabel(seg));
+      }
+    };
+
+    const renderMixedSegment = (input) => {
+      // 中括弧 { ... } の外にある日本語文字ランと数式ランを自動分離して数式部分を丸ごと KaTeX で描画
+      const runs = [];
+      let curr = '';
+      let currIsJp = null;
+      let braceDepth = 0;
+      const isJpChar = (ch) => /[\u3000-\u303F\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF\uFF00-\uFFEF]/.test(ch);
+
+      for (let i = 0; i < input.length; i++) {
+        const ch = input[i];
+        if (ch === '{') braceDepth++;
+        else if (ch === '}') braceDepth = Math.max(0, braceDepth - 1);
+
+        const jp = braceDepth === 0 && isJpChar(ch);
+        if (currIsJp === null) {
+          currIsJp = jp;
+          curr = ch;
+        } else if (jp === currIsJp) {
+          curr += ch;
+        } else {
+          runs.push({ text: curr, isJp: currIsJp });
+          curr = ch;
+          currIsJp = jp;
+        }
+      }
+      if (curr) runs.push({ text: curr, isJp: currIsJp });
+
+      return runs.map(r => r.isJp ? this.escapeHtml(r.text) : renderMathSegment(r.text)).join('');
+    };
+
+    // 1. $...$ が明示されている場合は $...$ 内を KaTeX、外側も自動判定で描画
+    if (str.includes('$')) {
+      const parts = str.split(/(\$(?:\\.|[^$])+\$)/g);
+      return parts.map(part => {
+        if (part.startsWith('$') && part.endsWith('$') && part.length >= 2) {
+          return renderMathSegment(part.slice(1, -1));
+        }
+        return renderMixedSegment(part);
+      }).join('');
+    }
+
+    // 2. $...$ なしで直接書かれた LaTeX / 数式 (例: y = \dfrac{2x^2-2x+2}{x+1}) を丸ごと KaTeX 描画
+    return renderMixedSegment(str);
   }
 
   extractParenPair(str) {
@@ -1198,14 +1348,18 @@ class MathArchiveApp {
 
   evalMathConst(exprStr, fallback = 0) {
     if (exprStr === undefined || exprStr === null) return fallback;
-    const val = this.compileMathExpr2D(String(exprStr))(0, 0);
+    const trimmed = String(exprStr).trim().replace(/\$/g, '').trim();
+    if (!trimmed) return fallback;
+    if (/^[+]?\s*(?:\\infty|infty|inf|∞)$/i.test(trimmed)) return Infinity;
+    if (/^[-－−]\s*(?:\\infty|infty|inf|∞)$/i.test(trimmed)) return -Infinity;
+    const val = this.compileMathExpr2D(trimmed)(0, 0);
     return Number.isFinite(val) ? val : fallback;
   }
 
   parseBracketPair(str, fallback = [-5, 5]) {
     const s = String(str || '').trim();
-    const openIdx = s.indexOf('[');
-    const closeIdx = s.lastIndexOf(']');
+    const openIdx = s.search(/[\[(]/);
+    const closeIdx = Math.max(s.lastIndexOf(']'), s.lastIndexOf(')'));
     if (openIdx === -1 || closeIdx <= openIdx) return fallback;
     const inner = s.slice(openIdx + 1, closeIdx);
     let depth = 0;
@@ -1214,12 +1368,57 @@ class MathArchiveApp {
       if (ch === '(' || ch === '{' || ch === '[') depth++;
       else if (ch === ')' || ch === '}' || ch === ']') depth = Math.max(0, depth - 1);
       else if (ch === ',' && depth === 0) {
-        const a = this.evalMathConst(inner.slice(0, i), fallback[0]);
-        const b = this.evalMathConst(inner.slice(i + 1), fallback[1]);
+        const defA = Array.isArray(fallback) ? fallback[0] : -Infinity;
+        const defB = Array.isArray(fallback) ? fallback[1] : Infinity;
+        const a = this.evalMathConst(inner.slice(0, i), defA);
+        const b = this.evalMathConst(inner.slice(i + 1), defB);
         return a < b ? [a, b] : fallback;
       }
     }
     return fallback;
+  }
+
+  // 単一変数のみの定義域不等式 (例: 0 <= a <= 1/\sqrt{3}, 1/\sqrt{3} < a < 1, a >= 1) から区間 [min, max] を抽出
+  extractPureVarInterval(clause, exactVarRegex, hasOtherVarRegex) {
+    if (hasOtherVarRegex.test(clause)) return null;
+    const norm = this.normalizeInequalityOperators(clause);
+    const tokens = norm.split(/(<=|>=|<|>)/).map(t => t.trim());
+    if (tokens.length < 3) return null;
+
+    let min = -Infinity;
+    let max = Infinity;
+    let minStrict = false;
+    let maxStrict = false;
+    let matchedAny = false;
+
+    for (let i = 0; i <= tokens.length - 3; i += 2) {
+      const lhs = tokens[i];
+      const op = tokens[i + 1];
+      const rhs = tokens[i + 2];
+      if (exactVarRegex.test(lhs) && !exactVarRegex.test(rhs)) {
+        const c = this.evalMathConst(rhs, NaN);
+        if (Number.isNaN(c)) return null;
+        if (op === '>=' || op === '>') {
+          if (c > min) { min = c; minStrict = (op === '>'); }
+        } else {
+          if (c < max) { max = c; maxStrict = (op === '<'); }
+        }
+        matchedAny = true;
+      } else if (exactVarRegex.test(rhs) && !exactVarRegex.test(lhs)) {
+        const c = this.evalMathConst(lhs, NaN);
+        if (Number.isNaN(c)) return null;
+        if (op === '<=' || op === '<') {
+          if (c > min) { min = c; minStrict = (op === '<'); }
+        } else {
+          if (c < max) { max = c; maxStrict = (op === '>'); }
+        }
+        matchedAny = true;
+      } else {
+        return null;
+      }
+    }
+    if (!matchedAny || !(min < max)) return null;
+    return { range: [min, max], minStrict, maxStrict };
   }
 
   normalizeInequalityOperators(str) {
@@ -1262,17 +1461,46 @@ class MathArchiveApp {
     const hasXRegex = new RegExp(`(?<![a-zA-Z])${xVarPat}(?![a-zA-Z])`);
     const hasYRegex = new RegExp(`(?<![a-zA-Z])${yVarPat}(?![a-zA-Z])`);
 
+    const subDomain = opts._effectiveDomain || ((opts.domain || opts.x) ? this.parseBracketPair(opts.domain || opts.x, null) : null);
+    const subRange = (opts.range || opts.y) ? this.parseBracketPair(opts.range || opts.y, null) : null;
+    const minStrict = Boolean(opts._minStrict);
+    const maxStrict = Boolean(opts._maxStrict);
+
     const results = [];
     pairs.forEach((p, idx) => {
       const fnL = this.compileMathExpr2D(p.lhs, 'x', xVar, yVar);
       const fnR = this.compileMathExpr2D(p.rhs, 'x', xVar, yVar);
       const diffFn = (x, y) => fnL(x, y) - fnR(x, y);
       const strict = p.op === '<' || p.op === '>';
-      let checkFn;
-      if (p.op === '<=') checkFn = (x, y) => diffFn(x, y) <= 1e-9;
-      else if (p.op === '<') checkFn = (x, y) => diffFn(x, y) < -1e-9;
-      else if (p.op === '>=') checkFn = (x, y) => diffFn(x, y) >= -1e-9;
-      else checkFn = (x, y) => diffFn(x, y) > 1e-9;
+      let baseCheckFn;
+      if (p.op === '<=') baseCheckFn = (x, y) => diffFn(x, y) <= 1e-9;
+      else if (p.op === '<') baseCheckFn = (x, y) => diffFn(x, y) < -1e-9;
+      else if (p.op === '>=') baseCheckFn = (x, y) => diffFn(x, y) >= -1e-9;
+      else baseCheckFn = (x, y) => diffFn(x, y) > 1e-9;
+
+      const checkFn = (x, y) => {
+        if (subDomain) {
+          if (minStrict ? !(x > subDomain[0] - 1e-9) : !(x >= subDomain[0] - 1e-9)) return false;
+          if (maxStrict ? !(x < subDomain[1] + 1e-9) : !(x <= subDomain[1] + 1e-9)) return false;
+        }
+        if (subRange && (y < subRange[0] - 1e-9 || y > subRange[1] + 1e-9)) return false;
+        return baseCheckFn(x, y);
+      };
+
+      const hasYInL = hasYRegex.test(p.lhs);
+      const hasYInR = hasYRegex.test(p.rhs);
+      const hasXInL = hasXRegex.test(p.lhs);
+      const hasXInR = hasXRegex.test(p.rhs);
+
+      let yBoundType = null;
+      let yBoundFn = null;
+      if (exactYRegex.test(p.lhs) && !hasYInR) {
+        yBoundType = (p.op === '>=' || p.op === '>') ? 'lower' : 'upper';
+        yBoundFn = (x) => fnR(x, 0);
+      } else if (exactYRegex.test(p.rhs) && !hasYInL) {
+        yBoundType = (p.op === '<=' || p.op === '<') ? 'lower' : 'upper';
+        yBoundFn = (x) => fnL(x, 0);
+      }
 
       // 境界線データの自動生成 (実線: 境界を含む / 破線: 境界を含まない)
       let boundaryCurve = null;
@@ -1281,21 +1509,22 @@ class MathArchiveApp {
         const lbl = idx === 0
           ? (opts.label !== undefined ? opts.label : this.formatInequalityDisplay(clause))
           : '';
-        const hasYInL = hasYRegex.test(p.lhs);
-        const hasYInR = hasYRegex.test(p.rhs);
-        const hasXInL = hasXRegex.test(p.lhs);
-        const hasXInR = hasXRegex.test(p.rhs);
 
         if (exactYRegex.test(p.lhs) && !hasYInR) {
-          boundaryCurve = { type: 'y', fn: (x) => fnR(x, 0), color, dashed: isDashed, label: lbl };
+          boundaryCurve = { type: 'y', fn: (x) => fnR(x, 0), color, dashed: isDashed, label: lbl, subDomain, subRange };
         } else if (exactYRegex.test(p.rhs) && !hasYInL) {
-          boundaryCurve = { type: 'y', fn: (x) => fnL(x, 0), color, dashed: isDashed, label: lbl };
+          boundaryCurve = { type: 'y', fn: (x) => fnL(x, 0), color, dashed: isDashed, label: lbl, subDomain, subRange };
         } else if (exactXRegex.test(p.lhs) && !hasXInR) {
-          boundaryCurve = { type: 'x', fn: (y) => fnR(0, y), color, dashed: isDashed, label: lbl };
+          boundaryCurve = { type: 'x', fn: (y) => fnR(0, y), color, dashed: isDashed, label: lbl, subDomain, subRange };
         } else if (exactXRegex.test(p.rhs) && !hasXInL) {
-          boundaryCurve = { type: 'x', fn: (y) => fnL(0, y), color, dashed: isDashed, label: lbl };
+          boundaryCurve = { type: 'x', fn: (y) => fnL(0, y), color, dashed: isDashed, label: lbl, subDomain, subRange };
         } else {
-          boundaryCurve = { type: 'implicit', fn2d: diffFn, color, dashed: isDashed, label: lbl };
+          const clippedFn2d = (x, y) => {
+            if (subDomain && (x < subDomain[0] || x > subDomain[1])) return NaN;
+            if (subRange && (y < subRange[0] || y > subRange[1])) return NaN;
+            return diffFn(x, y);
+          };
+          boundaryCurve = { type: 'implicit', fn2d: clippedFn2d, color, dashed: isDashed, label: lbl, subDomain, subRange };
         }
       }
 
@@ -1303,7 +1532,10 @@ class MathArchiveApp {
         checkFn,
         strict,
         color,
-        boundaryCurve
+        boundaryCurve,
+        subDomain,
+        yBoundType,
+        yBoundFn
       });
     });
 
@@ -1325,6 +1557,7 @@ class MathArchiveApp {
       domain: [-5, 5],
       range: [-5, 5],
       grid: true,
+      aspect: 'equal',
       shades: [],
       ineqGroups: [],
       curves: [],
@@ -1365,11 +1598,65 @@ class MathArchiveApp {
     const escapeRx = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const xVarPat = xVar.toLowerCase() === 'x' ? '[xX]' : `(?:[xX]|${escapeRx(xVar)})`;
     const yVarPat = yVar.toLowerCase() === 'y' ? '[yY]' : `(?:[yY]|${escapeRx(yVar)})`;
+    const exactXVarRegex = new RegExp(`^${xVarPat}$`);
     const lhsXEqualRegex = new RegExp(`^${xVarPat}\\s*=`);
     const lhsYOrFuncEqualRegex = new RegExp(`^(?:${yVarPat}|[a-zA-Z]\\s*\\(\\s*${xVarPat}\\s*\\))\\s*=`);
     const hasXInStrRegex = new RegExp(`(?<![a-zA-Z])${xVarPat}(?![a-zA-Z])`);
+    const hasYInStrRegex = new RegExp(`(?<![a-zA-Z])${yVarPat}(?![a-zA-Z])`);
+
+    // 1行内のカンマ区切り不等式から定義域指定節 (例: 0 <= a <= 1/\sqrt{3}, 2-2a^3 <= b <= 3-3a^2) を自動抽出して統合
+    const resolveInequalityLineClauses = (rawText, opts) => {
+      const clauses = String(rawText || '').split(/\s*(?:&&|かつ|のとき[、,\s]*|[,，、])\s*/).filter(Boolean);
+      const hasAnyYClause = clauses.some(cl => hasYInStrRegex.test(cl));
+      let domMin = -Infinity;
+      let domMax = Infinity;
+      let minStrict = false;
+      let maxStrict = false;
+      let hasInlineDom = false;
+      const activeClauses = [];
+
+      if (hasAnyYClause && clauses.length >= 2) {
+        for (const cl of clauses) {
+          const iv = this.extractPureVarInterval(cl, exactXVarRegex, hasYInStrRegex);
+          if (iv) {
+            hasInlineDom = true;
+            if (iv.range[0] > domMin) { domMin = iv.range[0]; minStrict = iv.minStrict; }
+            if (iv.range[1] < domMax) { domMax = iv.range[1]; maxStrict = iv.maxStrict; }
+          } else {
+            activeClauses.push(cl);
+          }
+        }
+      }
+
+      if (!hasInlineDom || activeClauses.length === 0) {
+        const explicitDom = (opts.domain || opts.x) ? this.parseBracketPair(opts.domain || opts.x, null) : null;
+        return {
+          activeClauses: clauses,
+          lineOpts: explicitDom ? { ...opts, _effectiveDomain: explicitDom } : opts
+        };
+      }
+
+      if (opts.domain || opts.x) {
+        const explicitDom = this.parseBracketPair(opts.domain || opts.x, null);
+        if (explicitDom) {
+          if (explicitDom[0] > domMin) { domMin = explicitDom[0]; minStrict = false; }
+          if (explicitDom[1] < domMax) { domMax = explicitDom[1]; maxStrict = false; }
+        }
+      }
+
+      return {
+        activeClauses,
+        lineOpts: {
+          ...opts,
+          _effectiveDomain: [domMin, domMax],
+          _minStrict: minStrict,
+          _maxStrict: maxStrict
+        }
+      };
+    };
 
     const defaultIneqList = [];
+    const domainIneqGroupsMap = new Map();
     let defaultRegionColor = null;
     let defaultRegionLabel = '';
 
@@ -1421,15 +1708,24 @@ class MathArchiveApp {
           config.grid = val.toLowerCase() !== 'false';
           continue;
         }
+        if (key === 'aspect' || key === 'ratio') {
+          const v = val.toLowerCase();
+          config.aspect = (v === 'free' || v === 'auto' || v === 'stretch' || v === 'false') ? 'free' : 'equal';
+          continue;
+        }
+        if (key === 'square') {
+          config.aspect = val.toLowerCase() === 'false' ? 'free' : 'equal';
+          continue;
+        }
 
         // 0. 不等式領域グループ指定 (region: x >= 0, y >= 0, x + y <= 3 | color: #3b82f6 | label: 領域 D)
         if (key === 'region' || key === 'ineq' || key === 'system') {
-          const clauses = val.split(/\s*(?:&&|かつ|,)\s*/).filter(Boolean);
+          const { activeClauses, lineOpts } = resolveInequalityLineClauses(val, opts);
           const groupColor = opts.color || nextColor();
           const groupChecks = [];
-          clauses.forEach((cl, cIdx) => {
-            const cColor = clauses.length === 1 ? groupColor : (opts.color || nextColor());
-            const cOpts = cIdx === 0 ? opts : { ...opts, label: this.formatInequalityDisplay(cl) };
+          activeClauses.forEach((cl, cIdx) => {
+            const cColor = activeClauses.length === 1 ? groupColor : (opts.color || nextColor());
+            const cOpts = cIdx === 0 ? lineOpts : { ...lineOpts, label: this.formatInequalityDisplay(cl) };
             const parsedList = this.parseSingleInequalityClause(cl, cColor, cOpts, true, xVar, yVar);
             parsedList.forEach(item => {
               groupChecks.push(item);
@@ -1440,7 +1736,11 @@ class MathArchiveApp {
             config.ineqGroups.push({
               items: groupChecks,
               color: groupColor,
-              label: opts.label || ''
+              label: opts.label || '',
+              subDomain: lineOpts._effectiveDomain || null,
+              minStrict: Boolean(lineOpts._minStrict),
+              maxStrict: Boolean(lineOpts._maxStrict),
+              noboundary: Boolean(opts.noboundary)
             });
           }
           continue;
@@ -1563,17 +1863,38 @@ class MathArchiveApp {
         }
       }
 
-      // 6. 不等式 (例: y >= x^2 - 1, b <= a^2/4, x^2 + y^2 <= 4)
+      // 6. 不等式 (例: y >= x^2 - 1, b <= a^2/4, 0 <= a <= 1/\sqrt{3}, 2-2a^3 <= b <= 3-3a^2)
       const normMain = this.normalizeInequalityOperators(main);
       if (/(<=|>=|<|>)/.test(normMain)) {
-        const clauses = main.split(/\s*(?:&&|かつ|,)\s*/).filter(Boolean);
-        clauses.forEach((cl) => {
+        const { activeClauses, lineOpts } = resolveInequalityLineClauses(main, opts);
+        if (!defaultRegionColor) defaultRegionColor = opts.region_color || opts.color || '#3b82f6';
+        if (opts.region_label) defaultRegionLabel = opts.region_label;
+
+        const effDom = lineOpts._effectiveDomain;
+        let targetList = defaultIneqList;
+        if (effDom) {
+          const domKey = `${Number.isFinite(effDom[0]) ? effDom[0].toFixed(6) : '-inf'}_${Number.isFinite(effDom[1]) ? effDom[1].toFixed(6) : 'inf'}`;
+          let domGroup = domainIneqGroupsMap.get(domKey);
+          if (!domGroup) {
+            domGroup = {
+              items: [],
+              color: opts.region_color || opts.color || defaultRegionColor || '#3b82f6',
+              label: opts.region_label || defaultRegionLabel || '',
+              subDomain: effDom,
+              minStrict: Boolean(lineOpts._minStrict),
+              maxStrict: Boolean(lineOpts._maxStrict),
+              noboundary: Boolean(opts.noboundary)
+            };
+            domainIneqGroupsMap.set(domKey, domGroup);
+          }
+          targetList = domGroup.items;
+        }
+
+        activeClauses.forEach((cl) => {
           const cColor = opts.color || nextColor();
-          if (!defaultRegionColor) defaultRegionColor = opts.region_color || '#3b82f6';
-          if (opts.region_label) defaultRegionLabel = opts.region_label;
-          const parsedList = this.parseSingleInequalityClause(cl, cColor, opts, true, xVar, yVar);
+          const parsedList = this.parseSingleInequalityClause(cl, cColor, lineOpts, true, xVar, yVar);
           parsedList.forEach(item => {
-            defaultIneqList.push(item);
+            targetList.push(item);
             if (item.boundaryCurve) config.curves.push(item.boundaryCurve);
           });
         });
@@ -1592,7 +1913,8 @@ class MathArchiveApp {
             color: opts.color || nextColor(),
             dashed: Boolean(opts.dashed),
             dotted: Boolean(opts.dotted),
-            label: opts.label !== undefined ? opts.label : main
+            label: opts.label !== undefined ? opts.label : main,
+            subRange: (opts.range || opts.y) ? this.parseBracketPair(opts.range || opts.y, null) : null
           });
           continue;
         }
@@ -1634,11 +1956,55 @@ class MathArchiveApp {
       });
     }
 
-    if (defaultIneqList.length > 0) {
+    if (domainIneqGroupsMap.size > 0) {
+      const domGroups = Array.from(domainIneqGroupsMap.values());
+      domGroups.forEach(grp => {
+        if (defaultIneqList.length > 0) {
+          grp.items.push(...defaultIneqList);
+        }
+        config.ineqGroups.push(grp);
+      });
+    } else if (defaultIneqList.length > 0) {
       config.ineqGroups.push({
         items: defaultIneqList,
         color: defaultRegionColor || '#3b82f6',
         label: defaultRegionLabel
+      });
+    }
+
+    // 場合分け領域の外側端点 (例: a = 0 における 2 <= b <= 3) の垂直境界線分を自動補完 (内側のつなぎ目は線を描かない)
+    const slicedGroups = config.ineqGroups.filter(g => Array.isArray(g.subDomain));
+    if (slicedGroups.length > 0) {
+      slicedGroups.forEach((grp, gIdx) => {
+        if (grp.noboundary) return;
+        const lowerItems = grp.items.filter(it => it.yBoundType === 'lower' && it.yBoundFn);
+        const upperItems = grp.items.filter(it => it.yBoundType === 'upper' && it.yBoundFn);
+        if (lowerItems.length === 0 || upperItems.length === 0) return;
+
+        [0, 1].forEach(endIdx => {
+          const a0 = grp.subDomain[endIdx];
+          if (!Number.isFinite(a0)) return;
+          const isSharedSeam = slicedGroups.some((other, oIdx) => {
+            if (oIdx === gIdx) return false;
+            return Math.abs(other.subDomain[0] - a0) < 1e-4 || Math.abs(other.subDomain[1] - a0) < 1e-4;
+          });
+          if (isSharedSeam) return;
+
+          const yLow = Math.max(...lowerItems.map(it => it.yBoundFn(a0)));
+          const yHigh = Math.min(...upperItems.map(it => it.yBoundFn(a0)));
+          if (Number.isFinite(yLow) && Number.isFinite(yHigh) && yLow < yHigh - 1e-5) {
+            const isStrictEdge = endIdx === 0 ? Boolean(grp.minStrict) : Boolean(grp.maxStrict);
+            const edgeColor = grp.items[0]?.color || grp.color || '#3b82f6';
+            config.curves.push({
+              type: 'x',
+              fn: () => a0,
+              color: edgeColor,
+              dashed: isStrictEdge,
+              label: '',
+              subRange: [yLow, yHigh]
+            });
+          }
+        });
       });
     }
 
@@ -1771,6 +2137,17 @@ class MathArchiveApp {
     return 10 * mag;
   }
 
+  niceGridStepFromPx(pxPerUnit, targetPx = 56) {
+    if (!Number.isFinite(pxPerUnit) || pxPerUnit <= 0) return 1;
+    const raw = targetPx / pxPerUnit;
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const norm = raw / mag;
+    if (norm < 1.5) return 1 * mag;
+    if (norm < 3.5) return 2 * mag;
+    if (norm < 7.5) return 5 * mag;
+    return 10 * mag;
+  }
+
   formatTickNumber(val, step) {
     if (Math.abs(val) < 1e-10) return '0';
     const decimals = step < 0.01 ? 3 : step < 0.1 ? 2 : step < 1 ? 1 : 0;
@@ -1779,14 +2156,34 @@ class MathArchiveApp {
 
   mountGraphWidget(widgetEl, specText) {
     const spec = this.parseGraphSpec(specText);
-    const initView = {
-      xmin: spec.domain[0],
-      xmax: spec.domain[1],
-      ymin: spec.range[0],
-      ymax: spec.range[1]
+    const initCamera = {
+      cx: (spec.domain[0] + spec.domain[1]) / 2,
+      cy: (spec.range[0] + spec.range[1]) / 2,
+      reqXSpan: Math.max(spec.domain[1] - spec.domain[0], 1e-6),
+      reqYSpan: Math.max(spec.range[1] - spec.range[0], 1e-6),
+      zoom: 1
     };
-    const view = { ...initView };
+    const camera = { ...initCamera };
+    let squareMode = spec.aspect !== 'free';
     let hoverState = null;
+
+    const getViewForSize = (w, h) => {
+      const targetXSpan = camera.reqXSpan * camera.zoom;
+      const targetYSpan = camera.reqYSpan * camera.zoom;
+      let visXSpan = targetXSpan;
+      let visYSpan = targetYSpan;
+      if (squareMode) {
+        const scale = Math.min(w / targetXSpan, h / targetYSpan);
+        visXSpan = w / scale;
+        visYSpan = h / scale;
+      }
+      return {
+        xmin: camera.cx - visXSpan / 2,
+        xmax: camera.cx + visXSpan / 2,
+        ymin: camera.cy - visYSpan / 2,
+        ymax: camera.cy + visYSpan / 2
+      };
+    };
 
     const xAxisName = spec.xLabel || 'x';
     const yAxisName = spec.yLabel || 'y';
@@ -1798,6 +2195,7 @@ class MathArchiveApp {
         <div class="graph-title">📈 ${this.renderGraphLabelHtml(spec.title)}</div>
         <div class="graph-controls">
           <span class="graph-coords-badge">${this.escapeHtml(emptyCoordsText)}</span>
+          <button type="button" class="graph-ctrl-btn ${squareMode ? 'active' : ''}" data-act="toggle-aspect" title="グリッドを正方形（1:1等倍）⇔ 範囲フィットで切り替え">1:1</button>
           <button type="button" class="graph-ctrl-btn" data-act="zoom-in" title="拡大">＋</button>
           <button type="button" class="graph-ctrl-btn" data-act="zoom-out" title="縮小">－</button>
           <button type="button" class="graph-ctrl-btn" data-act="reset" title="表示範囲をリセット">リセット</button>
@@ -1806,13 +2204,28 @@ class MathArchiveApp {
       </div>
       <div class="graph-canvas-wrap">
         <canvas class="graph-canvas"></canvas>
+        <div class="graph-point-labels-layer"></div>
       </div>
       <div class="graph-legend"></div>
     `;
 
     const canvas = widgetEl.querySelector('.graph-canvas');
+    const pointLabelsLayer = widgetEl.querySelector('.graph-point-labels-layer');
     const coordsBadge = widgetEl.querySelector('.graph-coords-badge');
     const legendEl = widgetEl.querySelector('.graph-legend');
+    const aspectBtn = widgetEl.querySelector('[data-act="toggle-aspect"]');
+
+    // グラフ上の特徴点ラベルを KaTeX 対応 HTML バッジとして生成
+    const pointBadgeEls = spec.points.map(pt => {
+      const rawText = pt.rawLabel || pt.label || '';
+      if (!rawText) return null;
+      const badge = document.createElement('div');
+      badge.className = 'graph-point-badge';
+      badge.style.borderColor = pt.color;
+      badge.innerHTML = this.renderGraphLabelHtml(rawText);
+      pointLabelsLayer.appendChild(badge);
+      return badge;
+    });
 
     // 凡例の生成 (根号 \sqrt{...} や √ などの数式表記にも対応)
     const legendItems = [];
@@ -1841,13 +2254,14 @@ class MathArchiveApp {
         legendItems.push(`<span class="graph-legend-item"><span class="graph-legend-swatch swatch-point" style="background:${this.escapeHtml(pt.color)}"></span><span>${this.renderGraphLabelHtml(pt.rawLabel || pt.label)}</span></span>`);
       }
     });
-    legendEl.innerHTML = legendItems.join('');
+    legendEl.innerHTML = Array.from(new Set(legendItems)).join('');
 
-    const draw = () => {
+    const draw = (forExport = false) => {
       const rect = canvas.getBoundingClientRect();
       const w = Math.max(rect.width || 560, 260);
-      const h = Math.max(rect.height || 340, 200);
+      const h = Math.max(rect.height || 400, 200);
       const dpr = window.devicePixelRatio || 1;
+      const view = getViewForSize(w, h);
 
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
@@ -1869,31 +2283,56 @@ class MathArchiveApp {
       ctx.fillStyle = bgCol;
       ctx.fillRect(0, 0, w, h);
 
-      const toPxX = (x) => ((x - view.xmin) / (view.xmax - view.xmin)) * w;
-      const toPxY = (y) => h - ((y - view.ymin) / (view.ymax - view.ymin)) * h;
-      const toMathX = (px) => view.xmin + (px / w) * (view.xmax - view.xmin);
-      const toMathY = (py) => view.ymin + ((h - py) / h) * (view.ymax - view.ymin);
+      const xSpanView = view.xmax - view.xmin;
+      const ySpanView = view.ymax - view.ymin;
+      const pxPerUnitX = w / xSpanView;
+      const pxPerUnitY = h / ySpanView;
 
-      const xStep = this.niceGridStep(view.xmax - view.xmin);
-      const yStep = this.niceGridStep(view.ymax - view.ymin);
+      const toPxX = (x) => ((x - view.xmin) / xSpanView) * w;
+      const toPxY = (y) => h - ((y - view.ymin) / ySpanView) * h;
+      const toMathX = (px) => view.xmin + (px / w) * xSpanView;
+      const toMathY = (py) => view.ymin + ((h - py) / h) * ySpanView;
 
-      // 1. グリッド線
+      let xStep;
+      let yStep;
+      if (squareMode) {
+        const unifiedStep = this.niceGridStepFromPx(pxPerUnitX, 56);
+        xStep = unifiedStep;
+        yStep = unifiedStep;
+      } else {
+        xStep = this.niceGridStepFromPx(pxPerUnitX, 56);
+        yStep = this.niceGridStepFromPx(pxPerUnitY, 56);
+      }
+
+      canvas.dataset.squareMode = squareMode ? 'true' : 'false';
+      canvas.dataset.cellWidthPx = (xStep * pxPerUnitX).toFixed(3);
+      canvas.dataset.cellHeightPx = (yStep * pxPerUnitY).toFixed(3);
+
+      // 1. グリッド線 (1:1モード時は縦横ピクセル間隔が完全一致する正方形グリッド)
       if (spec.grid) {
         // サブグリッド
         ctx.strokeStyle = subGridCol;
         ctx.lineWidth = 1;
         ctx.beginPath();
         const xSub = xStep / 2;
-        for (let gx = Math.ceil(view.xmin / xSub) * xSub; gx <= view.xmax; gx += xSub) {
-          const px = toPxX(gx);
-          ctx.moveTo(px, 0);
-          ctx.lineTo(px, h);
+        const xSubStart = Math.ceil(view.xmin / xSub);
+        const xSubEnd = Math.floor(view.xmax / xSub);
+        if (xSubEnd - xSubStart <= 400) {
+          for (let k = xSubStart; k <= xSubEnd; k++) {
+            const px = toPxX(k * xSub);
+            ctx.moveTo(px, 0);
+            ctx.lineTo(px, h);
+          }
         }
         const ySub = yStep / 2;
-        for (let gy = Math.ceil(view.ymin / ySub) * ySub; gy <= view.ymax; gy += ySub) {
-          const py = toPxY(gy);
-          ctx.moveTo(0, py);
-          ctx.lineTo(w, py);
+        const ySubStart = Math.ceil(view.ymin / ySub);
+        const ySubEnd = Math.floor(view.ymax / ySub);
+        if (ySubEnd - ySubStart <= 400) {
+          for (let k = ySubStart; k <= ySubEnd; k++) {
+            const py = toPxY(k * ySub);
+            ctx.moveTo(0, py);
+            ctx.lineTo(w, py);
+          }
         }
         ctx.stroke();
 
@@ -1901,15 +2340,23 @@ class MathArchiveApp {
         ctx.strokeStyle = gridCol;
         ctx.lineWidth = 1;
         ctx.beginPath();
-        for (let gx = Math.ceil(view.xmin / xStep) * xStep; gx <= view.xmax; gx += xStep) {
-          const px = toPxX(gx);
-          ctx.moveTo(px, 0);
-          ctx.lineTo(px, h);
+        const xMainStart = Math.ceil(view.xmin / xStep);
+        const xMainEnd = Math.floor(view.xmax / xStep);
+        if (xMainEnd - xMainStart <= 250) {
+          for (let k = xMainStart; k <= xMainEnd; k++) {
+            const px = toPxX(k * xStep);
+            ctx.moveTo(px, 0);
+            ctx.lineTo(px, h);
+          }
         }
-        for (let gy = Math.ceil(view.ymin / yStep) * yStep; gy <= view.ymax; gy += yStep) {
-          const py = toPxY(gy);
-          ctx.moveTo(0, py);
-          ctx.lineTo(w, py);
+        const yMainStart = Math.ceil(view.ymin / yStep);
+        const yMainEnd = Math.floor(view.ymax / yStep);
+        if (yMainEnd - yMainStart <= 250) {
+          for (let k = yMainStart; k <= yMainEnd; k++) {
+            const py = toPxY(k * yStep);
+            ctx.moveTo(0, py);
+            ctx.lineTo(w, py);
+          }
         }
         ctx.stroke();
       }
@@ -1962,21 +2409,36 @@ class MathArchiveApp {
         ctx.restore();
       });
 
-      // 2.5. 2変数不等式・連立不等式の領域塗りつぶし (半透明カラー + 45度斜線ハッチング)
+      // 2.5. 2変数不等式・連立不等式の領域塗りつぶし (半透明カラー + 45度斜線ハッチング、同一色の場合分け領域はシームレス統合)
       if (spec.ineqGroups && spec.ineqGroups.length > 0) {
+        const groupsByColor = new Map();
         spec.ineqGroups.forEach(grp => {
+          const col = grp.color || '#3b82f6';
+          if (!groupsByColor.has(col)) groupsByColor.set(col, []);
+          groupsByColor.get(col).push(grp);
+        });
+
+        groupsByColor.forEach((groupList, color) => {
           const inRegion = (px, py) => {
             const x = toMathX(px);
             const y = toMathY(py);
-            for (let k = 0; k < grp.items.length; k++) {
-              if (!grp.items[k].checkFn(x, y)) return false;
+            for (let g = 0; g < groupList.length; g++) {
+              const items = groupList[g].items;
+              let allMatch = true;
+              for (let k = 0; k < items.length; k++) {
+                if (!items[k].checkFn(x, y)) {
+                  allMatch = false;
+                  break;
+                }
+              }
+              if (allMatch) return true;
             }
-            return true;
+            return false;
           };
 
           // (a) 半透明スキャンライン塗りつぶし
           ctx.save();
-          ctx.fillStyle = grp.color;
+          ctx.fillStyle = color;
           ctx.globalAlpha = isDark ? 0.22 : 0.17;
           const stepPx = 2;
           for (let py = 0; py < h; py += stepPx) {
@@ -1993,7 +2455,7 @@ class MathArchiveApp {
           }
 
           // (b) 教科書風の45度ベクター斜線ハッチング
-          ctx.strokeStyle = grp.color;
+          ctx.strokeStyle = color;
           ctx.globalAlpha = isDark ? 0.48 : 0.38;
           ctx.lineWidth = 1.15;
           ctx.beginPath();
@@ -2062,20 +2524,30 @@ class MathArchiveApp {
       ctx.font = '11px "JetBrains Mono", "Noto Sans JP", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      for (let gx = Math.ceil(view.xmin / xStep) * xStep; gx <= view.xmax; gx += xStep) {
-        if (Math.abs(gx) < xStep * 1e-4) continue;
-        const px = toPxX(gx);
-        if (px < 18 || px > w - 22) continue;
-        ctx.fillText(this.formatTickNumber(gx, xStep), px, Math.min(axisY0 + 5, h - 16));
+      const xTickStart = Math.ceil(view.xmin / xStep);
+      const xTickEnd = Math.floor(view.xmax / xStep);
+      if (xTickEnd - xTickStart <= 250) {
+        for (let k = xTickStart; k <= xTickEnd; k++) {
+          const gx = k * xStep;
+          if (Math.abs(gx) < xStep * 1e-4) continue;
+          const px = toPxX(gx);
+          if (px < 18 || px > w - 22) continue;
+          ctx.fillText(this.formatTickNumber(gx, xStep), px, Math.min(axisY0 + 5, h - 16));
+        }
       }
 
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
-      for (let gy = Math.ceil(view.ymin / yStep) * yStep; gy <= view.ymax; gy += yStep) {
-        if (Math.abs(gy) < yStep * 1e-4) continue;
-        const py = toPxY(gy);
-        if (py < 16 || py > h - 16) continue;
-        ctx.fillText(this.formatTickNumber(gy, yStep), Math.max(axisX0 - 6, 26), py);
+      const yTickStart = Math.ceil(view.ymin / yStep);
+      const yTickEnd = Math.floor(view.ymax / yStep);
+      if (yTickEnd - yTickStart <= 250) {
+        for (let k = yTickStart; k <= yTickEnd; k++) {
+          const gy = k * yStep;
+          if (Math.abs(gy) < yStep * 1e-4) continue;
+          const py = toPxY(gy);
+          if (py < 16 || py > h - 16) continue;
+          ctx.fillText(this.formatTickNumber(gy, yStep), Math.max(axisX0 - 6, 26), py);
+        }
       }
 
       // 原点 O と x軸, y軸 (または a軸, b軸等のカスタム軸) ラベル
@@ -2167,44 +2639,48 @@ class MathArchiveApp {
             }
           }
         } else if (curve.type === 'x') {
-          let prevSampleY = null;
-          let prevSampleFinite = false;
-          for (let k = 0; k <= samples; k++) {
-            const y = view.ymin + (k / samples) * (view.ymax - view.ymin);
-            const x = curve.fn(y);
-            if (!Number.isFinite(x)) {
-              if (drawing && prevSampleY !== null && prevSampleFinite) {
-                let lo = prevSampleY, hi = y, edgeY = prevSampleY, edgeX = curve.fn(prevSampleY);
+          const cYMin = curve.subRange ? Math.max(view.ymin, curve.subRange[0]) : view.ymin;
+          const cYMax = curve.subRange ? Math.min(view.ymax, curve.subRange[1]) : view.ymax;
+          if (cYMin < cYMax) {
+            let prevSampleY = null;
+            let prevSampleFinite = false;
+            for (let k = 0; k <= samples; k++) {
+              const y = cYMin + (k / samples) * (cYMax - cYMin);
+              const x = curve.fn(y);
+              if (!Number.isFinite(x)) {
+                if (drawing && prevSampleY !== null && prevSampleFinite) {
+                  let lo = prevSampleY, hi = y, edgeY = prevSampleY, edgeX = curve.fn(prevSampleY);
+                  for (let b = 0; b < 16; b++) {
+                    const mid = 0.5 * (lo + hi);
+                    const mx = curve.fn(mid);
+                    if (Number.isFinite(mx)) { lo = mid; edgeY = mid; edgeX = mx; }
+                    else { hi = mid; }
+                  }
+                  ctx.lineTo(toPxX(edgeX), toPxY(edgeY));
+                }
+                drawing = false;
+                prevSampleY = y;
+                prevSampleFinite = false;
+                continue;
+              }
+              if (!drawing && prevSampleY !== null && !prevSampleFinite) {
+                let lo = prevSampleY, hi = y, edgeY = y, edgeX = x;
                 for (let b = 0; b < 16; b++) {
                   const mid = 0.5 * (lo + hi);
                   const mx = curve.fn(mid);
-                  if (Number.isFinite(mx)) { lo = mid; edgeY = mid; edgeX = mx; }
-                  else { hi = mid; }
+                  if (Number.isFinite(mx)) { hi = mid; edgeY = mid; edgeX = mx; }
+                  else { lo = mid; }
                 }
-                ctx.lineTo(toPxX(edgeX), toPxY(edgeY));
+                ctx.moveTo(toPxX(edgeX), toPxY(edgeY));
+                drawing = true;
               }
-              drawing = false;
+              const px = toPxX(x);
+              const py = toPxY(y);
+              if (!drawing) { ctx.moveTo(px, py); drawing = true; }
+              else { ctx.lineTo(px, py); }
               prevSampleY = y;
-              prevSampleFinite = false;
-              continue;
+              prevSampleFinite = true;
             }
-            if (!drawing && prevSampleY !== null && !prevSampleFinite) {
-              let lo = prevSampleY, hi = y, edgeY = y, edgeX = x;
-              for (let b = 0; b < 16; b++) {
-                const mid = 0.5 * (lo + hi);
-                const mx = curve.fn(mid);
-                if (Number.isFinite(mx)) { hi = mid; edgeY = mid; edgeX = mx; }
-                else { lo = mid; }
-              }
-              ctx.moveTo(toPxX(edgeX), toPxY(edgeY));
-              drawing = true;
-            }
-            const px = toPxX(x);
-            const py = toPxY(y);
-            if (!drawing) { ctx.moveTo(px, py); drawing = true; }
-            else { ctx.lineTo(px, py); }
-            prevSampleY = y;
-            prevSampleFinite = true;
           }
         } else if (curve.type === 'param') {
           for (let k = 0; k <= samples; k++) {
@@ -2232,10 +2708,14 @@ class MathArchiveApp {
       });
 
       // 5. 特徴点 (極大・極小・交点・座標ガイド点線)
-      spec.points.forEach(pt => {
+      spec.points.forEach((pt, ptIdx) => {
         const px = toPxX(pt.x);
         const py = toPxY(pt.y);
-        if (px < -20 || px > w + 20 || py < -20 || py > h + 20) return;
+        const badgeEl = pointBadgeEls[ptIdx];
+        if (px < -20 || px > w + 20 || py < -20 || py > h + 20) {
+          if (badgeEl) badgeEl.style.display = 'none';
+          return;
+        }
 
         // 座標軸への点線ガイド
         if (pt.guide) {
@@ -2269,8 +2749,22 @@ class MathArchiveApp {
         ctx.arc(px, py, 4.2, 0, 2 * Math.PI);
         ctx.fill();
 
-        // 点ラベル
-        if (pt.label) {
+        // HTML KaTeX バッジの位置更新
+        if (badgeEl) {
+          badgeEl.style.display = 'block';
+          const clampedX = Math.min(Math.max(px, 28), w - 28);
+          badgeEl.style.left = `${clampedX}px`;
+          if (py < 42) {
+            badgeEl.style.top = `${py + 10}px`;
+            badgeEl.style.transform = 'translate(-50%, 0%)';
+          } else {
+            badgeEl.style.top = `${py - 9}px`;
+            badgeEl.style.transform = 'translate(-50%, -100%)';
+          }
+        }
+
+        // PNG保存時用の Canvas フォールバックラベル描画
+        if (forExport && pt.label) {
           ctx.font = '600 11.5px "Noto Sans JP", "Inter", sans-serif';
           const textW = ctx.measureText(pt.label).width;
           const offsetY = py < 36 ? 15 : -13;
@@ -2349,18 +2843,22 @@ class MathArchiveApp {
 
     // ドラッグ移動 (Pan) & ホバー座標追跡
     let isDragging = false;
-    let dragStart = { x: 0, y: 0, xmin: 0, xmax: 0, ymin: 0, ymax: 0 };
+    let dragStart = { x: 0, y: 0, cx: 0, cy: 0, xSpan: 10, ySpan: 10 };
 
     canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const curW = Math.max(rect.width || 560, 260);
+      const curH = Math.max(rect.height || 400, 200);
+      const curView = getViewForSize(curW, curH);
       isDragging = true;
       canvas.setPointerCapture(e.pointerId);
       dragStart = {
         x: e.clientX,
         y: e.clientY,
-        xmin: view.xmin,
-        xmax: view.xmax,
-        ymin: view.ymin,
-        ymax: view.ymax
+        cx: camera.cx,
+        cy: camera.cy,
+        xSpan: curView.xmax - curView.xmin,
+        ySpan: curView.ymax - curView.ymin
       };
     });
 
@@ -2369,15 +2867,11 @@ class MathArchiveApp {
       const px = e.clientX - rect.left;
       const py = e.clientY - rect.top;
 
-      if (isDragging) {
+      if (isDragging && rect.width > 0 && rect.height > 0) {
         const dx = e.clientX - dragStart.x;
         const dy = e.clientY - dragStart.y;
-        const xSpan = dragStart.xmax - dragStart.xmin;
-        const ySpan = dragStart.ymax - dragStart.ymin;
-        view.xmin = dragStart.xmin - (dx / rect.width) * xSpan;
-        view.xmax = dragStart.xmax - (dx / rect.width) * xSpan;
-        view.ymin = dragStart.ymin + (dy / rect.height) * ySpan;
-        view.ymax = dragStart.ymax + (dy / rect.height) * ySpan;
+        camera.cx = dragStart.cx - (dx / rect.width) * dragStart.xSpan;
+        camera.cy = dragStart.cy + (dy / rect.height) * dragStart.ySpan;
       }
       hoverState = { px, py };
       draw();
@@ -2395,15 +2889,11 @@ class MathArchiveApp {
 
     // ホイールでのズーム
     const zoomBy = (factor) => {
-      const xCenter = (view.xmin + view.xmax) / 2;
-      const yCenter = (view.ymin + view.ymax) / 2;
-      const xHalf = ((view.xmax - view.xmin) / 2) * factor;
-      const yHalf = ((view.ymax - view.ymin) / 2) * factor;
-      if (xHalf > 1e-4 && xHalf < 1e5) {
-        view.xmin = xCenter - xHalf;
-        view.xmax = xCenter + xHalf;
-        view.ymin = yCenter - yHalf;
-        view.ymax = yCenter + yHalf;
+      const nextZoom = camera.zoom * factor;
+      const nextXHalf = (camera.reqXSpan * nextZoom) / 2;
+      const nextYHalf = (camera.reqYSpan * nextZoom) / 2;
+      if (Math.min(nextXHalf, nextYHalf) > 1e-4 && Math.max(nextXHalf, nextYHalf) < 1e5) {
+        camera.zoom = nextZoom;
         draw();
       }
     };
@@ -2417,16 +2907,24 @@ class MathArchiveApp {
     widgetEl.querySelectorAll('.graph-ctrl-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const act = btn.getAttribute('data-act');
-        if (act === 'zoom-in') zoomBy(0.8);
+        if (act === 'toggle-aspect') {
+          squareMode = !squareMode;
+          aspectBtn?.classList.toggle('active', squareMode);
+          draw();
+        } else if (act === 'zoom-in') zoomBy(0.8);
         else if (act === 'zoom-out') zoomBy(1.25);
         else if (act === 'reset') {
-          Object.assign(view, initView);
+          Object.assign(camera, initCamera);
+          squareMode = spec.aspect !== 'free';
+          aspectBtn?.classList.toggle('active', squareMode);
           draw();
         } else if (act === 'download') {
+          draw(true);
           const link = document.createElement('a');
           link.download = `${(spec.title || 'math-graph').replace(/\s+/g, '_')}.png`;
           link.href = canvas.toDataURL('image/png');
           link.click();
+          draw(false);
         }
       });
     });
@@ -3290,6 +3788,13 @@ class MathArchiveApp {
         throw new Error(errData.message || `HTTP ${putRes.status}`);
       }
 
+      if (this.remoteQuestionsMap) {
+        this.remoteQuestionsMap.clear();
+        this.questions.forEach(q => {
+          if (q && q.id) this.remoteQuestionsMap.set(q.id, q.updatedAt || q.createdAt || '');
+        });
+      }
+      this.updateUnsyncedBanner();
       this.showToast('☁️ GitHubリポジトリへ同期（保存）しました！');
     } catch (err) {
       console.error('GitHub Sync Error:', err);
@@ -3330,8 +3835,15 @@ class MathArchiveApp {
       const remoteQuestions = JSON.parse(decodedStr);
 
       if (Array.isArray(remoteQuestions)) {
+        if (this.remoteQuestionsMap) {
+          this.remoteQuestionsMap.clear();
+          remoteQuestions.forEach(rq => {
+            if (rq && rq.id) this.remoteQuestionsMap.set(rq.id, rq.updatedAt || rq.createdAt || '');
+          });
+        }
         this.questions = remoteQuestions;
         this.saveQuestions(false);
+        this.render();
         this.renderAdminTable();
         this.updateAdminCount();
         this.showToast(`☁️ GitHubから ${remoteQuestions.length} 問を読み込みました！`);

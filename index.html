@@ -21,7 +21,7 @@
   <!-- Lucide Icons (SVGアイコン) -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261202">
 </head>
 <body class="theme-light">
   <!-- アプリケーションラッパー -->
@@ -49,6 +49,11 @@
 
         <!-- アクションボタン群 -->
         <div class="header-actions">
+          <button id="btn-sync-reload" class="btn btn-secondary" title="クラウド(GitHub Pages)から最新の問題データを再取得">
+            <i data-lucide="refresh-cw"></i>
+            <span class="btn-text">最新同期</span>
+          </button>
+
           <button id="btn-random" class="btn btn-secondary" title="ランダムに1問出題">
             <i data-lucide="shuffle"></i>
             <span class="btn-text">ランダム出題</span>
@@ -73,6 +78,22 @@
       <!-- VIEW MODE: 閲覧・学習モード                     -->
       <!-- ============================================== -->
       <section id="view-mode" class="app-section active">
+        <!-- スマホ・他端末との未同期通知バナー (このブラウザにのみ保存されている問題がある場合に自動表示) -->
+        <div id="unsynced-alert-banner" class="unsynced-alert-banner" style="display: none;">
+          <div class="unsynced-alert-text">
+            <i data-lucide="smartphone"></i>
+            <span>このブラウザにのみ保存されている未同期の問題が <strong id="unsynced-count">0</strong> 問あります（GitHubへ反映するとスマホからも閲覧できます）</span>
+          </div>
+          <div class="unsynced-alert-actions">
+            <button type="button" id="btn-banner-export-upload" class="btn btn-sm btn-primary">
+              <i data-lucide="upload-cloud"></i> questions.json を保存してGitHubへ反映
+            </button>
+            <button type="button" id="btn-banner-open-sync" class="btn btn-sm btn-secondary">
+              <i data-lucide="settings"></i> 自動同期設定
+            </button>
+          </div>
+        </div>
+
         <!-- コントロールバー / フィルター -->
         <div class="control-panel">
           <div class="filter-group">
@@ -557,6 +578,6 @@
 
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=20261202"></script>
 </body>
 </html>
