@@ -1,5 +1,22 @@
 [
   {
+    "id": "q-1796268531750",
+    "title": "実数の小数部分からなる数列",
+    "category": "数学II・B",
+    "difficulty": 4,
+    "tags": [
+      "数列",
+      "東京大 (文)",
+      "東京大 (理)"
+    ],
+    "problem": "実数 $x$ の小数部分を，$0 \\le y < 1$ かつ $x - y$ が整数となる実数 $y$ のこととし，これを記号 $\\langle x \\rangle$ で表す。実数 $a$ に対して，無限数列 $\\{a_n\\}$ の各項 $a_n$（$n = 1, 2, 3, \\cdots$）を次のように順次定める。\n(i) $a_1 = \\langle a \\rangle$\n(ii) $\\begin{cases} a_n \\ne 0 \\text{ のとき，} a_{n+1} = \\left\\langle \\dfrac{1}{a_n} \\right\\rangle \\\\ a_n = 0 \\text{ のとき，} a_{n+1} = 0 \\end{cases}$\n(1) $a = \\sqrt{2}$ のとき，数列 $\\{a_n\\}$ を求めよ。\n(2) 任意の自然数 $n$ に対して $a_n = a$ となるような $\\dfrac{1}{3}$ 以上の実数 $a$ をすべて求めよ。",
+    "hint": "未知の漸化式は、実験して一般項を予想し、数学的帰納法で証明せよ。\n「任意の数に対して〜」の条件は、必要性から絞る方針を疑え。\n方程式は、常に同値を意識して式変形せよ。\n整数問題は、不等式評価を考えよ。\nガウス記号は、とにかく$[x]=n$とおいて、$n≤x<n+1$ を用いよ。\n$\\implies小数部分 $\\langle x \\rangle$ は、整数部分を表すガウス記号 $[x]$ と $\\langle x \\rangle = x - [x]$ で結びついている。$ ",
+    "solution": "(1)\n$a = \\sqrt{2}$ のとき、すべての自然数 $n$ に対して $a_n = \\sqrt{2} - 1$ であることを数学的帰納法で示す。\n(ア) $n = 1$ のとき\n$1 < \\sqrt{2} < 2$ より $0 < \\sqrt{2} - 1 < 1$ であり、$\\sqrt{2} - (\\sqrt{2} - 1) = 1$ は整数である。よって、$a_1 = \\langle \\sqrt{2} \\rangle = \\sqrt{2} - 1$ となり成り立つ。\n(イ) $n = k$ のとき $a_k = \\sqrt{2} - 1$ と仮定する。\nこのとき $a_k \\ne 0$ であるから、$$\\dfrac{1}{a_k} = \\dfrac{1}{\\sqrt{2} - 1} = \\dfrac{\\sqrt{2} + 1}{(\\sqrt{2} - 1)(\\sqrt{2} + 1)} = \\sqrt{2} + 1$$\nここで $0 < \\sqrt{2} - 1 < 1$ であり、$(\\sqrt{2} + 1) - (\\sqrt{2} - 1) = 2$ は整数であるから、$$a_{k+1} = \\left\\langle \\dfrac{1}{a_k} \\right\\rangle = \\langle \\sqrt{2} + 1 \\rangle = \\sqrt{2} - 1$$\nよって $n = k + 1$ のときも成り立つ。\n以上(ア)、(イ) より、求める数列 $\\{a_n\\}$ はすべての自然数 $n$ に対して$a_n = \\sqrt{2} - 1$である。\n(2)\n任意の自然数 $n$ に対して $a_n = a$ が成り立つと仮定する。\n$n = 1$ のとき $a = a_1 = \\langle a \\rangle$ である。\n小数部分の定義より $0 \\le \\langle a \\rangle < 1$ であるから、$0 \\le a < 1$ を満たす。条件 $a \\ge \\dfrac{1}{3}$ と合わせて、$$\\dfrac{1}{3} \\le a < 1 \\quad \\cdots \\text{①}$$特に $a_1 = a \\ne 0$ であるから、$n = 2$ のとき$$a = a_2 = \\left\\langle \\dfrac{1}{a_1} \\right\\rangle = \\left\\langle \\dfrac{1}{a} \\right\\rangle \\quad \\cdots \\text{②}$$逆に、①と②が成り立つとする。\n①より $0 \\le a < 1$ かつ $a - a = 0$（整数）なので、$a_1 = \\langle a \\rangle = a$ である。\nまた、ある自然数 $k$ に対して $a_k = a$ と仮定すると、①より $a_k \\ne 0$ であるから、②より$$a_{k+1} = \\left\\langle \\dfrac{1}{a_k} \\right\\rangle = \\left\\langle \\dfrac{1}{a} \\right\\rangle = a$$よって数学的帰納法により、任意の自然数 $n$ に対して $a_n = a$ が成り立つ。\nしたがって、求める条件は①かつ②と同値である。ここで①のもとでは $0 \\le a < 1$ が満たされているため、②は「$\\dfrac{1}{a} - a$ が整数であること」と同値である。そこで、整数 $m$ を用いて$$\\dfrac{1}{a} - a = m \\quad \\cdots \\text{③}$$とおく。\n①より $1 < \\dfrac{1}{a} \\le 3$ かつ $-1 < -a \\le -\\dfrac{1}{3}$ であるから、辺々加えて$$0 < \\dfrac{1}{a} - a \\le \\dfrac{8}{3}$$すなわち $0 < m \\le \\dfrac{8}{3}$ となる。$m$ は整数なので、$m = 1, 2$ に限られる。③の両辺に $a$（$> 0$）を掛けて整理すると、$$a^2 + ma - 1 = 0$$$a > 0$ であるから、2次方程式の解の公式より$$a = \\dfrac{-m + \\sqrt{m^2 + 4}}{2}$$(i) $m = 1$ のとき$$a = \\dfrac{-1 + \\sqrt{5}}{2}$$$2 < \\sqrt{5} < 3$ より $\\dfrac{1}{2} < \\dfrac{-1 + \\sqrt{5}}{2} < 1$ である。$\\dfrac{1}{3} < \\dfrac{1}{2}$ なので、これは①を満たす。(ii) $m = 2$ のとき$$a = \\dfrac{-2 + \\sqrt{8}}{2} = \\sqrt{2} - 1$$$\\left(\\dfrac{4}{3}\\right)^2 = \\dfrac{16}{9} < 2 < 4 = 2^2$ より $\\dfrac{4}{3} < \\sqrt{2} < 2$ であるから、$$\\dfrac{1}{3} < \\sqrt{2} - 1 < 1$$となり、これは①を満たす。以上より、求める実数 $a$ は$$a = \\dfrac{-1 + \\sqrt{5}}{2},\\ \\sqrt{2} - 1$$",
+    "alternative": "実数 $x$ の整数部分をガウス記号 $[x]$ で表すと、小数部分は $\\langle x \\rangle = x - [x]$ と書ける。\n①より $1 < \\dfrac{1}{a} \\le 3$ であるから、整数部分 $\\left[\\dfrac{1}{a}\\right]$ の値で次の3通りに場合分けして方程式 $\\dfrac{1}{a} - \\left[\\dfrac{1}{a}\\right] = a$ を解く。\n$1 < \\dfrac{1}{a} < 2$（すなわち $\\dfrac{1}{2} < a < 1$）のとき\n$\\left[\\dfrac{1}{a}\\right] = 1$ より $\\dfrac{1}{a} - 1 = a$\nこれを解くと $a = \\dfrac{-1 + \\sqrt{5}}{2}$ となり、$\\dfrac{1}{2} < a < 1$ を満たす。\n$2 \\le \\dfrac{1}{a} < 3$（すなわち $\\dfrac{1}{3} < a \\le \\dfrac{1}{2}$）のとき\n$\\left[\\dfrac{1}{a}\\right] = 2$ より $\\dfrac{1}{a} - 2 = a$。これを解くと $a = \\sqrt{2} - 1$ となる。\n$\\dfrac{16}{9} < 2 < \\dfrac{9}{4}$ より $\\dfrac{4}{3} < \\sqrt{2} < \\dfrac{3}{2}$ であるから、$\\dfrac{1}{3} < \\sqrt{2} - 1 < \\dfrac{1}{2}$ となり範囲を満たす。\n$\\dfrac{1}{a} = 3$（すなわち $a = \\dfrac{1}{3}$）のとき$\\left[\\dfrac{1}{a}\\right] = 3$ より $\\left\\langle \\dfrac{1}{a} \\right\\rangle = 3 - 3 = 0$ となり、$a = \\dfrac{1}{3}$ と一致しないので不適である。\n以上より、$$a = \\dfrac{-1 + \\sqrt{5}}{2},\\ \\sqrt{2} - 1$$",
+    "createdAt": "2026-12-03T03:28:51.750Z",
+    "updatedAt": "2026-12-03T03:28:51.750Z"
+  },
+  {
     "id": "q-1796174854843",
     "title": "玉の抽出の確率",
     "category": "数学I・A",
