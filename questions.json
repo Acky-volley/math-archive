@@ -1255,8 +1255,7 @@
     "category": "数学II・B",
     "difficulty": 3,
     "tags": [
-      "円",
-      "点と直線の距離",
+      "図形と方程式",
       "秋田大"
     ],
     "problem": "円 \\(x^2+y^2=1\\) を \\(C_1\\) とし，点 \\(\\mathrm P(0,-1)\\) を通り，傾きが \\(m\\) の直線を \\(l\\) とする。ただし，\\(m>1\\) である。次の問いに答えよ。\n(1) 円 \\(C_1\\) と直線 \\(l\\) の交点のうち，\\(\\mathrm P\\) と異なるものを \\(\\mathrm Q\\) とする。点 \\(\\mathrm Q\\) の座標を求めよ。さらに，点 \\(\\mathrm Q\\) における円 \\(C_1\\) の接線の方程式を求めよ。\n(2) 原点 \\(\\mathrm O\\) と点 \\(\\mathrm P\\) および(1)の点 \\(\\mathrm Q\\) の3点を通る円を \\(C_2\\) とする。\\(C_2\\) の方程式を求めよ。\n(3) \\(m=\\sqrt3\\) のとき，円 \\(C_1\\) と（2）の円 \\(C_2\\) の両方に接する直線の方程式を求めよ。",
@@ -1264,7 +1263,7 @@
     "solution": "(1)\n直線 \\(l\\) は \\(y=mx-1\\) である。これを \\(x^2+y^2=1\\) に代入すると、\n\\[\nx^2+(mx-1)^2=1\n\\quad\\Longleftrightarrow\\quad\nx\\bigl((m^2+1)x-2m\\bigr)=0\n\\]\n\\(x=0\\) は \\(\\mathrm P\\) に対応する。もう一方の解は \\(x=\\dfrac{2m}{m^2+1}\\) であり、\\(m>1\\) より \\(0\\) と異なる。\\(y=mx-1\\) に戻すと、\n\\[\n{\\mathrm Q\\left(\\dfrac{2m}{m^2+1},\\ \\dfrac{m^2-1}{m^2+1}\\right)}\n\\]\n単位円の接線の公式にこの座標を代入し、両辺に \\(m^2+1\\) を掛ける。よって、\\(\\mathrm Q\\) における接線は\n\\[\n{2mx+(m^2-1)y=m^2+1}\n\\]\n(2)\n2点\\(\\mathrm P,\\mathrm Q\\) は \\(x^2+y^2-1=0\\) と \\(y-mx+1=0\\) の共有点なので、2点\\(\\mathrm P,\\mathrm Q\\)を通る円の方程式は、$k$を実数定数として、\n\\[\n{C_2:(x^2+y^2-1)+k(mx-y-1)=0}\n\\]\nと表せる。\nこれが原点 \\(\\mathrm O\\) を通るので\n$-1-k=0\\implies k=-1$\n$C_2$の式にこれを代入して、\n$$x^2+y^2-mx+y=0$$\n\n(3)\n\\(m=\\sqrt3\\) を代入すると、\n\\[\nC_2:\\quad\n\\left(x-\\dfrac{\\sqrt3}{2}\\right)^2+\n\\left(y+\\dfrac12\\right)^2=1\n\\]\n\\(C_2\\) の中心を \\(\\mathrm A\\left(\\dfrac{\\sqrt3}{2},-\\dfrac12\\right)\\) とする。\n\\(C_1,C_2\\) の半径はともに \\(1\\) で、中心間の距離は \\(\\mathrm{OA}=1\\) である。\n\n共通接線から両中心までの距離はともに \\(1\\) である。もし両中心が接線の反対側にあれば、中心間の距離は少なくとも \\(2\\) になるため、\\(\\mathrm{OA}=1\\) に矛盾する。よって両中心は接線の同じ側にあり、接線から等距離にあるので、共通接線は直線 \\(\\mathrm{OA}\\) に平行である。\n\n\\(\\mathrm{OA}\\) の傾きは \\(-\\dfrac{1}{\\sqrt3}\\) だから、共通接線を \\(x+\\sqrt3\\,y=n\\) とおける。原点からの距離が \\(1\\) となる条件は\n\\[\n\\dfrac{|0+0-n|}{\\sqrt{1+3}}=1\n\\quad\\Longleftrightarrow\\quad n=\\pm2\n\\]\n\\(\\mathrm A\\) も \\(x+\\sqrt3\\,y=0\\) 上にあるので、どちらの直線も \\(\\mathrm A\\) からの距離は \\(1\\) である。したがって、求める共通接線は次の2本である。\n\\[\n{x+\\sqrt3\\,y=2,\\qquad x+\\sqrt3\\,y=-2}\n\\]",
     "alternative": "",
     "createdAt": "2026-11-23T06:54:10.179Z",
-    "updatedAt": "2026-11-23T06:54:10.179Z"
+    "updatedAt": "2026-12-04T14:00:21.530Z"
   },
   {
     "id": "q-1795414848587",
@@ -1591,14 +1590,15 @@
       "余弦定理",
       "正弦定理",
       "解と係数の関係",
-      "東京大"
+      "東京大 (文)",
+      "東京大 (理)"
     ],
     "problem": "四角形 $\\mathrm{ABCD}$ が，半径 $\\dfrac{65}{8}$ の円に内接している。この四角形の周の長さが $44$ で，辺 $\\mathrm{BC}$ と辺 $\\mathrm{CD}$ の長さがいずれも $13$ であるとき，残りの2辺 $\\mathrm{AB}$ と $\\mathrm{DA}$ の長さを求めよ。",
     "hint": "円に内接する四角形の対角線の長さは、余弦定理により2通りで表して求めよ。\n三角形の辺や角は、正弦定理または余弦定理から求めよ。\n対称式の最大・最小は、$x+y=s, xy=t$ とおいた上で、解と係数の関係を用いて$x, y$の存在条件を考慮せよ。",
     "solution": "$\\mathrm{AB}=x,\\ \\mathrm{DA}=y$（$x>0,\\ y>0$）とおく。\n周の長さが $44$ で $\\mathrm{BC}=\\mathrm{CD}=13$ であるから，\n$$x + 13 + 13 + y = 44 \\iff x + y = 18$$\n $\\triangle \\mathrm{BCD}$ において，$\\angle \\mathrm{BCD} = \\theta$（$0^\\circ < \\theta < 180^\\circ$）とおく。\n外接円の半径が $\\dfrac{65}{8}$ であるから，正弦定理より，\n$$\\mathrm{BD} = 2 \\cdot \\dfrac{65}{8} \\sin \\theta = \\dfrac{65}{4}\\sin \\theta$$\n一方，$\\triangle \\mathrm{BCD}$ において余弦定理より，\n$$\\mathrm{BD}^2 = 13^2 + 13^2 - 2 \\cdot 13 \\cdot 13 \\cos \\theta = 338(1 - \\cos \\theta)$$\n上の2式から $\\mathrm{BD}^2$ を等置し，$\\sin^2 \\theta = 1 - \\cos^2 \\theta$ を用いると，\n$$\\dfrac{4225}{16}(1 - \\cos^2 \\theta) = 338(1 - \\cos \\theta)$$\n$0^\\circ < \\theta < 180^\\circ$ より $1 - \\cos \\theta \\neq 0$ であり，両辺を $169(1 - \\cos \\theta)$ で割ると，\n$$\\dfrac{25}{16}(1 + \\cos \\theta) = 2$$\n$$1 + \\cos \\theta = \\dfrac{32}{25} \\iff \\cos \\theta = \\dfrac{7}{25}$$\nこれを余弦定理の式に代入すると，$$\\mathrm{BD}^2 = 338\\left(1 - \\dfrac{7}{25}\\right) = 338 \\cdot \\dfrac{18}{25} = \\dfrac{13^2 \\cdot 6^2}{5^2} = \\left(\\dfrac{78}{5}\\right)^2$$\n次に，四角形 $\\mathrm{ABCD}$ は円に内接するから，\n$$\\angle \\mathrm{A} = 180^\\circ - \\theta$$ \n$$\\cos A = -\\cos \\theta = -\\dfrac{7}{25}$$\n$\\triangle \\mathrm{ABD}$ において余弦定理より，\n$$\\mathrm{BD}^2 = x^2 + y^2 - 2xy\\cos A = x^2 + y^2 + \\dfrac{14}{25}xy$$\n$x^2 + y^2 = (x+y)^2 - 2xy = 18^2 - 2xy = 324 - 2xy$ を代入すると，$$324 - \\dfrac{36}{25}xy = \\dfrac{6084}{25}$$\n両辺を $36$ で割ると，\n$$9 - \\dfrac{xy}{25} = \\dfrac{169}{25} \\iff \\dfrac{xy}{25} = \\dfrac{56}{25} \\iff xy = 56$$\nよって，$x, y$ は2次方程式 $t^2 - 18t + 56 = 0$ の2解である。\n$$(t - 4)(t - 14) = 0 \\iff t = 4,\\ 14$$\nなお，このとき \n$\\mathrm{BD} = \\dfrac{78}{5} = 15.6$\n$4 + 14 > 15.6$，$4 + 15.6 > 14$ \nより三角形の成立条件も満たす。したがって，求める2辺の長さは $$\\mathrm{AB} = 4,\\ \\mathrm{DA} = 14$$ または $$\\mathrm{AB} = 14,\\ \\mathrm{DA} = 4$$",
     "alternative": "$\\triangle \\mathrm{BCD}$ は $\\mathrm{BC}=\\mathrm{CD}=13$ の二等辺三角形なので、頂点 $\\mathrm{C}$ から底辺 $\\mathrm{BD}$ に垂線 $\\mathrm{CH}$ を下ろすと、$\\mathrm{BD} = 2\\mathrm{BH} = 26\\sin\\dfrac{\\theta}{2}$ となる。\n一方、正弦定理と2倍角の公式から $\\mathrm{BD} = \\dfrac{65}{4}\\sin\\theta = \\dfrac{65}{2}\\sin\\dfrac{\\theta}{2}\\cos\\dfrac{\\theta}{2}$ となるため、比較してすぐに $\\cos\\dfrac{\\theta}{2} = \\dfrac{4}{5}$ が分かり、そこから $\\cos\\theta = 2\\cos^2\\dfrac{\\theta}{2} - 1 = \\dfrac{7}{25}$ を求めることもできる。",
     "createdAt": "2026-11-22T09:28:27.215Z",
-    "updatedAt": "2026-11-22T09:28:27.215Z"
+    "updatedAt": "2026-12-04T13:59:49.717Z"
   },
   {
     "id": "q-1795338783391",
