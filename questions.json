@@ -148,7 +148,7 @@
     "difficulty": 3,
     "tags": [
       "平面ベクトル",
-      "二次関数",
+      "2次関数",
       "一橋大"
     ],
     "problem": "空間内の $2$ 点 $\\mathrm{P}(\\cos\\theta, \\sin\\theta, 0)$、$\\mathrm{Q}(\\cos 2\\theta, \\sin 2\\theta, \\sqrt{1 - \\sin\\theta})$ と原点 $\\mathrm{O}$ のつくる三角形 $\\mathrm{OPQ}$ の面積の最大値および最小値を求めよ。ただし、$0 \\le \\theta \\le 2\\pi$ とする。 ",
@@ -156,7 +156,7 @@
     "solution": "$\\vec{p} = \\overrightarrow{\\mathrm{OP}} = (\\cos\\theta, \\sin\\theta, 0)$、$\\vec{q} = \\overrightarrow{\\mathrm{OQ}} = (\\cos 2\\theta, \\sin 2\\theta, \\sqrt{1 - \\sin\\theta})$ とおく。\n（$0 \\le \\theta \\le 2\\pi$ より $1 - \\sin\\theta \\ge 0$ であるから、$\\sqrt{1 - \\sin\\theta}$ は常に実数である。）\n各ベクトルの大きさの $2$ 乗と内積を計算すると、\n$$\n\\begin{aligned}\n&|\\vec{p}|^2 = \\cos^2\\theta + \\sin^2\\theta + 0^2 = 1\n&|\\vec{q}|^2 = \\cos^2 2\\theta + \\sin^2 2\\theta + (1 - \\sin\\theta) = 2 - \\sin\\theta\n&\\vec{p} \\cdot \\vec{q} = \\cos\\theta \\cos 2\\theta + \\sin\\theta \\sin 2\\theta + 0 = \\cos(2\\theta - \\theta) = \\cos\\theta\n\\end{aligned}\n$$\nよって、$\\triangle \\mathrm{OPQ}$ の面積 $S$ は、$$\\begin{aligned}\nS &= \\dfrac{1}{2}\\sqrt{|\\vec{p}|^2|\\vec{q}|^2 - (\\vec{p} \\cdot \\vec{q})^2} \\\\\n&= \\dfrac{1}{2}\\sqrt{1 \\cdot (2 - \\sin\\theta) - \\cos^2\\theta} \\\\\n&= \\dfrac{1}{2}\\sqrt{2 - \\sin\\theta - (1 - \\sin^2\\theta)} \\\\\n&= \\dfrac{1}{2}\\sqrt{\\sin^2\\theta - \\sin\\theta + 1}\n\\end{aligned}$$ここで $t = \\sin\\theta$ とおくと、$0 \\le \\theta \\le 2\\pi$ より $t$ の取り得る値の範囲は $-1 \\le t \\le 1$ である。$f(t) = t^2 - t + 1$ とおいて平方完成すると、$$f(t) = \\left(t - \\dfrac{1}{2}\\right)^2 + \\dfrac{3}{4}$$$y = f(t)$（$-1 \\le t \\le 1$）のグラフは下図の通りであり、常に $f(t) > 0$ である。\n\n$S = \\dfrac{1}{2}\\sqrt{f(t)}$ は $f(t) > 0$ の範囲で単調に増加するから、$S$ の最大値は $\\dfrac{1}{2}\\sqrt{3} = \\dfrac{\\sqrt{3}}{2}$\n$S$ の最小値は $\\dfrac{1}{2}\\sqrt{\\dfrac{3}{4}} = \\dfrac{\\sqrt{3}}{4}$\nしたがって、求める面積の最大値と最小値は、\n$$最大値：\\dfrac{\\sqrt{3}}{2}、最小値：\\dfrac{\\sqrt{3}}{4}$$",
     "alternative": "",
     "createdAt": "2026-12-02T01:14:27.716Z",
-    "updatedAt": "2026-12-02T01:14:27.716Z"
+    "updatedAt": "2026-12-04T13:58:12.258Z"
   },
   {
     "id": "q-1796172930811",
@@ -788,7 +788,7 @@
     "difficulty": 4,
     "tags": [
       "整数",
-      "二次方程式",
+      "2次方程式",
       "大阪大 (理)"
     ],
     "problem": "\\(\\alpha\\) を2次方程式 \\(x^2-2x-1=0\\) の解とする。このとき、\n\\[\n(a+5\\alpha)(b+5c\\alpha)=1\n\\]\nを満たす整数の組 \\((a,b,c)\\) をすべて求めよ。ただし、\\(\\sqrt2\\) が無理数であることは証明せずに用いてよい。",
@@ -796,7 +796,7 @@
     "solution": "$\\alpha$ は $x^2 - 2x - 1 = 0$ の解であるから、$\\alpha^2 = 2\\alpha + 1$ および $\\alpha = 1 \\pm \\sqrt{2}$ を満たす。\n与えられた等式の左辺を展開し、$\\alpha^2 = 2\\alpha + 1$ を代入して整理すると、$$(a + 5\\alpha)(b + 5c\\alpha) = ab + 5(ac + b)\\alpha + 25c\\alpha^2$$$$= ab + 5(ac + b)\\alpha + 25c(2\\alpha + 1)$$$$= (ab + 25c) + 5(ac + b + 10c)\\alpha$$\nよって、与えられた等式は$$(ab + 25c - 1) + 5(ac + b + 10c)\\alpha = 0 \\quad \\cdots \\text{①}$$\nここで $p = ab + 25c - 1$、$q = 5(ac + b + 10c)$ とおくと、$a,\\ b,\\ c$ は整数なので $p,\\ q$ も整数であり、①は $(p + q) \\pm q\\sqrt{2} = 0$ となる。\nもし $q \\neq 0$ と仮定すると、$\\sqrt{2} = \\mp \\dfrac{p+q}{q}$ となり、右辺は有理数なので $\\sqrt{2}$ が無理数であることに矛盾する。\nしたがって $q = 0$ であり、このとき $p = 0$ も成り立つ。すなわち、$$\\begin{cases} ab + 25c = 1 & \\cdots \\text{②} \\\\ ac + b + 10c = 0 & \\cdots \\text{③} \\end{cases}$$\n③より $b = -c(a + 10)$ であり、これを②に代入すると、$$-ac(a + 10) + 25c = 1$$$$c(25 - 10a - a^2) = 1 \\quad \\cdots \\text{④}$$$c$ と $25 - 10a - a^2$ はともに整数なので、④を満たすのは次の $2$ つの場合に限られる。\n$(i)$ $c = 1$ かつ $25 - 10a - a^2 = 1$ のとき$$a^2 + 10a - 24 = 0$$$$(a + 12)(a - 2) = 0$$より、$a = 2,\\ -12$\n$a = 2$ のとき、③より $b = -1 \\cdot (2 + 10) = -12$\n$a = -12$ のとき、③より $b = -1 \\cdot (-12 + 10) = 2$\n$(ii)$ $c = -1$ かつ $25 - 10a - a^2 = -1$ のとき\n$$a^2 + 10a - 26 = 0$$\nこれを解くと $a = -5 \\pm \\sqrt{51}$ となる。$7^2 < 51 < 8^2$ より $\\sqrt{51}$ は整数ではないため、整数解 $a$ は存在しない。\n以上の変形はすべて同値であるから、求める整数の組は\n$$(a,\\ b,\\ c) = (2,\\ -12,\\ 1),\\ (-12,\\ 2,\\ 1)$$",
     "alternative": "$x^2 - 2x - 1 = 0$ のもう $1$ つの解を $\\beta$ とすると、$\\alpha + \\beta = 2$、$\\alpha\\beta = -1$ である。\n$(a+5\\alpha)(b+5c\\alpha) = 1$ は有理数係数の等式なので、$\\sqrt{2}$ の符号を入れ替えた $(a+5\\beta)(b+5c\\beta) = 1$ も成り立つ。\nこの $2$ 式の辺々を掛けると、$$\\{(a+5\\alpha)(a+5\\beta)\\}\\{(b+5c\\alpha)(b+5c\\beta)\\} = 1$$\nここで $(a+5\\alpha)(a+5\\beta) = a^2 + 5(\\alpha+\\beta)a + 25\\alpha\\beta = a^2 + 10a - 25$ は整数であり、もう一方のカッコも整数なので、$$a^2 + 10a - 25 = \\pm 1$$から $a = 2,\\ -12$ を一気に絞り込むこともできる。\n（この場合は必要条件なので、求めた $a$ に対して元の式を満たす $b,\\ c$ を求め、十分性を確認する）",
     "createdAt": "2026-11-25T12:01:34.541Z",
-    "updatedAt": "2026-11-25T12:01:34.541Z"
+    "updatedAt": "2026-12-04T13:58:29.508Z"
   },
   {
     "id": "q-1795607609746",
@@ -1089,14 +1089,15 @@
       "背理法",
       "数列",
       "漸化式",
-      "筑波大"
+      "筑波大 (文)",
+      "筑波大 (理)"
     ],
     "problem": "自然数の数列 \\(\\{a_n\\},\\{b_n\\}\\) は\n\\[\n(5+\\sqrt2)^n=a_n+b_n\\sqrt2\n\\qquad(n=1,2,3,\\ldots)\n\\]\nを満たすものとする。\n（1）\\(\\sqrt2\\) は無理数であることを示せ。\n（2）\\(a_{n+1},b_{n+1}\\) を \\(a_n,b_n\\) を用いて表せ。\n（3）すべての自然数 \\(n\\) に対して \\(a_{n+1}+pb_{n+1}=q(a_n+pb_n)\\) が成り立つような定数 \\(p,q\\) を2組求めよ。\n（4）\\(a_n,b_n\\) を \\(n\\) を用いて表せ。",
     "hint": "式で表しにくいときは、背理法や対偶を疑え。\n連立漸化式は、{a[n]+k・b[n]}が等比数列となるkを2つ求めよ。\n\n（2）で \\((5+\\sqrt2)^{n+1}\\) を展開すると、同じ数が2通りの「整数 \\(+\\) 整数 \\(\\times\\sqrt2\\)」で表される。（1）の無理性により、この表示の係数は一意に決まる。",
     "solution": "(1)\n\\(\\sqrt2\\) が有理数であると仮定する。\n互いに素な正の整数 \\(r,s\\) を用いて \\(\\sqrt2=\\dfrac{r}{s}\\) と表す。\n両辺を2乗すると \\(r^2=2s^2\\) である。\n\\(r^2\\) が偶数なので \\(r\\) も偶数であり、\\(r=2k\\) とおける。\n代入すると\n\\[\n4k^2=2s^2\\quad\\Longrightarrow\\quad s^2=2k^2\n\\]\nとなり、\\(s\\) も偶数である。\nこれは \\(r,s\\) が互いに素であることに矛盾する。\nよって \\(\\sqrt2\\) は無理数である。\n(2)\n与式の両辺に \\(5+\\sqrt2\\) を掛けると、\n\\[\n\\begin{aligned}\na_{n+1}+b_{n+1}\\sqrt2&=(a_n+b_n\\sqrt2)(5+\\sqrt2)\\\\\n&=(5a_n+2b_n)+(a_n+5b_n)\\sqrt2\n\\end{aligned}\n\\]\nここで、有理数 \\(u,v\\) に対して \\(u+v\\sqrt2=0\\) ならば \\(u=v=0\\) である。\n実際、\\(v\\ne0\\) なら \\(\\sqrt2=-\\dfrac{u}{v}\\) が有理数となり、（1）に反する。したがって両辺の係数を比較でき、\n\\[\n{a_{n+1}=5a_n+2b_n,\\qquad b_{n+1}=a_n+5b_n}\n\\]\nまた、\\(n=1\\) の与式から \\(a_1=5,\\ b_1=1\\) である。\n(3)\n（2）より、\n\\[\na_{n+1}+pb_{n+1}=(5+p)a_n+(2+5p)b_n\n\\]\n右辺を \\(q(a_n+pb_n)\\) にするには、\\(a_n\\) と \\(b_n\\) の係数がそれぞれ一致するように\n\\[\nq=5+p,\\qquad qp=2+5p\n\\]\nとすればよい。第1式を第2式に代入すると、\n\\[\np(5+p)=2+5p\n\\quad\\Longleftrightarrow\\quad\np^2=2\n\\]\nよって、すべての自然数 \\(n\\) で条件を満たす2組は\n\\[\n{(p,q)=(\\sqrt2,\\,5+\\sqrt2),\\quad(-\\sqrt2,\\,5-\\sqrt2)}\n\\]\n(4)\nもとの条件から\n\\[\na_n+\\sqrt2\\,b_n=(5+\\sqrt2)^n.\n\\]\n一方、（3）より \\(\\{a_n-\\sqrt2\\,b_n\\}\\) は公比 \\(5-\\sqrt2\\) の等比数列である。\n初項も \\(a_1-\\sqrt2\\,b_1=5-\\sqrt2\\) であるから、\n\\[\na_n-\\sqrt2\\,b_n=(5-\\sqrt2)(5-\\sqrt2)^{n-1}=(5-\\sqrt2)^n\n\\]\n2式を足すと \\(2a_n\\) が得られ、上の式から下の式を引くと \\(2\\sqrt2\\,b_n\\) が得られる。\nしたがって、\n\\[\n{\n\\begin{aligned}\na_n&=\\dfrac{(5+\\sqrt2)^n+(5-\\sqrt2)^n}{2},\\\\[4pt]\nb_n&=\\dfrac{(5+\\sqrt2)^n-(5-\\sqrt2)^n}{2\\sqrt2}\n\\end{aligned}}\n\\]",
     "alternative": "",
     "createdAt": "2026-11-24T03:26:55.979Z",
-    "updatedAt": "2026-11-30T05:51:37.464Z"
+    "updatedAt": "2026-12-04T13:59:12.679Z"
   },
   {
     "id": "q-1795490248810",
