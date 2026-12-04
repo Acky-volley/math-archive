@@ -877,19 +877,20 @@
   {
     "id": "q-1795569338126",
     "title": "関数と方程式・不等式",
-    "category": "数学I・A・Ⅱ・B",
+    "category": "数学II・B",
     "difficulty": 4,
     "tags": [
       "3次関数",
       "三角関数",
-      "京都大"
+      "京都大 (文)",
+      "京都大 (理)"
     ],
     "problem": "\\(0\\le x<2\\pi\\) のとき、方程式\n\\[\n2\\sqrt2\\bigl(\\sin^3x+\\cos^3x\\bigr)+3\\sin x\\cos x=0\n\\]\nを満たす \\(x\\) の値の個数を求めよ。",
     "hint": "何を置換するかの定石をストックせよ。\n解の個数に関する問題で置換t=f(x)を行う際は、tとxの対応関係を考えよ。",
     "solution": "\\[\nt=\\dfrac{\\sin x+\\cos x}{\\sqrt2}\n=\\cos\\left(x-\\dfrac{\\pi}{4}\\right)\n\\]\nとおく。\\(0\\le x<2\\pi\\) はちょうど1周期なので、\\(-1\\le t\\le1\\) である。\n\nまず、\\((\\sin x+\\cos x)^2=1+2\\sin x\\cos x\\) より\n\\[\n\\sin x\\cos x=t^2-\\dfrac12\n\\]\nまた因数分解より、\n\\[\n\\begin{aligned}\n\\sin^3x+\\cos^3x&=(\\sin x+\\cos x)(\\sin^2x-\\sin x\\cos x+\\cos^2x)\\\\\n&=\\sqrt2\\,t\\left(\\dfrac32-t^2\\right)\n\\end{aligned}\n\\]\nしたがって、元の方程式は\n\\[\n4t\\left(\\dfrac32-t^2\\right)+3\\left(t^2-\\dfrac12\\right)=0\n\\quad\\Longleftrightarrow\\quad\n8t^3-6t^2-12t+3=0\n\\]\nとなる。\n\n左辺を \\(F(t)\\) とおくと、\n\\[\nF'(t)=24t^2-12t-12=12(2t+1)(t-1).\n\\]\n$F'(t)=0$のとき、$t=-\\dfrac12, 1$\n$$\n\\begin{array}{c|ccccc}\nt & \\cdots & -\\dfrac12 & \\cdots & 1 & \\cdots \\\\ \\hline\nF' & + & 0 & - & 0 & + \\\\ \\hline\nF & \\nearrow & \\text{極大} & \\searrow & \\text{極小} & \\nearrow\n\\end{array}\n$$\nよって \\(F(t)\\) は $-1<=t<=-\\dfrac12$ で増加し、$-\\dfrac12<=t<=1$で減少すると言える。\n```graph\ntitle: $y=8t^3-6t^2-12t+3$\naxes: [t, y]\ndomain: [-1, 1]\nrange: [-10, 10]\ny = 8t^3-6t^2-12t+3$$ | label: y = F(t) | color: #3b82f6\npoint: (-\\dfrac{1}{2}, \\dfrac{13}{2}) | label: 極大(-\\dfrac{1}{2}, \\dfrac{13}{2}) | color: #ef4444 | guide\npoint: (1, -7) | label: 極小(1, -7) | color: #10b981 | guide\n```\n前半では \\(F(-1)=1>0\\) なので根はない。\n後半では単調に減少し、\\(F(0)=3>0,\\ F(1)=-7<0\\) だから、\\(0<t<1\\) にただ1つの根がある。この根を \\(r\\) とする。\n最後に \\(x\\) に戻すと、\n\\[\n\\cos\\left(x-\\dfrac{\\pi}{4}\\right)=r,\\qquad 0<r<1\n\\]\n余弦がこの値をとるのは1周期に2回である。\nしたがって、元の方程式を満たす \\(x\\) は \n\\[{2\\text{個}}\\]",
     "alternative": "",
     "createdAt": "2026-11-25T01:15:38.126Z",
-    "updatedAt": "2026-11-25T01:15:38.126Z"
+    "updatedAt": "2026-12-04T13:53:42.781Z"
   },
   {
     "id": "q-1795567084958",
