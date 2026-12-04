@@ -1368,8 +1368,6 @@
     "category": "数学I・A",
     "difficulty": 2,
     "tags": [
-      "内心",
-      "角の二等分線",
       "正弦定理",
       "余弦定理",
       "奈良県医大"
@@ -1379,7 +1377,7 @@
     "solution": "\\(I\\) は△ABCの内心であるから、\\(AI\\) は \\(\\angle BAC\\) の二等分線である。\n\nしたがって、\n\\[\n\\angle BAD=\\angle DAC=30^\\circ\n\\]\n\nとなる。\n\nまた、円周角の定理より、\n\\[\n\\angle DBC=\\angle DAC=30^\\circ\n\\]\n\nここで、\n\\[\n\\angle ABC=\\beta,\\qquad\n\\angle ACB=\\gamma\n\\]\n\nとおくと、\n\\[\n\\beta+\\gamma=120^\\circ\n\\]\n\n\\(BI\\) は \\(\\angle ABC\\) の二等分線だから、\n\\[\n\\begin{aligned}\n\\angle DBI=\\angle DBC+\\angle CBI=30^\\circ+\\dfrac{\\beta}{2}\n\\end{aligned}\n\\]\n\nとなる。\n\n一方、△ABIにおいて、\n\\[\n\\begin{aligned}\n\\angle BIA=180^\\circ-30^\\circ-\\dfrac{\\beta}{2}=150^\\circ-\\dfrac{\\beta}{2}\n\\end{aligned}\n\\]\n\n\n\\(A,I,D\\) はこの順に一直線上にあるから、\n\\[\n\\begin{aligned}\n\\angle BID=180^\\circ-\\angle BIA=30^\\circ+\\dfrac{\\beta}{2}\n\\end{aligned}\n\\]\n\nとなる。\n\nよって、\n\\[\n\\angle DBI=\\angle BID\n\\]\n\nであるから、△BDIは二等辺三角形であり、\n\\[\n{DI=DB}\\cdot\\cdot\\cdot①\n\\]\n\nが成立する。\n\n次に、△ABCに余弦定理を用いると、\n\\[\n\\begin{aligned}\nBC^2&=3^2+4^2-2\\cdot3\\cdot4\\cos60^\\circ\\\\\n&=9+16-12\\\\\n&=13\n\\end{aligned}\n\\]\n\nより、\n\\[\nBC=\\sqrt{13}\n\\]\n\nとなる。\n\n△ABDと△ABCは同じ外接円をもつため、正弦定理より\n\\[\n\\dfrac{BD}{\\sin30^\\circ}\n=\\dfrac{BC}{\\sin60^\\circ}\n\\]\n\n\nしたがって、\n\\[\n\\begin{aligned}\nBD&=\\dfrac{\\sin30^\\circ}{\\sin60^\\circ}\\,BC\n&=\\dfrac{\\dfrac12}{\\dfrac{\\sqrt3}{2}}\\cdot\\sqrt{13}\n&=\\dfrac{\\sqrt{13}}{\\sqrt3}\\\\\n&=\\dfrac{\\sqrt{39}}{3}\n\\end{aligned}\n\\]\n\n\n(1)より、求める長さは\n\\[\n{DI=\\dfrac{\\sqrt{39}}{3}}\n\\]",
     "alternative": "まず△ABCの面積を \\(S\\) とすると、\n\\[\n\\begin{aligned}\nS&=\\dfrac12\\cdot3\\cdot4\\sin60^\\circ\\\\\n&=3\\sqrt3\n\\end{aligned}\n\\]\n\n\nまた、\\(BC=\\sqrt{13}\\) だから、半周長は\n\\[\ns=\\dfrac{7+\\sqrt{13}}2\n\\]\n\n\n内接円の半径を \\(r\\) とすると、\n\\[\nS=rs\n\\]\n\nより、\n\\[\nr=\\dfrac{6\\sqrt3}{7+\\sqrt{13}}\n\\]\n\nとなる。\n\n\\(AI\\) は角の二等分線上にあり、内心から辺 \\(AB\\) までの距離は \\(r\\) である。したがって、\n\\[\nAI\\sin30^\\circ=r\n\\]\n\nより、\n\\[\n\\begin{aligned}\nAI&=2r\\\\\n&=\\dfrac{12\\sqrt3}{7+\\sqrt{13}}\\\\\n&=\\dfrac{7-\\sqrt{13}}{\\sqrt3}\n\\end{aligned}\n\\]\n\nを得る。\n\n一方、円周角の定理より、\n\\[\n\\angle BAD=\\angle DAC=30^\\circ\n\\]\n\nであるから、弦 \\(BD\\) と \\(DC\\) は等しい。\n\n正弦定理から、\n\\[\nBD=DC=\\dfrac{\\sqrt{13}}{\\sqrt3}\n\\]\n\nとなる。\n\nここで、円に内接する四角形 \\(ABDC\\) にトレミーの定理を用いると、\n\\[\nAD\\cdot BC=AB\\cdot DC+AC\\cdot BD\n\\]\n\n\nしたがって、\n\\[\n\\begin{aligned}\nAD\\cdot\\sqrt{13}&=3\\cdot\\dfrac{\\sqrt{13}}{\\sqrt3}+4\\cdot\\dfrac{\\sqrt{13}}{\\sqrt3}\\\\\n&=\\dfrac{7\\sqrt{13}}{\\sqrt3}\n\\end{aligned}\n\\]\n\nより、\n\\[\nAD=\\dfrac7{\\sqrt3}\n\\]\n\nとなる。\n\n\\(A,I,D\\) はこの順に一直線上にあるため、\n\\[\n\\begin{aligned}\nDI&=AD-AI\\\\\n&=\\dfrac7{\\sqrt3}-\\dfrac{7-\\sqrt{13}}{\\sqrt3}\\\\\n&=\\dfrac{\\sqrt{13}}{\\sqrt3}\\\\\n&=\\boxed{\\dfrac{\\sqrt{39}}3}\n\\end{aligned}\n\\]\nこちらの方法でも同じ答えになるが、計算量は最初の解法より多い。",
     "createdAt": "2026-11-23T01:53:29.847Z",
-    "updatedAt": "2026-11-23T01:53:29.847Z"
+    "updatedAt": "2026-12-04T14:02:11.226Z"
   },
   {
     "id": "q-1795397758197",
@@ -1520,15 +1518,14 @@
     "difficulty": 3,
     "tags": [
       "三平方の定理",
-      "内接球",
-      "千葉大"
+      "千葉大 (文)"
     ],
     "problem": "四角錐 $\\mathrm{OABCD}$ において，底面 $\\mathrm{ABCD}$ は1辺の長さ $2$ の正方形で，$$\\mathrm{OA} = \\mathrm{OB} = \\mathrm{OC} = \\mathrm{OD} = \\sqrt{5}$$である。\n(1) 四角錐 $\\mathrm{OABCD}$ の高さを求めよ。\n(2) 四角錐 $\\mathrm{OABCD}$ に内接する球 $S$ の半径を求めよ。\n(3) 内接する球 $S$ の表面積と体積を求めよ。",
     "hint": "立体は、平面の問題に分解せよ。\n内接円の半径は、面積を2通りで表し、外接円の半径は正弦定理から求めよ。\n対称面をもつ立体は、対称面で切断して考えよ。",
     "solution": "(1)\n頂点 $\\mathrm{O}$ から底面 $\\mathrm{ABCD}$ に下ろした垂線の足を $\\mathrm{H}$ とする。\n$\\triangle \\mathrm{OHA}, \\, \\triangle \\mathrm{OHB}, \\, \\triangle \\mathrm{OHC}, \\, \\triangle \\mathrm{OHD}$ は，斜辺（$\\mathrm{OA} = \\mathrm{OB} = \\mathrm{OC} = \\mathrm{OD} = \\sqrt{5}$）と他の1辺（$\\mathrm{OH}$ 共通）がそれぞれ等しい直角三角形であるから，すべて合同である。\nよって，$\\mathrm{HA} = \\mathrm{HB} = \\mathrm{HC} = \\mathrm{HD}$ となり，点 $\\mathrm{H}$ は正方形 $\\mathrm{ABCD}$ の対角線 $\\mathrm{AC}, \\, \\mathrm{BD}$ の交点である。\n正方形 $\\mathrm{ABCD}$ の1辺の長さは $2$ であるから，対角線の長さは $\\mathrm{AC} = 2\\sqrt{2}$ であり，\n$$\\mathrm{AH} = \\dfrac{1}{2}\\mathrm{AC} = \\sqrt{2}$$\n直角三角形 $\\triangle \\mathrm{OAH}$ に三平方の定理を用いると，$$\\mathrm{OH} = \\sqrt{\\mathrm{OA}^2 - \\mathrm{AH}^2} = \\sqrt{(\\sqrt{5})^2 - (\\sqrt{2})^2} = \\sqrt{3}$$\nよって，求める四角錐 $\\mathrm{OABCD}$ の高さは $$\\sqrt{3}$$\n(2)\n四角錐 $\\mathrm{OABCD}$ の体積を $V$ とすると，底面 $\\mathrm{ABCD}$ の面積は $2 \\times 2 = 4$，高さは (1) より $\\sqrt{3}$ であるから，\n$$V = \\dfrac{1}{3} \\times 4 \\times \\sqrt{3} = \\dfrac{4\\sqrt{3}}{3}$$\n次に，4つの側面はすべて合同な二等辺三角形である。\n$\\triangle \\mathrm{OAB}$ において，辺 $\\mathrm{AB}$ の中点を $\\mathrm{M}$ とすると，$\\mathrm{OM} \\perp \\mathrm{AB}$ であり，$\\mathrm{AM} = 1$\n直角三角形 $\\triangle \\mathrm{OAM}$ に三平方の定理を用いると，$$\\mathrm{OM} = \\sqrt{\\mathrm{OA}^2 - \\mathrm{AM}^2} = \\sqrt{(\\sqrt{5})^2 - 1^2} = \\sqrt{4} = 2$$\nよって，$\\triangle \\mathrm{OAB}$ の面積は$$\\triangle \\mathrm{OAB} = \\dfrac{1}{2} \\times 2 \\times 2 = 2$$\nしたがって，四角錐 $\\mathrm{OABCD}$ の表面積 $T$ は\n$$T = 4 + 4 \\times 2 = 12$$\nここで，内接球 $S$ の中心を $\\mathrm{I}$，半径を $r$ とする。四角錐 $\\mathrm{OABCD}$ を，点 $\\mathrm{I}$ を頂点とし四角錐の5つの面をそれぞれ底面とする5つの角錐に分割すると，各角錐の高さはすべて $r$ であるから，\n$$V = \\dfrac{1}{3} \\cdot T \\cdot r = \\dfrac{1}{3} \\times 12 \\times r = 4r$$よって，$$4r = \\dfrac{4\\sqrt{3}}{3}$$\nこれを解いて，求める球 $S$ の半径は$$r = \\dfrac{\\sqrt{3}}{3}$$\n(3)\n(2) より $r = \\dfrac{\\sqrt{3}}{3}$ であるから，球 $S$ の表面積は\n$$4\\pi r^2 = 4\\pi \\left(\\dfrac{\\sqrt{3}}{3}\\right)^2 = 4\\pi \\cdot \\dfrac{1}{3} = \\dfrac{4}{3}\\pi$$\n球 $S$ の体積は\n$$\\dfrac{4}{3}\\pi r^3 = \\dfrac{4}{3}\\pi \\left(\\dfrac{\\sqrt{3}}{3}\\right)^3 = \\dfrac{4}{3}\\pi \\cdot \\dfrac{\\sqrt{3}}{9} = \\dfrac{4\\sqrt{3}}{27}\\pi$$\nよって，表面積は $$\\dfrac{4}{3}\\pi$$\n体積は $$\\dfrac{4\\sqrt{3}}{27}\\pi$$ ",
     "alternative": "辺 $\\mathrm{AB}$ の中点を $\\mathrm{M}$，辺 $\\mathrm{CD}$ の中点を $\\mathrm{N}$ とし，3点 $\\mathrm{O, M, N}$ を通る対称面で四角錐と球 $S$ を切断する。(2) の計算より $\\mathrm{OM} = 2, \\, \\mathrm{ON} = 2$ であり，$\\mathrm{MN} = \\mathrm{BC} = 2$ なので，断面 $\\triangle \\mathrm{OMN}$ はなんと1辺の長さ $2$ の正三角形になる。対称性から，球 $S$ は底面の中心 $\\mathrm{H}$（線分 $\\mathrm{MN}$ の中点）および2側面上の線分 $\\mathrm{OM}, \\, \\mathrm{ON}$ 上の点で各面と接するため，球 $S$ の断面は正三角形 $\\triangle \\mathrm{OMN}$ の内接円と一致する。正三角形の内心は重心と一致するので，内接円の半径 $r$ は高さ $\\mathrm{OH} = \\sqrt{3}$ の $\\dfrac{1}{3}$ となり，$$r = \\dfrac{1}{3}\\mathrm{OH} = \\dfrac{\\sqrt{3}}{3}$$と求めることもできる。",
     "createdAt": "2026-11-22T14:19:45.349Z",
-    "updatedAt": "2026-11-22T14:19:45.349Z"
+    "updatedAt": "2026-12-04T14:02:52.660Z"
   },
   {
     "id": "q-1795356678683",
