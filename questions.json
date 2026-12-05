@@ -1,5 +1,23 @@
 [
   {
+    "id": "q-1796514781998",
+    "title": "余りに注目した漸化式",
+    "category": "数学II・B",
+    "difficulty": 3,
+    "tags": [
+      "整数",
+      "数列",
+      "漸化式",
+      "東京大 (文)"
+    ],
+    "problem": "整数からなる数列 $\\{a_n\\}$ を漸化式$$\\begin{cases} a_1 = 1, \\quad a_2 = 3 \\\\ a_{n+2} = 3a_{n+1} - 7a_n \\quad (n=1, 2, \\cdots) \\end{cases}$$で定める。\n$a_n$ が偶数となる $n$ を決定せよ。",
+    "hint": "数列の項の倍数・余りを考えるときは、合同式を用いてループを発見せよ。\n「自然数に対して〜」の証明は、数学的帰納法の利用を常に考慮せよ。",
+    "solution": "以下、合同式はすべて $2$ を法とする。\n$3 \\equiv 1, \\ -7 \\equiv 1$ であるから、与えられた漸化式より\n$$a_{n+2} \\equiv a_{n+1} + a_n \\pmod 2 \\quad \\cdots \\text{①}$$\nまた、$a_1 = 1 \\equiv 1, \\ a_2 = 3 \\equiv 1$ である。\nすべての自然数 $k$ に対して、次が成り立つことを数学的帰納法で示す。\n$$a_{3k-2} \\equiv 1, \\quad a_{3k-1} \\equiv 1, \\quad a_{3k} \\equiv 0 \\pmod 2 \\quad \\cdots \\text{②}$$\n[i] $k=1$ のとき\n$a_1 = 1 \\equiv 1, \\ a_2 = 3 \\equiv 1$ であり、①より$$a_3 \\equiv a_2 + a_1 \\equiv 1 + 1 = 2 \\equiv 0 \\pmod 2$$よって、$k=1$ のとき②は成り立つ。\n[ii] $k=m$（$m$ は自然数）のとき、②が成り立つと仮定する。\nすなわち$$a_{3m-2} \\equiv 1, \\quad a_{3m-1} \\equiv 1, \\quad a_{3m} \\equiv 0 \\pmod 2$$\nこのとき、①を繰り返し用いると\n$$\\begin{aligned} a_{3(m+1)-2} &= a_{3m+1} \\equiv a_{3m} + a_{3m-1} \\equiv 0 + 1 = 1 \\pmod 2 \\\\ a_{3(m+1)-1} &= a_{3m+2} \\equiv a_{3m+1} + a_{3m} \\equiv 1 + 0 = 1 \\pmod 2 \\\\ a_{3(m+1)} &= a_{3m+3} \\equiv a_{3m+2} + a_{3m+1} \\equiv 1 + 1 = 2 \\equiv 0 \\pmod 2 \\end{aligned}$$\nよって、$k=m+1$ のときも②は成り立つ。\n[i], [ii] より、すべての自然数 $k$ に対して②が成り立つ。\nしたがって、$a_n$ が偶数（$a_n \\equiv 0 \\pmod 2$）となる $n$ は、$n = 3k$（$k$ は自然数）、すなわち $n$ は $3$ の倍数である。",
+    "alternative": "",
+    "createdAt": "2026-12-05T23:53:01.998Z",
+    "updatedAt": "2026-12-05T23:53:01.998Z"
+  },
+  {
     "id": "q-1796514204064",
     "title": "余りに注目する数列",
     "category": "数学II・B",
