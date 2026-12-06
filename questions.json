@@ -1527,6 +1527,7 @@
     "category": "数学I・A",
     "difficulty": 2,
     "tags": [
+      "図形と計量",
       "正弦定理",
       "余弦定理",
       "奈良県医大"
@@ -1536,7 +1537,7 @@
     "solution": "\\(I\\) は△ABCの内心であるから、\\(AI\\) は \\(\\angle BAC\\) の二等分線である。\n\nしたがって、\n\\[\n\\angle BAD=\\angle DAC=30^\\circ\n\\]\n\nとなる。\n\nまた、円周角の定理より、\n\\[\n\\angle DBC=\\angle DAC=30^\\circ\n\\]\n\nここで、\n\\[\n\\angle ABC=\\beta,\\qquad\n\\angle ACB=\\gamma\n\\]\n\nとおくと、\n\\[\n\\beta+\\gamma=120^\\circ\n\\]\n\n\\(BI\\) は \\(\\angle ABC\\) の二等分線だから、\n\\[\n\\begin{aligned}\n\\angle DBI=\\angle DBC+\\angle CBI=30^\\circ+\\dfrac{\\beta}{2}\n\\end{aligned}\n\\]\n\nとなる。\n\n一方、△ABIにおいて、\n\\[\n\\begin{aligned}\n\\angle BIA=180^\\circ-30^\\circ-\\dfrac{\\beta}{2}=150^\\circ-\\dfrac{\\beta}{2}\n\\end{aligned}\n\\]\n\n\n\\(A,I,D\\) はこの順に一直線上にあるから、\n\\[\n\\begin{aligned}\n\\angle BID=180^\\circ-\\angle BIA=30^\\circ+\\dfrac{\\beta}{2}\n\\end{aligned}\n\\]\n\nとなる。\n\nよって、\n\\[\n\\angle DBI=\\angle BID\n\\]\n\nであるから、△BDIは二等辺三角形であり、\n\\[\n{DI=DB}\\cdot\\cdot\\cdot①\n\\]\n\nが成立する。\n\n次に、△ABCに余弦定理を用いると、\n\\[\n\\begin{aligned}\nBC^2&=3^2+4^2-2\\cdot3\\cdot4\\cos60^\\circ\\\\\n&=9+16-12\\\\\n&=13\n\\end{aligned}\n\\]\n\nより、\n\\[\nBC=\\sqrt{13}\n\\]\n\nとなる。\n\n△ABDと△ABCは同じ外接円をもつため、正弦定理より\n\\[\n\\dfrac{BD}{\\sin30^\\circ}\n=\\dfrac{BC}{\\sin60^\\circ}\n\\]\n\n\nしたがって、\n\\[\n\\begin{aligned}\nBD&=\\dfrac{\\sin30^\\circ}{\\sin60^\\circ}\\,BC\n&=\\dfrac{\\dfrac12}{\\dfrac{\\sqrt3}{2}}\\cdot\\sqrt{13}\n&=\\dfrac{\\sqrt{13}}{\\sqrt3}\\\\\n&=\\dfrac{\\sqrt{39}}{3}\n\\end{aligned}\n\\]\n\n\n(1)より、求める長さは\n\\[\n{DI=\\dfrac{\\sqrt{39}}{3}}\n\\]",
     "alternative": "まず△ABCの面積を \\(S\\) とすると、\n\\[\n\\begin{aligned}\nS&=\\dfrac12\\cdot3\\cdot4\\sin60^\\circ\\\\\n&=3\\sqrt3\n\\end{aligned}\n\\]\n\n\nまた、\\(BC=\\sqrt{13}\\) だから、半周長は\n\\[\ns=\\dfrac{7+\\sqrt{13}}2\n\\]\n\n\n内接円の半径を \\(r\\) とすると、\n\\[\nS=rs\n\\]\n\nより、\n\\[\nr=\\dfrac{6\\sqrt3}{7+\\sqrt{13}}\n\\]\n\nとなる。\n\n\\(AI\\) は角の二等分線上にあり、内心から辺 \\(AB\\) までの距離は \\(r\\) である。したがって、\n\\[\nAI\\sin30^\\circ=r\n\\]\n\nより、\n\\[\n\\begin{aligned}\nAI&=2r\\\\\n&=\\dfrac{12\\sqrt3}{7+\\sqrt{13}}\\\\\n&=\\dfrac{7-\\sqrt{13}}{\\sqrt3}\n\\end{aligned}\n\\]\n\nを得る。\n\n一方、円周角の定理より、\n\\[\n\\angle BAD=\\angle DAC=30^\\circ\n\\]\n\nであるから、弦 \\(BD\\) と \\(DC\\) は等しい。\n\n正弦定理から、\n\\[\nBD=DC=\\dfrac{\\sqrt{13}}{\\sqrt3}\n\\]\n\nとなる。\n\nここで、円に内接する四角形 \\(ABDC\\) にトレミーの定理を用いると、\n\\[\nAD\\cdot BC=AB\\cdot DC+AC\\cdot BD\n\\]\n\n\nしたがって、\n\\[\n\\begin{aligned}\nAD\\cdot\\sqrt{13}&=3\\cdot\\dfrac{\\sqrt{13}}{\\sqrt3}+4\\cdot\\dfrac{\\sqrt{13}}{\\sqrt3}\\\\\n&=\\dfrac{7\\sqrt{13}}{\\sqrt3}\n\\end{aligned}\n\\]\n\nより、\n\\[\nAD=\\dfrac7{\\sqrt3}\n\\]\n\nとなる。\n\n\\(A,I,D\\) はこの順に一直線上にあるため、\n\\[\n\\begin{aligned}\nDI&=AD-AI\\\\\n&=\\dfrac7{\\sqrt3}-\\dfrac{7-\\sqrt{13}}{\\sqrt3}\\\\\n&=\\dfrac{\\sqrt{13}}{\\sqrt3}\\\\\n&=\\boxed{\\dfrac{\\sqrt{39}}3}\n\\end{aligned}\n\\]\nこちらの方法でも同じ答えになるが、計算量は最初の解法より多い。",
     "createdAt": "2026-11-23T01:53:29.847Z",
-    "updatedAt": "2026-12-04T14:02:11.226Z"
+    "updatedAt": "2026-12-06T23:56:57.373Z"
   },
   {
     "id": "q-1795397758197",
@@ -1844,7 +1845,7 @@
     "category": "数学I・A",
     "difficulty": 3,
     "tags": [
-      "解の個数",
+      "2次関数",
       "早稲田大"
     ],
     "problem": "(1) 等式 $\\vert{}x^2 - 4x\\vert{} = x + a$ を満たす実数 $x$ がちょうど $2$ つ存在するような実数 $a$ の値の範囲を求めよ。\n(2) 等式 $\\vert{}x^2 - 4x\\vert{} = bx$ を満たす $0$ でない実数 $x$ が存在するような実数 $b$ の値の範囲を求めよ。",
@@ -1852,7 +1853,7 @@
     "solution": "(1) \n与えられた等式の実数解の個数は，曲線 $C : y = \\vert{}x^2 - 4x\\vert{}$ と直線 $l : y = x + a$ の共有点の個数に等しい。\n$C$ の式は，絶対値を外すと次のようになる。\n$$y = \\begin{cases} x^2 - 4x & (x \\le 0,\\ 4 \\le x) \\\\ -x^2 + 4x & (0 < x < 4) \\end{cases}$$\n直線 $l$ の傾きは $1$ であり，$y$ 切片 $a$ の値によって共有点の個数が変化する。\n$(i)$ 直線 $l$ が点 $(4, 0)$ を通るとき，$0 = 4 + a$ より $a = -4$ \n$a < -4$ のとき，共有点は $x > 4$ の範囲に $1$ 個のみである。\n$a = -4$ のとき，$0 < x < 4$ の範囲で $-x^2 + 4x = x - 4 \\iff (x - 4)(x + 1) = 0$ より共有点はなく，$x = 4$ の $1$ 個のみである。\n$(ii)$ 直線 $l$ が原点 $(0, 0)$ を通るとき，$a = 0$ である。\n$-4 < a < 0$ のとき，直線 $l$ は $x = 0$ で $C$ より下（$a < 0$），$x = 4$ で $C$ より上（$4 + a > 0$）にあるため，$0 < x < 4$ で $1$ 個，$x > 4$ で $1$ 個の計 $2$ 個の共有点をもつ。$a = 0$ のとき，$(0, 0)$ を含め，$(3, 3), (5, 5)$ の計 $3$ 個の共有点をもつ。\n$(iii)$ $a > 0$ のとき，$x < 0$ の範囲と $x > 4$ の範囲にそれぞれ $1$ 個ずつ共有点をもつ。したがって，全体の共有点がちょうど $2$ 個になるのは，$0 < x < 4$ の範囲で $C$ と $l$ が共有点をもたないときである。$y = -x^2 + 4x$ と $y = x + a$ が接するとき，$-x^2 + 4x = x + a \\iff x^2 - 3x + a = 0$ の判別式 $D = 0$ より$$(-3)^2 - 4a = 0 \\iff a = \\dfrac{9}{4}$$このときの接点の $x$ 座標は $x = \\dfrac{3}{2}$ であり，$0 < \\dfrac{3}{2} < 4$ を満たす。\nよって，$a > \\dfrac{9}{4}$ のとき $0 < x < 4$ での共有点は $0$ 個となり，全体の共有点は $2$ 個となる（$0 < a < \\dfrac{9}{4}$ なら $4$ 個，$a = \\dfrac{9}{4}$ なら $3$ 個）。\n以上より，求める $a$ の値の範囲は\n$$-4 < a < 0,\\quad a > \\dfrac{9}{4}$$\n(2) \n$x \\ne 0$ であるから，$x > 0$ の場合と $x < 0$ の場合に分けて考える。\n$(i)x > 0$ のとき\n$\\vert{}x^2 - 4x\\vert{} = x\\vert{}x - 4\\vert{}$ であるから，与えられた等式は $x\\vert{}x - 4\\vert{} = bx$ となる。$x > 0$ より両辺を $x$ で割ると$$\\vert{}x - 4\\vert{} = b$$$x > 0$ において $\\vert{}x - 4\\vert{}$ は $0$ 以上のすべての実数値をとる（$x = 4$ のとき $0$）ため，これが解をもつ条件は $b \\ge 0$ である。\n$(ii)$ $x < 0$ のとき\n$x - 4 < -4 < 0$ であるから，$\\vert{}x^2 - 4x\\vert{} = x^2 - 4x$ となる。与えられた等式に代入すると \n$x^2 - 4x = bx \\iff x(x - 4 - b) = 0$\n$x < 0$ より $x = b + 4$ であり，これが $x < 0$ を満たす条件は \n$b + 4 < 0 \\iff b < -4$ である。\n$(i)，(ii)$ より，求める $b$ の値の範囲は\n$$b < -4,\\quad b \\ge 0$$",
     "alternative": "(2) も (1) と同じく $y = \\vert{}x^2 - 4x\\vert{}$ と直線 $y = bx$ のグラフの交点として考えることができる。\n原点 $(0, 0)$ における $y = x^2 - 4x$ の接線の傾きは $y' = 2x - 4$ に $x = 0$ を代入して $-4$ であるから、傾き $b$ が $-4$ より小さくなると $x < 0$ の部分で交点をもつことが図からも一目でわかる。\nただし、模範解答のように $x > 0$ と $x < 0$ で分けて式を整理する方法なら、微分の知識を使わずに数Iの範囲だけで漏れなく確実に解ける。",
     "createdAt": "2026-11-22T05:52:26.939Z",
-    "updatedAt": "2026-11-22T05:52:26.939Z"
+    "updatedAt": "2026-12-06T23:59:20.049Z"
   },
   {
     "id": "q-1795325535505",
