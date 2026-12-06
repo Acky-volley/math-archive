@@ -1,5 +1,21 @@
 [
   {
+    "id": "q-1796542465241",
+    "title": "1の三乗根の利用",
+    "category": "数学II・B",
+    "difficulty": 1,
+    "tags": [
+      "2次方程式",
+      "高次式の因数分解"
+    ],
+    "problem": "$x^2 + x + 1 = 0$ の解 $\\omega$ に対して、$\\omega^2 + \\dfrac{1}{\\omega^2}$ の値を求めよ。",
+    "hint": "代入計算は、次数を下げてから計算しろ。",
+    "solution": "$\\omega$ は $x^2 + x + 1 = 0$ の解であるから、$$\\omega^2 + \\omega + 1 = 0$$また、$\\omega \\neq 0$ であり、両辺に $\\omega - 1$ を掛けると、$$(\\omega - 1)(\\omega^2 + \\omega + 1) = 0 \\implies \\omega^3 - 1 = 0 \\implies \\omega^3 = 1$$したがって、$\\dfrac{1}{\\omega^2} = \\dfrac{\\omega^3}{\\omega^2} = \\omega$ となるので、$$\\omega^2 + \\dfrac{1}{\\omega^2} = \\omega^2 + \\omega = \\mathbf{-1}$$",
+    "alternative": "$\\omega^2 + \\omega + 1 = 0$ という関係式から $\\omega^2 = -\\omega - 1$ として次数を下げたり、$\\omega^3 = 1$ を用いて累乗を整理したりすることで、分数の形を扱いやすくできる。別解として、$\\omega^2 + \\omega + 1 = 0$ の両辺を $\\omega$（$\\omega \\neq 0$）で割ると $\\omega + 1 + \\dfrac{1}{\\omega} = 0$ より $\\omega + \\dfrac{1}{\\omega} = -1$ となる。これを用いて次のように計算することもできる。$$\\omega^2 + \\dfrac{1}{\\omega^2} = \\left(\\omega + \\dfrac{1}{\\omega}\\right)^2 - 2 = (-1)^2 - 2 = -1$$$\\omega^3 = 1$ を使う方法と対称式の変形を使う方法のどちらも使えるようにしておくと、別の問題でも応用しやすい。\n\n入試必修問題集 練磨 4th Edition 数学Ⅰ・A・Ⅱ・B (p.4) ",
+    "createdAt": "2026-12-06T07:34:25.241Z",
+    "updatedAt": "2026-12-06T07:34:25.241Z"
+  },
+  {
     "id": "q-1796540193877",
     "title": "二項定理の利用",
     "category": "数学II・B",
