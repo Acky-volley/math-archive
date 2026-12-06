@@ -3,16 +3,16 @@
     "id": "q-1796540193877",
     "title": "二項定理の利用",
     "category": "数学II・B",
-    "difficulty": 3,
+    "difficulty": 1,
     "tags": [
       "二項定理"
     ],
     "problem": "$x$ の式 $\\left(x + \\dfrac{1}{x}\\right)^8$ を展開して $x$ について整理したときの定数項を求めよ。",
     "hint": "",
     "solution": "$\\left(x + \\dfrac{1}{x}\\right)^8$ の展開式の定数項は、\n$$\n\\begin{aligned}\n{}_8\\mathrm{C}_4 x^{4} \\left(\\dfrac{1}{x}\\right)^4 = {}_8\\mathrm{C}_4 = \\dfrac{8 \\times 7 \\times 6 \\times 5}{4 \\times 3 \\times 2 \\times 1} = \\mathbf{70}\n\\end{aligned}\n$$",
-    "alternative": "$(A + B)^n$ の展開式において、$A$ を $8 - r$ 個、$B$ を $r$ 個選ぶ項は ${}_8\\mathrm{C}_r A^{8-r} B^r$ と表せる。今回の式では $A = x$、$B = \\dfrac{1}{x} = x^{-1}$ なので、指数の法則を使って $x$ の指数を $8 - 2r$ にまとめる。定数項とは $x$ を含まない項（$x^0$ の項）のことなので、指数が $0$ になる $r = 4$ を選んで組み合わせ ${}_8\\mathrm{C}_4$ の値を計算する。",
+    "alternative": "$(A + B)^n$ の展開式において、$A$ を $8 - r$ 個、$B$ を $r$ 個選ぶ項は ${}_8\\mathrm{C}_r A^{8-r} B^r$ と表せる。今回の式では $A = x$、$B = \\dfrac{1}{x} = x^{-1}$ なので、指数の法則を使って $x$ の指数を $8 - 2r$ にまとめる。定数項とは $x$ を含まない項（$x^0$ の項）のことなので、指数が $0$ になる $r = 4$ を選んで組み合わせ ${}_8\\mathrm{C}_4$ の値を計算する。\n\n入試必修問題集 練磨 4th Edition 数学Ⅰ・A・Ⅱ・B (p.4) ",
     "createdAt": "2026-12-06T06:56:33.877Z",
-    "updatedAt": "2026-12-06T06:56:33.877Z"
+    "updatedAt": "2026-12-06T07:27:31.830Z"
   },
   {
     "id": "q-1796539660198",
