@@ -1,5 +1,22 @@
 [
   {
+    "id": "q-1796615888218",
+    "title": "二項係数の整除",
+    "category": "数学I・A",
+    "difficulty": 4,
+    "tags": [
+      "整数",
+      "二項定理",
+      "奈良女子大"
+    ],
+    "problem": "(1) 素数 \\(p\\) と整数 \\(r\\)（\\(1\\leqq r\\leqq p-1\\)）について、\n\\[\nr\\,{}_p\\mathrm C_r\n=p\\,{}_{p-1}\\mathrm C_{r-1}\n\\]\n\nを証明し、\\({}_p\\mathrm C_r\\) が \\(p\\) の倍数になることを示せ。\n\n(2) 素数 \\(p\\) に対して、\\(2^p\\) を \\(p\\) で割った余りを求めよ。",
+    "hint": "二項係数は、階乗の形に変形せよ。\n二項係数が絡む和は、二項定理を用いよ。\n倍数・余りを扱う際は、mod（合同式）を使え。",
+    "solution": "組合せの公式より、\n\\[\n\\begin{aligned}\nr\\,{}_p\\mathrm C_r&=r\\cdot\\dfrac{p!}{r!(p-r)!}\\\\\n&=\\dfrac{p!}{(r-1)!(p-r)!}\\\\\n&=p\\cdot\\dfrac{(p-1)!}{(r-1)!(p-r)!}\\\\\n&=p\\,{}_{p-1}\\mathrm C_{r-1}\n\\end{aligned}\n\\]\n\nとなる。\n\nしたがって、\n\\[\n{r\\,{}_p\\mathrm C_r\n=p\\,{}_{p-1}\\mathrm C_{r-1}}\n\\]\n\nが成立する。\n\n右辺は \\(p\\) の倍数であるから、\n\\[\np\\mid r\\,{}_p\\mathrm C_r\n\\]\n\nここで、\\(p\\) は素数であり、\\(1\\leqq r\\leqq p-1\\) であるから、$p$と$r$の最大公約数は1である。\n\nしたがって、${p\\mid{}_p\\mathrm C_r}$となり、\\({}_p\\mathrm C_r\\) は \\(p\\) の倍数である。\n\n(2)\n\n二項定理より、\n\\[\n2^p=(1+1)^p=\\sum_{r=0}^{p}{}_p\\mathrm C_r=2+\\sum_{r=1}^{p-1}{}_p\\mathrm C_r\n\\]\n\nである。\n\n(1)より、\\(1\\leqq r\\leqq p-1\\) のとき、\\({}_p\\mathrm C_r\\) はすべて \\(p\\) の倍数であるから、\n\\[\n2^p\\equiv2\\pmod p\n\\]\n\nとなる。\n\nただし、余りは0以上 \\(p\\) 未満でなければならない。\n\nしたがって、求める余りは\n\\[\n{\n\\begin{cases}\n0 & (p=2)\\\\\n2 & (p\\geqq3)\n\\end{cases}\n}\n\\]",
+    "alternative": "",
+    "createdAt": "2026-12-07T03:58:08.218Z",
+    "updatedAt": "2026-12-07T03:58:08.218Z"
+  },
+  {
     "id": "q-1796611131357",
     "title": "複数の余り条件と最小公倍数",
     "category": "数学I・A",
