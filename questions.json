@@ -1,5 +1,21 @@
 [
   {
+    "id": "q-1796608168888",
+    "title": "常に整数値をとる多項式",
+    "category": "数学I・A",
+    "difficulty": 3,
+    "tags": [
+      "整数",
+      "名古屋大 (文)"
+    ],
+    "problem": "多項式 $f(x) = x^3 + ax^2 + bx + c$（$a, b, c$ は実数）を考える。$f(-1), f(0), f(1)$ がすべて整数ならば，すべての整数 $n$ に対し，$f(n)$ は整数であることを示せ。",
+    "hint": "方程式1つにつき、文字は1つ消せる。\n倍数・余りを扱う際は、mod（合同式）を使え。",
+    "solution": "$f(-1) = p$、$f(0) = q$、$f(1) = r$ とおくと、仮定より $p, q, r$ はすべて整数である。\n$f(x) = x^3 + ax^2 + bx + c$ に $x = -1, 0, 1$ をそれぞれ代入すると、\n$$\\begin{aligned}\n&f(-1) = -1 + a - b + c = p \\quad \\cdots \\text{①}\n&f(0) = c = q \\quad \\cdots \\text{②}\n&f(1) = 1 + a + b + c = r \\quad \\cdots \\text{③}\n\\end{aligned}$$\n②を①、③に代入して整理すると、\n$$\\begin{aligned}\na - b = p - q + 1 \\quad \\cdots \\text{①}'\na + b = r - q - 1 \\quad \\cdots \\text{③}'\n\\end{aligned}$$\n①$'$ $+$ ③$'$ より $2a = p + r - 2q$ であるから、$a = \\dfrac{p + r}{2} - q$③$'$ $-$ ①$'$ より $2b = r - p - 2$ であるから、$b = \\dfrac{r - p}{2} - 1$\nこれらと $c = q$ を $f(n)$ に代入すると、\n$$\\begin{aligned}\nf(n) &= n^3 + \\left(\\dfrac{p + r}{2} - q\\right)n^2 + \\left(\\dfrac{r - p}{2} - 1\\right)n + q\n&= n^3 - qn^2 - n + q + \\dfrac{p(n^2 - n) + r(n^2 + n)}{2}\n&= n^3 - qn^2 - n + q + p \\cdot \\dfrac{n(n - 1)}{2} + r \\cdot \\dfrac{n(n + 1)}{2}\n\\end{aligned}\n$$\nここで、任意の整数 $n$ に対して、$n(n - 1)$ と $n(n + 1)$ はどちらも連続する2整数の積であるから $2$ の倍数（偶数）である。\nよって、$\\dfrac{n(n - 1)}{2}$ と $\\dfrac{n(n + 1)}{2}$ はともに整数である。\nまた、$n, p, q, r$ はすべて整数であるから、上式の右辺は整数の和と積のみで表されており、すべての整数 $n$ に対し $f(n)$ は整数である。",
+    "alternative": "$f(x) - (x^3 - x) = ax^2 + (b + 1)x + c$ は2次以下の多項式である。$x = -1, 0, 1$ のとき $x^3 - x = 0$ となるため、残りの2次式 $g(x) = ax^2 + (b + 1)x + c$ も $g(-1), g(0), g(1)$ がすべて整数になる。\nさらに $g(x) = A \\cdot \\dfrac{x(x - 1)}{2} + B x + C$ の形でおくと、$x = 0, 1, -1$ を順に代入するだけで $C, B, A$ がすべて整数になることが分かり、$f(n) = (n^3 - n) + A \\cdot \\dfrac{n(n - 1)}{2} + Bn + C$ が整数であると示すこともできる。",
+    "createdAt": "2026-12-07T01:49:28.888Z",
+    "updatedAt": "2026-12-07T01:49:28.888Z"
+  },
+  {
     "id": "q-1796607671930",
     "title": "対数の無理数性と背理法",
     "category": "数学II・B",
