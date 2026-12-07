@@ -1,5 +1,21 @@
 [
   {
+    "id": "q-1796605626585",
+    "title": "2乗平均の不等式と4変数から3変数への帰着",
+    "category": "数学II・B",
+    "difficulty": 3,
+    "tags": [
+      "式と証明",
+      "同志社大 (文)"
+    ],
+    "problem": "$A, B, a, b, c, d$ を実数とする。\n(1) 不等式 $\\left(\\dfrac{A+B}{2}\\right)^2 \\leqq \\dfrac{A^2+B^2}{2}$ を証明せよ。\n(2) (1)を利用して、次の不等式を証明せよ。$$\\left(\\dfrac{a+b+c+d}{4}\\right)^2 \\leqq \\dfrac{a^2+b^2+c^2+d^2}{4}$$\n(3) (2)を利用して、次の不等式を証明せよ。$$\\left(\\dfrac{a+b+c}{3}\\right)^2 \\leqq \\dfrac{a^2+b^2+c^2}{3}$$",
+    "hint": "解法が思いつかないときは、似た問題の解法を流用せよ。\n方針が立たない時は、「解けるように作られている」視点で糸口を探せ。",
+    "solution": "(1) \n右辺と左辺の差をとると、\n$$\\begin{aligned}\n\\dfrac{A^2+B^2}{2}-\\left(\\dfrac{A+B}{2}\\right)^2&=\\dfrac{2(A^2+B^2)-(A^2+2AB+B^2)}{4}\n&=\\dfrac{A^2-2AB+B^2}{4}\n&=\\dfrac{(A-B)^2}{4} \\geqq 0\n\\end{aligned}$$\n等号成立条件は$A=B$のときである。\nしたがって、$\\left(\\dfrac{A+B}{2}\\right)^2 \\leqq \\dfrac{A^2+B^2}{2}$ が成り立つ。\n(2) \n(1)において、$A=\\dfrac{a+b}{2},\\ B=\\dfrac{c+d}{2}$ とおく。$$\\left(\\dfrac{\\dfrac{a+b}{2}+\\dfrac{c+d}{2}}{2}\\right)^2 \\leqq \\dfrac{\\left(\\dfrac{a+b}{2}\\right)^2+\\left(\\dfrac{c+d}{2}\\right)^2}{2}$$左辺は $\\left(\\dfrac{a+b+c+d}{4}\\right)^2$ である。\nさらに、右辺の分子にある2つの項にそれぞれ(1)を適用すると、$$\\left(\\dfrac{a+b}{2}\\right)^2 \\leqq \\dfrac{a^2+b^2}{2},\\quad \\left(\\dfrac{c+d}{2}\\right)^2 \\leqq \\dfrac{c^2+d^2}{2}$$これらを代入して、$$\\left(\\dfrac{a+b+c+d}{4}\\right)^2 \\leqq \\dfrac{\\dfrac{a^2+b^2}{2}+\\dfrac{c^2+d^2}{2}}{2}=\\dfrac{a^2+b^2+c^2+d^2}{4}$$したがって、$\\left(\\dfrac{a+b+c+d}{4}\\right)^2 \\leqq \\dfrac{a^2+b^2+c^2+d^2}{4}$ が得られる。\n(3) \n(2)において、$d=\\dfrac{a+b+c}{3}$ とおく。\nこのとき、$$\\dfrac{a+b+c+d}{4}=\\dfrac{a+b+c+\\dfrac{a+b+c}{3}}{4}=\\dfrac{\\dfrac{4}{3}(a+b+c)}{4}=\\dfrac{a+b+c}{3}$$\nよって、(2)の不等式に $d=\\dfrac{a+b+c}{3}$ を代入すると、$$\\left(\\dfrac{a+b+c}{3}\\right)^2 \\leqq \\dfrac{a^2+b^2+c^2+\\left(\\dfrac{a+b+c}{3}\\right)^2}{4}$$両辺に $4$ を掛けると、$$4\\left(\\dfrac{a+b+c}{3}\\right)^2 \\leqq a^2+b^2+c^2+\\left(\\dfrac{a+b+c}{3}\\right)^2$$右辺の $\\left(\\dfrac{a+b+c}{3}\\right)^2$ を左辺に移項して整理すると、$$3\\left(\\dfrac{a+b+c}{3}\\right)^2 \\leqq a^2+b^2+c^2$$両辺を $3$ で割って、$\\left(\\dfrac{a+b+c}{3}\\right)^2 \\leqq \\dfrac{a^2+b^2+c^2}{3}$ が得られる。",
+    "alternative": "(3)を「(2)を利用せず」に、展開して $(a-b)^2+(b-c)^2+(c-a)^2 \\geqq 0$ で直接証明してしまうと、問題文の「(2)を利用して」という条件に反して大幅な減点（または0点）になるため、必ず(2)の式に $d=\\dfrac{a+b+c}{3}$ を代入する流れで書こう。",
+    "createdAt": "2026-12-07T01:07:06.585Z",
+    "updatedAt": "2026-12-07T01:07:06.585Z"
+  },
+  {
     "id": "q-1796605047106",
     "title": "逆数和の不等式証明",
     "category": "数学II・B",
