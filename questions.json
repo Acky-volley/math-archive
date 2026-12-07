@@ -1,5 +1,22 @@
 [
   {
+    "id": "q-1796605047106",
+    "title": "逆数和の不等式証明",
+    "category": "数学II・B",
+    "difficulty": 3,
+    "tags": [
+      "論理と集合",
+      "背理法",
+      "早稲田大 (文)"
+    ],
+    "problem": "$n$ 個の正の数 $a_1, a_2, \\cdots, a_n$ がある。ただし $n \\geqq 2$ とする。$$A=a_1+a_2+\\cdots+a_n,\\quad B=\\dfrac{1}{a_1}+\\dfrac{1}{a_2}+\\cdots+\\dfrac{1}{a_n}$$とおくとき、$A, B$ の少なくとも一方は $n$ より小さくないことを証明せよ。",
+    "hint": "式で表しにくいときは、背理法や対偶を疑え。\n分数関数の最大・最小は、相加相乗平均の不等式を疑え。",
+    "solution": "$A, B$ がともに $n$ より小さい、すなわち $A<n$ かつ $B<n$ であると仮定する。$a_1, a_2, \\cdots, a_n$ はすべて正の数なので、$A>0,\\ B>0$ である。\nよって、$0<A<n$ と $0<B<n$ の辺々を掛けると、$$AB<n^2 \\quad \\cdots\\text{①}$$\n一方、$AB$ を展開すると、$$AB=(a_1+a_2+\\cdots+a_n)\\left(\\dfrac{1}{a_1}+\\dfrac{1}{a_2}+\\cdots+\\dfrac{1}{a_n}\\right)=n + \\sum_{i=1}^{n-1}\\sum_{j=i+1}^{n}\\left(\\dfrac{a_i}{a_j}+\\dfrac{a_j}{a_i}\\right)$$ここで、任意の組 $(i, j)$ について $\\dfrac{a_i}{a_j}>0,\\ \\dfrac{a_j}{a_i}>0$ なので、相加平均と相乗平均の関係より、$$\\dfrac{a_i}{a_j}+\\dfrac{a_j}{a_i} \\geqq 2\\sqrt{\\dfrac{a_i}{a_j}\\cdot\\dfrac{a_j}{a_i}}=2$$\n$$\\begin{aligned}\n\\sum_{i=1}^{n-1}\\sum_{j=i+1}^{n}2&=\\sum_{i=1}^{n-1}2(n-i)\n&=2\\cdot\\left[n(n-1)-\\left{\\dfrac{n(n-1)}{2}\\right}\\right]\n&=2n(n-1)-n(n-1)\n&=n(n-1)\n\\therefore AB &\\geqq n+n(n-1)=n^2 \\quad \\cdots\\text{②}\n\\end{aligned}$$\n②は①に矛盾する。したがって、$A, B$ の少なくとも一方は $n$ より小さくない。",
+    "alternative": "不等式 $A<n,\\ B<n$ の辺々を掛けて $AB<n^2$ とするとき、$A>0,\\ B>0$ であることの確認を書き忘れないようにする。また、相加平均と相乗平均の関係を使う際も、$\\dfrac{a_i}{a_j}>0,\\ \\dfrac{a_j}{a_i}>0$ を明記する必要がある。\n\n別解\n$AB=\\left\\{(\\sqrt{a_1})^2+\\cdots+(\\sqrt{a_n})^2\\right\\}\\left\\{\\left(\\dfrac{1}{\\sqrt{a_1}}\\right)^2+\\cdots+\\left(\\dfrac{1}{\\sqrt{a_n}}\\right)^2\\right\\}$ \nと表せる。コーシー・シュワルツの不等式より、$$AB \\geqq \\left(\\sqrt{a_1}\\cdot\\dfrac{1}{\\sqrt{a_1}}+\\cdots+\\sqrt{a_n}\\cdot\\dfrac{1}{\\sqrt{a_n}}\\right)^2 = n^2$$と示すこともできる（ただし入試答案で $n$ 変数のコーシー・シュワルツの不等式を使う場合は、簡単な証明を添えておくと減点されにくい）。\nコーシー・シュワルツの不等式は、「その式がベクトルの内積で表現できる」と見なすことができれば利用できることが多い。",
+    "createdAt": "2026-12-07T00:57:27.106Z",
+    "updatedAt": "2026-12-07T00:57:27.106Z"
+  },
+  {
     "id": "q-1796602465515",
     "title": "条件付き分数式の不等式証明",
     "category": "数学II・B",
