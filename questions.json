@@ -1,5 +1,21 @@
 [
   {
+    "id": "q-1796611131357",
+    "title": "複数の余り条件と最小公倍数",
+    "category": "数学I・A",
+    "difficulty": 3,
+    "tags": [
+      "整数",
+      "早稲田大 (文)"
+    ],
+    "problem": "正の整数のうち、3、5、11で割った余りがそれぞれ2、3、9となるものを考える。1000以下で条件を満たす最大の整数を求めよ。",
+    "hint": "倍数・余りを扱う際は、mod（合同式）を使え。\n整数問題は、不等式評価を考えよ。",
+    "solution": "求める正の整数を \\(x\\) とすると、\n\\[\n\\begin{cases}\nx\\equiv2\\pmod3\\\\\nx\\equiv3\\pmod5\\\\\nx\\equiv9\\pmod{11}\n\\end{cases}\n\\]\n\nである。\n\nここで、\n\\[\n\\begin{cases}\nx+2\\equiv0\\pmod5\\\\\nx+2\\equiv0\\pmod{11}\n\\end{cases}\n\\]\n\nとなる。\n\n5と11は互いに素であるから、正の整数 \\(k\\) を用いて、\n\\[\nx+2=55k\n\\]\n\nすなわち、\n\\[\nx=55k-2\n\\]\n\nと表せる。\n\nこれを3で割った余りの条件に代入すると、\n\\[\\begin{aligned}\n55k-2&\\equiv2\\pmod3\n55k&\\equiv4\\pmod3\n55k&\\equiv1\\pmod3\n55k&\\equiv1+18\\cdot3=55\\pmod3\n\\end{aligned}\\]\n\n\\[\nk\\equiv1\\pmod3\n\\]\n\nとなる。\n\nよって、非負整数 \\(m\\) を用いて、\n\\[\nk=3m+1\n\\]\n\nと表せるため、\n\\[\n\\begin{aligned}\nx&=55(3m+1)-2\\\\\n&=165m+53\n\\end{aligned}\n\\]\n\nである。\n\n\\(x\\leqq1000\\) より、\n\\[\n165m+53\\leqq1000\n\\]\n\n\\[\nm\\leqq\\dfrac{947}{165}\n\\]\n\nしたがって、\\(m\\) の最大値は5である。\n\n以上より、求める整数は\n\\[\n165\\cdot5+53={878}\n\\]",
+    "alternative": "合同式の扱い方には十分注意したい。",
+    "createdAt": "2026-12-07T02:38:51.357Z",
+    "updatedAt": "2026-12-07T02:38:51.357Z"
+  },
+  {
     "id": "q-1796610136437",
     "title": "分数の整数条件と不等式評価",
     "category": "数学I・A",
