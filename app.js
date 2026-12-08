@@ -1437,6 +1437,88 @@ class MathArchiveApp {
       .trim();
   }
 
+  normalizeHatchStyle(raw) {
+    if (!raw) return 'auto';
+    const v = String(raw).trim().toLowerCase();
+    if (v === '/' || v === 'slash' || v === 'right' || v === '45') return '/';
+    if (v === '\\' || v === 'backslash' || v === 'left' || v === '-45' || v === 'reverse') return '\\';
+    if (v === 'cross' || v === 'x' || v === 'grid' || v === 'both') return 'cross';
+    if (v === 'steep/' || v === '60') return 'steep/';
+    if (v === 'steep\\' || v === '-60') return 'steep\\';
+    if (v === 'none' || v === 'solid' || v === 'false' || v === 'off') return 'none';
+    return 'auto';
+  }
+
+  splitTopLevelOrBranches(rawText) {
+    const s = String(rawText || '').trim();
+    if (!s) return [];
+    const branches = [];
+    let start = 0;
+    let depth = 0;
+    let i = 0;
+
+    while (i < s.length) {
+      const ch = s[i];
+      if (ch === '(' || ch === '[' || ch === '{') { depth++; i++; continue; }
+      if (ch === ')' || ch === ']' || ch === '}') { depth = Math.max(0, depth - 1); i++; continue; }
+
+      if (depth === 0) {
+        if (s.slice(i, i + 2) === '||') {
+          branches.push(s.slice(start, i).trim());
+          i += 2;
+          start = i;
+          continue;
+        }
+        if (s.slice(i, i + 3) === 'または') {
+          branches.push(s.slice(start, i).trim());
+          i += 3;
+          start = i;
+          continue;
+        }
+        if (ch === '∪') {
+          branches.push(s.slice(start, i).trim());
+          i += 1;
+          start = i;
+          continue;
+        }
+        const rest = s.slice(i);
+        const orMatch = rest.match(/^(?:\s+)or(?:\s+)/i);
+        if (orMatch) {
+          branches.push(s.slice(start, i).trim());
+          i += orMatch[0].length;
+          start = i;
+          continue;
+        }
+      }
+      i++;
+    }
+    branches.push(s.slice(start).trim());
+
+    // 各分岐の外側全体が (...) で囲まれており、中身に不等式やカンマを含む場合のみ外側の括弧を剥がす
+    return branches.filter(Boolean).map(b => {
+      let trimmed = b.trim();
+      if (trimmed.startsWith('(') && trimmed.endsWith(')')) {
+        let d = 0;
+        let wrapsAll = true;
+        for (let k = 0; k < trimmed.length - 1; k++) {
+          if (trimmed[k] === '(') d++;
+          else if (trimmed[k] === ')') {
+            d--;
+            if (d === 0) { wrapsAll = false; break; }
+          }
+        }
+        if (wrapsAll) {
+          const inner = trimmed.slice(1, -1).trim();
+          const normInner = this.normalizeInequalityOperators(inner);
+          if (/(<=|>=|<|>)/.test(normInner)) {
+            trimmed = inner;
+          }
+        }
+      }
+      return trimmed;
+    });
+  }
+
   parseSingleInequalityClause(clause, color, opts, addBoundaryCurve = true, xVar = 'x', yVar = 'y') {
     const norm = this.normalizeInequalityOperators(clause);
     const tokens = norm.split(/(<=|>=|<|>)/).map(t => t.trim());
@@ -1570,7 +1652,7 @@ class MathArchiveApp {
     for (const rawLine of lines) {
       const line = rawLine.trim();
       if (!line || line.startsWith('#') || line.startsWith('//')) continue;
-      const main = line.split('|')[0].trim();
+      const main = line.split(/(?<!\|)\|(?!\|)/)[0].trim();
       const m = main.match(/^([a-zA-Z_]+)\s*:\s*(.+)$/);
       if (!m) continue;
       const key = m[1].toLowerCase();
@@ -1612,6 +1694,8 @@ class MathArchiveApp {
       let domMax = Infinity;
       let minStrict = false;
       let maxStrict = false;
+      let hasMinFromClause = false;
+      let hasMaxFromClause = false;
       let hasInlineDom = false;
       const activeClauses = [];
 
@@ -1620,8 +1704,16 @@ class MathArchiveApp {
           const iv = this.extractPureVarInterval(cl, exactXVarRegex, hasYInStrRegex);
           if (iv) {
             hasInlineDom = true;
-            if (iv.range[0] > domMin) { domMin = iv.range[0]; minStrict = iv.minStrict; }
-            if (iv.range[1] < domMax) { domMax = iv.range[1]; maxStrict = iv.maxStrict; }
+            if (Number.isFinite(iv.range[0]) && iv.range[0] > domMin) {
+              domMin = iv.range[0];
+              minStrict = iv.minStrict;
+              hasMinFromClause = true;
+            }
+            if (Number.isFinite(iv.range[1]) && iv.range[1] < domMax) {
+              domMax = iv.range[1];
+              maxStrict = iv.maxStrict;
+              hasMaxFromClause = true;
+            }
           } else {
             activeClauses.push(cl);
           }
@@ -1632,15 +1724,15 @@ class MathArchiveApp {
         const explicitDom = (opts.domain || opts.x) ? this.parseBracketPair(opts.domain || opts.x, null) : null;
         return {
           activeClauses: clauses,
-          lineOpts: explicitDom ? { ...opts, _effectiveDomain: explicitDom } : opts
+          lineOpts: explicitDom ? { ...opts, _effectiveDomain: explicitDom, _hasMinFromClause: false, _hasMaxFromClause: false } : opts
         };
       }
 
       if (opts.domain || opts.x) {
         const explicitDom = this.parseBracketPair(opts.domain || opts.x, null);
         if (explicitDom) {
-          if (explicitDom[0] > domMin) { domMin = explicitDom[0]; minStrict = false; }
-          if (explicitDom[1] < domMax) { domMax = explicitDom[1]; maxStrict = false; }
+          if (explicitDom[0] > domMin) { domMin = explicitDom[0]; minStrict = false; hasMinFromClause = false; }
+          if (explicitDom[1] < domMax) { domMax = explicitDom[1]; maxStrict = false; hasMaxFromClause = false; }
         }
       }
 
@@ -1650,21 +1742,25 @@ class MathArchiveApp {
           ...opts,
           _effectiveDomain: [domMin, domMax],
           _minStrict: minStrict,
-          _maxStrict: maxStrict
+          _maxStrict: maxStrict,
+          _hasMinFromClause: hasMinFromClause,
+          _hasMaxFromClause: hasMaxFromClause
         }
       };
     };
 
     const defaultIneqList = [];
     const domainIneqGroupsMap = new Map();
+    const namedIneqGroupsMap = new Map();
     let defaultRegionColor = null;
     let defaultRegionLabel = '';
+    let defaultRegionHatch = 'auto';
 
     for (const rawLine of lines) {
       const line = rawLine.trim();
       if (!line || line.startsWith('#') || line.startsWith('//')) continue;
 
-      const parts = line.split('|').map(p => p.trim());
+      const parts = line.split(/(?<!\|)\|(?!\|)/).map(p => p.trim());
       const main = parts[0];
       const opts = {};
 
@@ -1718,35 +1814,48 @@ class MathArchiveApp {
           continue;
         }
 
-        // 0. 不等式領域グループ指定 (region: x >= 0, y >= 0, x + y <= 3 | color: #3b82f6 | label: 領域 D)
+        // 0. 不等式領域グループ指定 (region: x >= 0, y >= 0, x + y <= 3 | color: #3b82f6 | label: 領域 D | hatch: /)
+        //    OR分岐も対応 (例: region: (x > 0, y > 0) または (x < 0, y < 0) | color: #3b82f6)
         if (key === 'region' || key === 'ineq' || key === 'system') {
-          const { activeClauses, lineOpts } = resolveInequalityLineClauses(val, opts);
           const groupColor = opts.color || nextColor();
-          const groupChecks = [];
-          activeClauses.forEach((cl, cIdx) => {
-            const cColor = activeClauses.length === 1 ? groupColor : (opts.color || nextColor());
-            const cOpts = cIdx === 0 ? lineOpts : { ...lineOpts, label: this.formatInequalityDisplay(cl) };
-            const parsedList = this.parseSingleInequalityClause(cl, cColor, cOpts, true, xVar, yVar);
-            parsedList.forEach(item => {
-              groupChecks.push(item);
-              if (item.boundaryCurve) config.curves.push(item.boundaryCurve);
+          const groupHatch = this.normalizeHatchStyle(opts.hatch);
+          const groupLabel = opts.region_label || opts.label || '';
+          const orBranches = this.splitTopLevelOrBranches(val);
+
+          orBranches.forEach(branchStr => {
+            const { activeClauses, lineOpts } = resolveInequalityLineClauses(branchStr, opts);
+            const groupChecks = [];
+            activeClauses.forEach((cl) => {
+              // region に明示ラベルがある場合は領域凡例のみ表示し、境界線の重複ラベルを防ぐ
+              const cOpts = {
+                ...lineOpts,
+                label: groupLabel ? '' : this.formatInequalityDisplay(cl)
+              };
+              const parsedList = this.parseSingleInequalityClause(cl, groupColor, cOpts, true, xVar, yVar);
+              parsedList.forEach(item => {
+                groupChecks.push(item);
+                if (item.boundaryCurve) config.curves.push(item.boundaryCurve);
+              });
             });
+            if (groupChecks.length > 0) {
+              config.ineqGroups.push({
+                items: groupChecks,
+                color: groupColor,
+                hatch: groupHatch,
+                label: groupLabel,
+                subDomain: lineOpts._effectiveDomain || null,
+                minStrict: Boolean(lineOpts._minStrict),
+                maxStrict: Boolean(lineOpts._maxStrict),
+                hasMinFromClause: Boolean(lineOpts._hasMinFromClause),
+                hasMaxFromClause: Boolean(lineOpts._hasMaxFromClause),
+                noboundary: Boolean(opts.noboundary)
+              });
+            }
           });
-          if (groupChecks.length > 0) {
-            config.ineqGroups.push({
-              items: groupChecks,
-              color: groupColor,
-              label: opts.label || '',
-              subDomain: lineOpts._effectiveDomain || null,
-              minStrict: Boolean(lineOpts._minStrict),
-              maxStrict: Boolean(lineOpts._maxStrict),
-              noboundary: Boolean(opts.noboundary)
-            });
-          }
           continue;
         }
 
-        // 1. 面積・定積分塗りつぶし (shade: f(x), g(x) | from: a | to: b)
+        // 1. 面積・定積分塗りつぶし (shade: f(x), g(x) | from: a | to: b | hatch: /)
         if (key === 'shade' || key === 'area') {
           const exprs = val.split(',').map(e => e.trim()).filter(Boolean);
           const fn1 = this.compileMathExpr(exprs[0].replace(lhsYOrFuncEqualRegex, ''), xVar, xVar, yVar);
@@ -1762,6 +1871,7 @@ class MathArchiveApp {
             from: Math.min(fromX, toX),
             to: Math.max(fromX, toX),
             color: opts.color || '#3b82f6',
+            hatch: this.normalizeHatchStyle(opts.hatch),
             label: opts.label || ''
           });
           continue;
@@ -1863,26 +1973,132 @@ class MathArchiveApp {
         }
       }
 
-      // 6. 不等式 (例: y >= x^2 - 1, b <= a^2/4, 0 <= a <= 1/\sqrt{3}, 2-2a^3 <= b <= 3-3a^2)
+      // 6. 不等式 (例: y >= x^2 - 1, b <= a^2/4, 0 <= a <= 1/\sqrt{3}, 2-2a^3 <= b <= 3-3a^2, または / || / group: A)
       const normMain = this.normalizeInequalityOperators(main);
       if (/(<=|>=|<|>)/.test(normMain)) {
+        const orBranches = this.splitTopLevelOrBranches(main);
+        const groupKey = (opts.group || opts.region_id || opts.set || '').trim();
+        const lineHatch = this.normalizeHatchStyle(opts.hatch);
+
+        // 6a. 論理和 (||, または, or, ∪) を含む不等式行は各分岐を独立した領域グループとして登録
+        if (orBranches.length > 1) {
+          const branchColor = opts.region_color || opts.color || nextColor();
+          const branchLabel = opts.region_label || opts.label || '';
+          orBranches.forEach(branchStr => {
+            const { activeClauses, lineOpts } = resolveInequalityLineClauses(branchStr, opts);
+            const groupChecks = [];
+            activeClauses.forEach((cl) => {
+              const cOpts = {
+                ...lineOpts,
+                label: branchLabel ? '' : this.formatInequalityDisplay(cl)
+              };
+              const parsedList = this.parseSingleInequalityClause(cl, branchColor, cOpts, true, xVar, yVar);
+              parsedList.forEach(item => {
+                groupChecks.push(item);
+                if (item.boundaryCurve) config.curves.push(item.boundaryCurve);
+              });
+            });
+            if (groupChecks.length > 0) {
+              config.ineqGroups.push({
+                items: groupChecks,
+                color: branchColor,
+                hatch: lineHatch,
+                label: branchLabel,
+                subDomain: lineOpts._effectiveDomain || null,
+                minStrict: Boolean(lineOpts._minStrict),
+                maxStrict: Boolean(lineOpts._maxStrict),
+                hasMinFromClause: Boolean(lineOpts._hasMinFromClause),
+                hasMaxFromClause: Boolean(lineOpts._hasMaxFromClause),
+                noboundary: Boolean(opts.noboundary)
+              });
+            }
+          });
+          continue;
+        }
+
         const { activeClauses, lineOpts } = resolveInequalityLineClauses(main, opts);
+
+        // 6b. 名前付き領域グループ (| group: A など) — 複数行を同じ領域に束ねてAND結合
+        if (groupKey) {
+          let namedGrp = namedIneqGroupsMap.get(groupKey);
+          if (!namedGrp) {
+            namedGrp = {
+              items: [],
+              color: opts.region_color || opts.color || nextColor(),
+              hatch: lineHatch,
+              label: opts.region_label || opts.label || '',
+              subDomain: lineOpts._effectiveDomain ? [...lineOpts._effectiveDomain] : null,
+              minStrict: Boolean(lineOpts._minStrict),
+              maxStrict: Boolean(lineOpts._maxStrict),
+              hasMinFromClause: Boolean(lineOpts._hasMinFromClause),
+              hasMaxFromClause: Boolean(lineOpts._hasMaxFromClause),
+              noboundary: Boolean(opts.noboundary)
+            };
+            namedIneqGroupsMap.set(groupKey, namedGrp);
+          } else {
+            if (opts.region_color) namedGrp.color = opts.region_color;
+            if (opts.hatch) namedGrp.hatch = lineHatch;
+            if (opts.region_label) namedGrp.label = opts.region_label;
+            else if (!namedGrp.label && opts.label) namedGrp.label = opts.label;
+            if (opts.noboundary) namedGrp.noboundary = true;
+            if (lineOpts._effectiveDomain) {
+              if (!namedGrp.subDomain) {
+                namedGrp.subDomain = [...lineOpts._effectiveDomain];
+                namedGrp.minStrict = Boolean(lineOpts._minStrict);
+                namedGrp.maxStrict = Boolean(lineOpts._maxStrict);
+                namedGrp.hasMinFromClause = Boolean(lineOpts._hasMinFromClause);
+                namedGrp.hasMaxFromClause = Boolean(lineOpts._hasMaxFromClause);
+              } else {
+                if (lineOpts._effectiveDomain[0] > namedGrp.subDomain[0]) {
+                  namedGrp.subDomain[0] = lineOpts._effectiveDomain[0];
+                  namedGrp.minStrict = Boolean(lineOpts._minStrict);
+                  namedGrp.hasMinFromClause = Boolean(lineOpts._hasMinFromClause);
+                }
+                if (lineOpts._effectiveDomain[1] < namedGrp.subDomain[1]) {
+                  namedGrp.subDomain[1] = lineOpts._effectiveDomain[1];
+                  namedGrp.maxStrict = Boolean(lineOpts._maxStrict);
+                  namedGrp.hasMaxFromClause = Boolean(lineOpts._hasMaxFromClause);
+                }
+              }
+            }
+          }
+
+          const suppressCurveLabel = Boolean(!opts.region_label && opts.label && opts.label === namedGrp.label);
+          activeClauses.forEach((cl) => {
+            const cColor = opts.color || namedGrp.color;
+            const cOpts = suppressCurveLabel ? { ...lineOpts, label: '' } : lineOpts;
+            const parsedList = this.parseSingleInequalityClause(cl, cColor, cOpts, true, xVar, yVar);
+            parsedList.forEach(item => {
+              namedGrp.items.push(item);
+              if (item.boundaryCurve) config.curves.push(item.boundaryCurve);
+            });
+          });
+          continue;
+        }
+
+        // 6c. 通常の不等式・場合分け定義域付き不等式
         if (!defaultRegionColor) defaultRegionColor = opts.region_color || opts.color || '#3b82f6';
         if (opts.region_label) defaultRegionLabel = opts.region_label;
+        if (opts.hatch && defaultRegionHatch === 'auto') defaultRegionHatch = lineHatch;
 
         const effDom = lineOpts._effectiveDomain;
         let targetList = defaultIneqList;
         if (effDom) {
-          const domKey = `${Number.isFinite(effDom[0]) ? effDom[0].toFixed(6) : '-inf'}_${Number.isFinite(effDom[1]) ? effDom[1].toFixed(6) : 'inf'}`;
+          const domGrpColor = opts.region_color || opts.color || defaultRegionColor || '#3b82f6';
+          const domGrpHatch = opts.hatch ? lineHatch : defaultRegionHatch;
+          const domKey = `${Number.isFinite(effDom[0]) ? effDom[0].toFixed(6) : '-inf'}_${Number.isFinite(effDom[1]) ? effDom[1].toFixed(6) : 'inf'}::${String(domGrpColor).toLowerCase()}::${domGrpHatch}`;
           let domGroup = domainIneqGroupsMap.get(domKey);
           if (!domGroup) {
             domGroup = {
               items: [],
-              color: opts.region_color || opts.color || defaultRegionColor || '#3b82f6',
+              color: domGrpColor,
+              hatch: domGrpHatch,
               label: opts.region_label || defaultRegionLabel || '',
               subDomain: effDom,
               minStrict: Boolean(lineOpts._minStrict),
               maxStrict: Boolean(lineOpts._maxStrict),
+              hasMinFromClause: Boolean(lineOpts._hasMinFromClause),
+              hasMaxFromClause: Boolean(lineOpts._hasMaxFromClause),
               noboundary: Boolean(opts.noboundary)
             };
             domainIneqGroupsMap.set(domKey, domGroup);
@@ -1956,6 +2172,12 @@ class MathArchiveApp {
       });
     }
 
+    if (namedIneqGroupsMap.size > 0) {
+      namedIneqGroupsMap.forEach(grp => {
+        if (grp.items.length > 0) config.ineqGroups.push(grp);
+      });
+    }
+
     if (domainIneqGroupsMap.size > 0) {
       const domGroups = Array.from(domainIneqGroupsMap.values());
       domGroups.forEach(grp => {
@@ -1968,42 +2190,64 @@ class MathArchiveApp {
       config.ineqGroups.push({
         items: defaultIneqList,
         color: defaultRegionColor || '#3b82f6',
+        hatch: defaultRegionHatch || 'auto',
         label: defaultRegionLabel
       });
     }
 
-    // 場合分け領域の外側端点 (例: a = 0 における 2 <= b <= 3) の垂直境界線分を自動補完 (内側のつなぎ目は線を描かない)
+    // 場合分け領域の外側端点 (例: a = 0 における 2 <= b <= 3) および x >= 0 等の垂直境界線分を自動補完
+    // 同一色・同一ハッチングで縦区間が重なる内側のつなぎ目は線を描かず、別色領域や対角象限の境界は保持する
     const slicedGroups = config.ineqGroups.filter(g => Array.isArray(g.subDomain));
     if (slicedGroups.length > 0) {
+      const getVerticalIntervalAt = (grp, a0) => {
+        const lowers = grp.items.filter(it => it.yBoundType === 'lower' && it.yBoundFn);
+        const uppers = grp.items.filter(it => it.yBoundType === 'upper' && it.yBoundFn);
+        let yLow = lowers.length > 0 ? Math.max(...lowers.map(it => it.yBoundFn(a0))) : -Infinity;
+        let yHigh = uppers.length > 0 ? Math.min(...uppers.map(it => it.yBoundFn(a0))) : Infinity;
+        if (Number.isNaN(yLow)) yLow = -Infinity;
+        if (Number.isNaN(yHigh)) yHigh = Infinity;
+        return { yLow, yHigh, hasLower: lowers.length > 0, hasUpper: uppers.length > 0 };
+      };
+
       slicedGroups.forEach((grp, gIdx) => {
         if (grp.noboundary) return;
-        const lowerItems = grp.items.filter(it => it.yBoundType === 'lower' && it.yBoundFn);
-        const upperItems = grp.items.filter(it => it.yBoundType === 'upper' && it.yBoundFn);
-        if (lowerItems.length === 0 || upperItems.length === 0) return;
 
         [0, 1].forEach(endIdx => {
           const a0 = grp.subDomain[endIdx];
           if (!Number.isFinite(a0)) return;
+
+          const { yLow, yHigh, hasLower, hasUpper } = getVerticalIntervalAt(grp, a0);
+          const hasClauseEdge = endIdx === 0 ? Boolean(grp.hasMinFromClause) : Boolean(grp.hasMaxFromClause);
+          // domain:[a,b] 指定のみの場合は上下が明示されている時だけ垂直境界を補完。x>=a 等の不等式由来なら必ず補完。
+          if (!hasClauseEdge && !(hasLower && hasUpper)) return;
+          if (!(yLow < yHigh - 1e-5)) return;
+
+          const grpCol = String(grp.color || '#3b82f6').toLowerCase();
+          const grpHatch = grp.hatch || 'auto';
           const isSharedSeam = slicedGroups.some((other, oIdx) => {
             if (oIdx === gIdx) return false;
-            return Math.abs(other.subDomain[0] - a0) < 1e-4 || Math.abs(other.subDomain[1] - a0) < 1e-4;
+            if (String(other.color || '#3b82f6').toLowerCase() !== grpCol) return false;
+            if ((other.hatch || 'auto') !== grpHatch) return false;
+            const touchesEdge = Math.abs(other.subDomain[0] - a0) < 1e-4 || Math.abs(other.subDomain[1] - a0) < 1e-4;
+            if (!touchesEdge) return false;
+            const otherIv = getVerticalIntervalAt(other, a0);
+            const overlapLo = Math.max(yLow, otherIv.yLow);
+            const overlapHi = Math.min(yHigh, otherIv.yHigh);
+            return overlapHi - overlapLo > 1e-4;
           });
           if (isSharedSeam) return;
 
-          const yLow = Math.max(...lowerItems.map(it => it.yBoundFn(a0)));
-          const yHigh = Math.min(...upperItems.map(it => it.yBoundFn(a0)));
-          if (Number.isFinite(yLow) && Number.isFinite(yHigh) && yLow < yHigh - 1e-5) {
-            const isStrictEdge = endIdx === 0 ? Boolean(grp.minStrict) : Boolean(grp.maxStrict);
-            const edgeColor = grp.items[0]?.color || grp.color || '#3b82f6';
-            config.curves.push({
-              type: 'x',
-              fn: () => a0,
-              color: edgeColor,
-              dashed: isStrictEdge,
-              label: '',
-              subRange: [yLow, yHigh]
-            });
-          }
+          const isStrictEdge = endIdx === 0 ? Boolean(grp.minStrict) : Boolean(grp.maxStrict);
+          const edgeColor = grp.color || grp.items[0]?.color || '#3b82f6';
+          const subRange = (Number.isFinite(yLow) || Number.isFinite(yHigh)) ? [yLow, yHigh] : null;
+          config.curves.push({
+            type: 'x',
+            fn: () => a0,
+            color: edgeColor,
+            dashed: isStrictEdge,
+            label: '',
+            subRange
+          });
         });
       });
     }
@@ -2227,26 +2471,93 @@ class MathArchiveApp {
       return badge;
     });
 
-    // 凡例の生成 (根号 \sqrt{...} や √ などの数式表記にも対応)
+    // 複数領域の斜線方向を自動割り当て（色ごとに /, \, steep/, steep\ を交互割当して重なりが交差斜線になるようにする）
+    const autoHatchCycle = ['/', '\\', 'steep/', 'steep\\'];
+    const colorHatchMap = new Map();
+    let autoHatchIdx = 0;
+    const resolveHatchStyle = (color, rawHatch) => {
+      if (rawHatch && rawHatch !== 'auto') return rawHatch;
+      const key = String(color || '#3b82f6').toLowerCase();
+      if (!colorHatchMap.has(key)) {
+        colorHatchMap.set(key, autoHatchCycle[(autoHatchIdx++) % autoHatchCycle.length]);
+      }
+      return colorHatchMap.get(key);
+    };
+    const hatchToSwatchClass = (hatch) => {
+      if (hatch === '\\' || hatch === 'steep\\') return 'swatch-hatch-backslash';
+      if (hatch === 'cross') return 'swatch-hatch-cross';
+      if (hatch === 'none') return 'swatch-hatch-none';
+      return 'swatch-hatch-slash';
+    };
+    const getHatchPasses = (hatch) => {
+      if (hatch === 'none') return [];
+      if (hatch === '\\') return [{ slope: 1, spacing: 10 }];
+      if (hatch === 'steep/') return [{ slope: -0.5, spacing: 9 }];
+      if (hatch === 'steep\\') return [{ slope: 0.5, spacing: 9 }];
+      if (hatch === 'cross') return [{ slope: -1, spacing: 10 }, { slope: 1, spacing: 10 }];
+      return [{ slope: -1, spacing: 10 }];
+    };
+
+    const resolvedShades = (spec.shades || []).map(sh => ({
+      ...sh,
+      resolvedHatch: resolveHatchStyle(sh.color || '#3b82f6', sh.hatch)
+    }));
+
+    const resolvedIneqGroups = (spec.ineqGroups || []).map(grp => ({
+      ...grp,
+      color: grp.color || '#3b82f6',
+      resolvedHatch: resolveHatchStyle(grp.color || '#3b82f6', grp.hatch)
+    }));
+
+    const ineqRenderLayers = [];
+    if (resolvedIneqGroups.length > 0) {
+      const layerMap = new Map();
+      resolvedIneqGroups.forEach(grp => {
+        const layerKey = `${String(grp.color).toLowerCase()}::${grp.resolvedHatch}`;
+        if (!layerMap.has(layerKey)) {
+          const layer = { color: grp.color, hatch: grp.resolvedHatch, groups: [] };
+          layerMap.set(layerKey, layer);
+          ineqRenderLayers.push(layer);
+        }
+        layerMap.get(layerKey).groups.push(grp);
+      });
+    }
+
+    // 凡例の生成 (根号 \sqrt{...} や √ などの数式表記、斜線パターン見本にも対応)
     const legendItems = [];
     spec.curves.forEach(c => {
       if (c.label) {
         legendItems.push(`<span class="graph-legend-item"><span class="graph-legend-swatch" style="background:${this.escapeHtml(c.color)}"></span><span>${this.renderGraphLabelHtml(c.label)}</span></span>`);
       }
     });
-    spec.shades.forEach(sh => {
+    resolvedShades.forEach(sh => {
       const lbl = sh.label || `面積区間 [${Number(sh.from.toFixed(2))}, ${Number(sh.to.toFixed(2))}]`;
-      legendItems.push(`<span class="graph-legend-item"><span class="graph-legend-swatch swatch-shade" style="background:${this.escapeHtml(sh.color)}"></span><span>${this.renderGraphLabelHtml(lbl)}</span></span>`);
+      const swatchCls = hatchToSwatchClass(sh.resolvedHatch);
+      legendItems.push(`<span class="graph-legend-item"><span class="graph-legend-swatch swatch-shade ${swatchCls}" style="--swatch-color:${this.escapeHtml(sh.color)}"></span><span>${this.renderGraphLabelHtml(lbl)}</span></span>`);
     });
-    if (spec.ineqGroups && spec.ineqGroups.length > 0) {
-      spec.ineqGroups.forEach(grp => {
-        const hasStrict = grp.items.some(it => it.strict);
-        const hasInclusive = grp.items.some(it => !it.strict);
+    if (resolvedIneqGroups.length > 0) {
+      const legendRegionMap = new Map();
+      resolvedIneqGroups.forEach(grp => {
+        const key = `${String(grp.color).toLowerCase()}::${grp.resolvedHatch}::${grp.label || ''}`;
+        let entry = legendRegionMap.get(key);
+        if (!entry) {
+          entry = { color: grp.color, hatch: grp.resolvedHatch, label: grp.label || '', hasStrict: false, hasInclusive: false };
+          legendRegionMap.set(key, entry);
+        }
+        if (grp.items.some(it => it.strict) || (grp.hasMinFromClause && grp.minStrict) || (grp.hasMaxFromClause && grp.maxStrict)) {
+          entry.hasStrict = true;
+        }
+        if (grp.items.some(it => !it.strict) || (grp.hasMinFromClause && !grp.minStrict) || (grp.hasMaxFromClause && !grp.maxStrict)) {
+          entry.hasInclusive = true;
+        }
+      });
+      legendRegionMap.forEach(entry => {
         let boundaryNote = '境界線を含む（実線）';
-        if (hasStrict && hasInclusive) boundaryNote = '実線:境界を含む / 破線:含まない';
-        else if (hasStrict) boundaryNote = '境界線を含まない（破線）';
-        const lbl = grp.label ? `${grp.label}（${boundaryNote}）` : `不等式の領域（${boundaryNote}）`;
-        legendItems.push(`<span class="graph-legend-item"><span class="graph-legend-swatch swatch-shade" style="background:${this.escapeHtml(grp.color)}"></span><span>${this.renderGraphLabelHtml(lbl)}</span></span>`);
+        if (entry.hasStrict && entry.hasInclusive) boundaryNote = '実線:境界を含む / 破線:含まない';
+        else if (entry.hasStrict) boundaryNote = '境界線を含まない（破線）';
+        const lbl = entry.label ? `${entry.label}（${boundaryNote}）` : `不等式の領域（${boundaryNote}）`;
+        const swatchCls = hatchToSwatchClass(entry.hatch);
+        legendItems.push(`<span class="graph-legend-item"><span class="graph-legend-swatch swatch-shade ${swatchCls}" style="--swatch-color:${this.escapeHtml(entry.color)}"></span><span>${this.renderGraphLabelHtml(lbl)}</span></span>`);
       });
     }
     spec.points.forEach(pt => {
@@ -2307,6 +2618,12 @@ class MathArchiveApp {
       canvas.dataset.squareMode = squareMode ? 'true' : 'false';
       canvas.dataset.cellWidthPx = (xStep * pxPerUnitX).toFixed(3);
       canvas.dataset.cellHeightPx = (yStep * pxPerUnitY).toFixed(3);
+      canvas.dataset.regionCount = String(resolvedShades.length + ineqRenderLayers.length);
+      canvas.dataset.ineqGroupCount = String(resolvedIneqGroups.length);
+      canvas.dataset.regionHatches = [
+        ...resolvedShades.map(sh => `${sh.color}:${sh.resolvedHatch}`),
+        ...ineqRenderLayers.map(l => `${l.color}:${l.hatch}`)
+      ].join(',');
 
       // 1. グリッド線 (1:1モード時は縦横ピクセル間隔が完全一致する正方形グリッド)
       if (spec.grid) {
@@ -2361,8 +2678,8 @@ class MathArchiveApp {
         ctx.stroke();
       }
 
-      // 2. 面積・定積分塗りつぶし (半透明カラー + 教科書風の斜線ハッチング)
-      spec.shades.forEach(sh => {
+      // 2. 面積・定積分塗りつぶし (半透明カラー + 教科書風の斜線ハッチング、複数領域は自動で角度を変化)
+      resolvedShades.forEach(sh => {
         const x0 = Math.max(sh.from, view.xmin);
         const x1 = Math.min(sh.to, view.xmax);
         if (x0 >= x1) return;
@@ -2395,30 +2712,32 @@ class MathArchiveApp {
         ctx.fill();
 
         // 斜線ハッチング
-        ctx.clip();
-        ctx.strokeStyle = sh.color;
-        ctx.globalAlpha = isDark ? 0.45 : 0.35;
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        const spacing = 10;
-        for (let d = -h; d < w + h; d += spacing) {
-          ctx.moveTo(d, 0);
-          ctx.lineTo(d - h, h);
+        const passes = getHatchPasses(sh.resolvedHatch);
+        if (passes.length > 0) {
+          ctx.clip();
+          ctx.strokeStyle = sh.color;
+          ctx.globalAlpha = isDark ? 0.48 : 0.38;
+          ctx.lineWidth = 1.15;
+          ctx.beginPath();
+          passes.forEach(({ slope, spacing }) => {
+            const dMin = slope >= 0 ? -slope * h : 0;
+            const dMax = slope >= 0 ? w : w - slope * h;
+            const dStart = Math.floor(dMin / spacing) * spacing;
+            for (let d = dStart; d <= dMax; d += spacing) {
+              ctx.moveTo(d, 0);
+              ctx.lineTo(d + slope * h, h);
+            }
+          });
+          ctx.stroke();
         }
-        ctx.stroke();
         ctx.restore();
       });
 
-      // 2.5. 2変数不等式・連立不等式の領域塗りつぶし (半透明カラー + 45度斜線ハッチング、同一色の場合分け領域はシームレス統合)
-      if (spec.ineqGroups && spec.ineqGroups.length > 0) {
-        const groupsByColor = new Map();
-        spec.ineqGroups.forEach(grp => {
-          const col = grp.color || '#3b82f6';
-          if (!groupsByColor.has(col)) groupsByColor.set(col, []);
-          groupsByColor.get(col).push(grp);
-        });
-
-        groupsByColor.forEach((groupList, color) => {
+      // 2.5. 2変数不等式・連立不等式の領域塗りつぶし (半透明カラー + 角度自動切替ベクター斜線ハッチング)
+      // 同一色・同一ハッチングの複数分岐や場合分け領域はシームレス統合し、別領域は交差斜線で重なりを明示
+      if (ineqRenderLayers.length > 0) {
+        ineqRenderLayers.forEach(layer => {
+          const { color, hatch, groups: groupList } = layer;
           const inRegion = (px, py) => {
             const x = toMathX(px);
             const y = toMathY(py);
@@ -2454,33 +2773,44 @@ class MathArchiveApp {
             }
           }
 
-          // (b) 教科書風の45度ベクター斜線ハッチング
-          ctx.strokeStyle = color;
-          ctx.globalAlpha = isDark ? 0.48 : 0.38;
-          ctx.lineWidth = 1.15;
-          ctx.beginPath();
-          const spacing = 10;
-          const diagStep = 2;
-          for (let d = 0; d < w + h; d += spacing) {
-            const tStart = Math.max(0, d - w);
-            const tEnd = Math.min(h, d);
-            let drawingSeg = false;
-            for (let t = tStart; t <= tEnd; t += diagStep) {
-              const px = d - t;
-              const py = t;
-              if (inRegion(px, py)) {
-                if (!drawingSeg) {
-                  ctx.moveTo(px, py);
-                  drawingSeg = true;
-                } else {
-                  ctx.lineTo(px, py);
+          // (b) 教科書風のベクター斜線ハッチング (/, \, steep/, steep\, cross, none 対応)
+          const passes = getHatchPasses(hatch);
+          if (passes.length > 0) {
+            ctx.strokeStyle = color;
+            ctx.globalAlpha = isDark ? 0.52 : 0.42;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            const diagStep = 2;
+            passes.forEach(({ slope, spacing }) => {
+              const dMin = slope >= 0 ? -slope * h : 0;
+              const dMax = slope >= 0 ? w : w - slope * h;
+              const dStart = Math.floor(dMin / spacing) * spacing;
+              for (let d = dStart; d <= dMax; d += spacing) {
+                const tStart = slope < 0
+                  ? Math.max(0, (w - d) / slope)
+                  : Math.max(0, -d / slope);
+                const tEnd = slope < 0
+                  ? Math.min(h, -d / slope)
+                  : Math.min(h, (w - d) / slope);
+                let drawingSeg = false;
+                for (let t = tStart; t <= tEnd; t += diagStep) {
+                  const px = d + slope * t;
+                  const py = t;
+                  if (inRegion(px, py)) {
+                    if (!drawingSeg) {
+                      ctx.moveTo(px, py);
+                      drawingSeg = true;
+                    } else {
+                      ctx.lineTo(px, py);
+                    }
+                  } else if (drawingSeg) {
+                    drawingSeg = false;
+                  }
                 }
-              } else if (drawingSeg) {
-                drawingSeg = false;
               }
-            }
+            });
+            ctx.stroke();
           }
-          ctx.stroke();
           ctx.restore();
         });
       }

@@ -1240,10 +1240,43 @@ body.theme-dark .graph-point-badge {
 }
 
 .graph-legend-swatch.swatch-shade {
-  width: 14px;
-  height: 10px;
+  width: 16px;
+  height: 11px;
   border-radius: 2px;
-  opacity: 0.7;
+  border: 1px solid var(--swatch-color, #3b82f6);
+  background-color: color-mix(in srgb, var(--swatch-color, #3b82f6) 20%, transparent);
+  opacity: 0.92;
+}
+
+.graph-legend-swatch.swatch-shade.swatch-hatch-slash {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0px,
+    transparent 2.5px,
+    var(--swatch-color, #3b82f6) 2.5px,
+    var(--swatch-color, #3b82f6) 3.7px
+  );
+}
+
+.graph-legend-swatch.swatch-shade.swatch-hatch-backslash {
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0px,
+    transparent 2.5px,
+    var(--swatch-color, #3b82f6) 2.5px,
+    var(--swatch-color, #3b82f6) 3.7px
+  );
+}
+
+.graph-legend-swatch.swatch-shade.swatch-hatch-cross {
+  background-image:
+    repeating-linear-gradient(-45deg, transparent 0px, transparent 3px, var(--swatch-color, #3b82f6) 3px, var(--swatch-color, #3b82f6) 4px),
+    repeating-linear-gradient(45deg, transparent 0px, transparent 3px, var(--swatch-color, #3b82f6) 3px, var(--swatch-color, #3b82f6) 4px);
+}
+
+.graph-legend-swatch.swatch-shade.swatch-hatch-none {
+  background-image: none;
+  background-color: color-mix(in srgb, var(--swatch-color, #3b82f6) 35%, transparent);
 }
 
 /* ==========================================================
