@@ -1,5 +1,21 @@
 [
   {
+    "id": "q-1797233970229",
+    "title": "円に内接する四角形の対角線と面積比",
+    "category": "数学I・A",
+    "difficulty": 3,
+    "tags": [
+      "図形と計量",
+      "島根大 (文)"
+    ],
+    "problem": "円に内接する四角形 \\(ABCD\\) の辺の長さを \\(AB=\\sqrt2,\\ BC=4,\\ CD=3\\sqrt2,\\ DA=2\\) とする。次の問いに答えよ。\n（1）対角線 \\(BD\\) の長さと \\(\\angle DAB\\) の大きさを求めよ。\n（2）四角形 \\(ABCD\\) の面積を求めよ。\n（3）2本の対角線 \\(AC,\\ BD\\) の交点を \\(E\\) とする。\\(AE:EC\\) を求めよ。",
+    "hint": "円に内接する四角形の対角線の長さは、余弦定理により2通りで表して求めよ。\n面積が直接求められないときは、求められる図形の足し引きで表せ。\n三角形の面積比や三角錐の体積比は、線分比の積で求めよ。",
+    "solution": "(1)\n\\(\\alpha=\\angle DAB,\\ \\beta=\\angle BCD\\) とおく。円に内接する四角形なので \\(\\beta=180^\\circ-\\alpha\\) である。余弦定理より、\n\\[\n\\begin{aligned}\n\\triangle DAB:\\quad BD^2&=(\\sqrt2)^2+2^2-\\cdot\\sqrt2\\cdot2\\cos\\alpha\n&=6-4\\sqrt2\\cos\\alpha,\\\\\n\\triangle BCD:\\quad BD^2&=4^2+(3\\sqrt2)^2-2\\cdot4\\cdot3\\sqrt2\\cos\\beta\n&=34+24\\sqrt2\\cos\\alpha\n\\end{aligned}\n\\]\n両式を等しくすると \\(28\\sqrt2\\cos\\alpha=-28\\) だから、\\(\\cos\\alpha=-\\dfrac{\\sqrt2}{2}\\) である。\nしたがって \\(\\alpha=135^\\circ\\)、\\(BD^2=6+4=10\\) より、\n\\[\n\\bm{BD=\\sqrt{10},\\qquad \\angle DAB=135^\\circ}\n\\]\n(2)\n\\(\\beta=45^\\circ\\) である。三角形 \\(XYZ\\) の面積を \\([XYZ]\\) と書くと、\n\\[\n\\begin{aligned}\n[ABD]&=\\dfrac12\\cdot\\sqrt2\\cdot2\\sin135^\\circ=1\\\\\n[CBD]&=\\dfrac12\\cdot4\\cdot3\\sqrt2\\sin45^\\circ=6\n\\end{aligned}\n\\]\nよって、四角形 \\(ABCD\\) の面積は \\(\\bm{1+6=7}\\)\n(3)\n\\(\\triangle ABD\\) と \\(\\triangle CBD\\) の共通の底辺を \\(BD\\) とする。\\(A,C\\) から直線 \\(BD\\) までの高さは、それぞれ \\(AE\\sin\\angle AEB\\)、\\(EC\\sin\\angle CED\\) である。二つの角は対頂角で等しいので、\n\\[\n\\dfrac{[ABD]}{[CBD]}\n=\\dfrac{AE\\sin\\angle AEB}{EC\\sin\\angle CED}\n=\\dfrac{AE}{EC}\n\\]\nしたがって、（2）で求めた面積から \\(\\bm{AE:EC=1:6}\\)",
+    "alternative": "",
+    "createdAt": "2026-12-14T07:39:30.229Z",
+    "updatedAt": "2026-12-14T07:39:30.229Z"
+  },
+  {
     "id": "q-1797233669293",
     "title": "対角線の比から求める平行四辺形",
     "category": "数学I・A",
