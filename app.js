@@ -81,6 +81,9 @@ class MathArchiveApp {
     this.debounceTimers = {};
     this.activeImages = {}; // { [imgId]: dataUrl } 編集中の問題に紐づく画像ストア
     this.lastActiveTextarea = null;
+    this._ghPushInFlight = false;
+    this._ghPushPending = null;
+    this._ghLastShaMap = new Map();
 
     this.init();
   }
@@ -4042,7 +4045,7 @@ class MathArchiveApp {
     this.updateGitHubBadge();
   }
 
-  saveGitHubConfig() {
+  saveGitHubConfig(showNotice = true) {
     const repo = document.getElementById('gh-repo')?.value.trim() || '';
     const branch = document.getElementById('gh-branch')?.value.trim() || 'main';
     const path = document.getElementById('gh-path')?.value.trim().replace(/^\/+/, '') || 'questions.json';
@@ -4052,7 +4055,9 @@ class MathArchiveApp {
     this.githubConfig = { repo, branch, path, token, autoSync };
     localStorage.setItem(GITHUB_CONFIG_KEY, JSON.stringify(this.githubConfig));
     this.updateGitHubBadge();
-    this.showToast('GitHub連携設定を保存しました');
+    if (showNotice) {
+      this.showToast('GitHub連携設定を保存しました');
+    }
   }
 
   updateGitHubBadge() {
@@ -4067,8 +4072,75 @@ class MathArchiveApp {
     }
   }
 
+  encodeUtf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    const chunkSize = 0x8000;
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+    }
+    return btoa(binary);
+  }
+
+  decodeBase64ToUtf8(base64Str) {
+    const clean = String(base64Str || '').replace(/\s/g, '');
+    const binary = atob(clean);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+
+  makeGitHubCacheBustToken() {
+    return `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  }
+
+  async fetchGitHubShaViaGitTree(repo, branch, path, headers) {
+    const refUrl = `https://api.github.com/repos/${repo}/git/ref/heads/${encodeURIComponent(branch)}?_t=${this.makeGitHubCacheBustToken()}`;
+    const refRes = await fetch(refUrl, { headers, cache: 'no-store' });
+    if (!refRes.ok) return undefined;
+    const refData = await refRes.json();
+    const commitSha = refData?.object?.sha;
+    if (!commitSha) return undefined;
+
+    const commitUrl = `https://api.github.com/repos/${repo}/git/commits/${commitSha}?_t=${this.makeGitHubCacheBustToken()}`;
+    const commitRes = await fetch(commitUrl, { headers, cache: 'no-store' });
+    if (!commitRes.ok) return undefined;
+    const commitData = await commitRes.json();
+    const treeSha = commitData?.tree?.sha;
+    if (!treeSha) return undefined;
+
+    const treeUrl = `https://api.github.com/repos/${repo}/git/trees/${treeSha}?recursive=1&_t=${this.makeGitHubCacheBustToken()}`;
+    const treeRes = await fetch(treeUrl, { headers, cache: 'no-store' });
+    if (!treeRes.ok) return undefined;
+    const treeData = await treeRes.json();
+    const match = (treeData?.tree || []).find(item => item.path === path && item.type === 'blob');
+    return match ? match.sha : undefined;
+  }
+
+  async fetchLatestGitHubFileSha(repo, branch, path, headers, preferGitTree = false) {
+    if (preferGitTree) {
+      const treeSha = await this.fetchGitHubShaViaGitTree(repo, branch, path, headers);
+      if (treeSha) return treeSha;
+    }
+
+    const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}`;
+    const getUrl = `${apiUrl}?ref=${encodeURIComponent(branch)}&_t=${this.makeGitHubCacheBustToken()}`;
+    const getRes = await fetch(getUrl, { headers, cache: 'no-store' });
+    if (getRes.ok) {
+      const fileData = await getRes.json();
+      if (fileData && fileData.sha) return fileData.sha;
+    } else if (getRes.status === 404) {
+      return undefined;
+    }
+
+    // 1MB超 (403 too_large) や一時的な Contents API 遅延時は Git Tree API から確実に最新 SHA を取得
+    return await this.fetchGitHubShaViaGitTree(repo, branch, path, headers);
+  }
+
   async pushToGitHub(silent = false) {
-    this.saveGitHubConfig();
+    this.saveGitHubConfig(false);
     const { repo, branch, path, token } = this.githubConfig;
 
     if (!repo || !token) {
@@ -4078,66 +4150,113 @@ class MathArchiveApp {
       return;
     }
 
+    // すでに同期実行中の場合は並列PUTによる409競合を防ぐため直列キューに積む
+    if (this._ghPushInFlight) {
+      this._ghPushPending = {
+        silent: this._ghPushPending ? (this._ghPushPending.silent && silent) : silent
+      };
+      if (!silent) {
+        this.showToast('前の同期が完了次第、最新データを続けて同期します...');
+      }
+      return;
+    }
+
+    this._ghPushInFlight = true;
+
     const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}`;
     const headers = {
       'Authorization': `Bearer ${token}`,
       'Accept': 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28'
     };
+    const cacheKey = `${repo}@${branch}:${path}`;
 
     try {
       if (!silent) this.showToast('GitHubへ同期中...');
 
-      // 1. 既存ファイルの SHA を取得
-      let sha = undefined;
-      const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
-      if (getRes.ok) {
-        const fileData = await getRes.json();
-        sha = fileData.sha;
-      }
+      const maxAttempts = 3;
+      let lastError = null;
+      let synced = false;
 
-      // 2. UTF-8 文字列を Base64 に変換して PUT
-      const jsonStr = JSON.stringify(this.questions, null, 2);
-      const base64Content = btoa(unescape(encodeURIComponent(jsonStr)));
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        // 1. キャッシュ完全無効で最新 SHA を取得 (2回目以降は Git Tree API で確実に最新 SHA を取得)
+        const preferTree = attempt > 1;
+        const sha = await this.fetchLatestGitHubFileSha(repo, branch, path, headers, preferTree);
 
-      const body = {
-        message: `Update ${path} (${this.questions.length} questions) via MathArchive`,
-        content: base64Content,
-        branch
-      };
-      if (sha) body.sha = sha;
+        // 2. 最新の this.questions を UTF-8 -> Base64 変換して PUT
+        const snapshotQuestions = this.questions.slice();
+        const jsonStr = JSON.stringify(snapshotQuestions, null, 2);
+        const base64Content = this.encodeUtf8ToBase64(jsonStr);
 
-      const putRes = await fetch(apiUrl, {
-        method: 'PUT',
-        headers: { ...headers, 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      });
+        const body = {
+          message: `Update ${path} (${snapshotQuestions.length} questions) via MathArchive`,
+          content: base64Content,
+          branch
+        };
+        if (sha) body.sha = sha;
 
-      if (!putRes.ok) {
-        const errData = await putRes.json().catch(() => ({}));
-        throw new Error(errData.message || `HTTP ${putRes.status}`);
-      }
-
-      if (this.remoteQuestionsMap) {
-        this.remoteQuestionsMap.clear();
-        this.questions.forEach(q => {
-          if (q && q.id) this.remoteQuestionsMap.set(q.id, q.updatedAt || q.createdAt || '');
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: { ...headers, 'Content-Type': 'application/json' },
+          cache: 'no-store',
+          body: JSON.stringify(body)
         });
+
+        if (putRes.ok) {
+          const putData = await putRes.json().catch(() => ({}));
+          if (putData?.content?.sha) {
+            this._ghLastShaMap.set(cacheKey, putData.content.sha);
+          }
+          if (this.remoteQuestionsMap) {
+            this.remoteQuestionsMap.clear();
+            snapshotQuestions.forEach(q => {
+              if (q && q.id) this.remoteQuestionsMap.set(q.id, q.updatedAt || q.createdAt || '');
+            });
+          }
+          this.updateUnsyncedBanner();
+          this.showToast('☁️ GitHubリポジトリへ同期（保存）しました！');
+          synced = true;
+          break;
+        }
+
+        const errData = await putRes.json().catch(() => ({}));
+        const errMsg = errData.message || `HTTP ${putRes.status}`;
+        const isShaConflict = putRes.status === 409 || (putRes.status === 422 && /does not match|sha/i.test(errMsg));
+
+        if (isShaConflict && attempt < maxAttempts) {
+          console.warn(`GitHub Sync SHA conflict (attempt ${attempt}/${maxAttempts}), retrying with fresh SHA:`, errMsg);
+          await new Promise(resolve => setTimeout(resolve, 350 * attempt));
+          continue;
+        }
+
+        lastError = new Error(errMsg);
+        lastError.isConflict = isShaConflict;
+        throw lastError;
       }
-      this.updateUnsyncedBanner();
-      this.showToast('☁️ GitHubリポジトリへ同期（保存）しました！');
+
+      if (!synced && lastError) throw lastError;
     } catch (err) {
       console.error('GitHub Sync Error:', err);
+      const hint = err.isConflict
+        ? '別タブ・別端末での更新と競合しました。少し待ってから再度「今すぐGitHubへ同期 (Push)」を押してください。'
+        : 'リポジトリ名・ブランチ名・トークンの権限(repo / contents:write)をご確認ください。';
       if (!silent) {
-        alert(`GitHubへの同期に失敗しました:\n${err.message}\n\nリポジトリ名・ブランチ名・トークンの権限(repo / contents:write)をご確認ください。`);
+        alert(`GitHubへの同期に失敗しました:\n${err.message}\n\n${hint}`);
       } else {
         this.showToast(`⚠️ GitHub自動同期失敗: ${err.message}`);
+      }
+    } finally {
+      this._ghPushInFlight = false;
+      if (this._ghPushPending) {
+        const nextJob = this._ghPushPending;
+        this._ghPushPending = null;
+        this.pushToGitHub(nextJob.silent);
       }
     }
   }
 
   async pullFromGitHub() {
-    this.saveGitHubConfig();
+    this.saveGitHubConfig(false);
     const { repo, branch, path, token } = this.githubConfig;
 
     if (!repo) {
@@ -4145,9 +4264,9 @@ class MathArchiveApp {
       return;
     }
 
-    const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}`;
     const headers = {
-      'Accept': 'application/vnd.github+json'
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
     };
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
@@ -4155,14 +4274,42 @@ class MathArchiveApp {
 
     try {
       this.showToast('GitHubから最新データを取得中...');
-      const res = await fetch(apiUrl, { headers });
-      if (!res.ok) {
+      const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}&_t=${this.makeGitHubCacheBustToken()}`;
+      const res = await fetch(apiUrl, { headers, cache: 'no-store' });
+
+      let decodedStr = null;
+      let resolvedSha = null;
+
+      if (res.ok) {
+        const data = await res.json();
+        resolvedSha = data.sha || null;
+        if (data.content && data.encoding === 'base64') {
+          decodedStr = this.decodeBase64ToUtf8(data.content);
+        }
+      } else if (res.status !== 403) {
         throw new Error(`HTTP ${res.status} (ファイルが見つからないか権限がありません)`);
       }
 
-      const data = await res.json();
-      const decodedStr = decodeURIComponent(escape(atob(data.content.replace(/\s/g, ''))));
+      // 1MB超などで content が空 / 403 too_large の場合は Git Blob API から取得
+      if (!decodedStr) {
+        const blobSha = resolvedSha || await this.fetchGitHubShaViaGitTree(repo, branch, path, headers);
+        if (!blobSha) {
+          throw new Error(`HTTP ${res.status} (ファイルが見つからないか権限がありません)`);
+        }
+        const blobUrl = `https://api.github.com/repos/${repo}/git/blobs/${blobSha}?_t=${this.makeGitHubCacheBustToken()}`;
+        const blobRes = await fetch(blobUrl, { headers, cache: 'no-store' });
+        if (!blobRes.ok) {
+          throw new Error(`HTTP ${blobRes.status} (Blobデータの取得に失敗しました)`);
+        }
+        const blobData = await blobRes.json();
+        resolvedSha = blobSha;
+        decodedStr = this.decodeBase64ToUtf8(blobData.content || '');
+      }
+
       const remoteQuestions = JSON.parse(decodedStr);
+      if (resolvedSha) {
+        this._ghLastShaMap.set(`${repo}@${branch}:${path}`, resolvedSha);
+      }
 
       if (Array.isArray(remoteQuestions)) {
         if (this.remoteQuestionsMap) {
