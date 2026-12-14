@@ -1,5 +1,18 @@
 [
   {
+    "id": "q-1797253229277",
+    "title": "三角恒等式から2つの角を決める",
+    "category": "数学II・B",
+    "difficulty": 3,
+    "tags": [],
+    "problem": "\\(-\\dfrac{\\pi}{2}<\\alpha<\\beta<\\dfrac{\\pi}{2}\\) とする。\n\\[\n\\sin(x+\\alpha)+\\sin(x+\\beta)=\\sqrt3\\sin x\n\\]\nが任意の \\(x\\) について成り立つとき、\\(\\alpha,\\beta\\) の値を求めよ。",
+    "hint": "「任意の数に対して〜」の条件は、必要性から絞る方針を疑え。\n三角関数の諸公式は、加法定理から導ける。",
+    "solution": "\\(x=0,\\ \\dfrac{\\pi}{2}\\) を順に代入すると、\n\\[\n\\sin\\alpha+\\sin\\beta=0,\\qquad\n\\cos\\alpha+\\cos\\beta=\\sqrt3\n\\]\nを得る。第1式より \\(\\sin\\alpha=\\sin(-\\beta)\\) である。\\(\\alpha,-\\beta\\) はともに \\(\\left(-\\dfrac{\\pi}{2},\\dfrac{\\pi}{2}\\right)\\) にあり、この区間で正弦は単調増加するから、\\(\\alpha=-\\beta\\) である。\n\\(\\alpha<\\beta\\) より \\(0<\\beta<\\dfrac{\\pi}{2}\\) であり、第2式から\n\\[\n2\\cos\\beta=\\sqrt3\n\\quad\\Longrightarrow\\quad\n\\beta=\\dfrac{\\pi}{6}\n\\]\nとなる。逆に、このとき任意の \\(x\\) に対して\n\\[\n\\sin\\left(x-\\dfrac{\\pi}{6}\\right)+\\sin\\left(x+\\dfrac{\\pi}{6}\\right)\n=2\\sin x\\cos\\dfrac{\\pi}{6}\n=\\sqrt3\\sin x\n\\]\nが成り立つ。したがって、\\(\\bm{\\alpha=-\\dfrac{\\pi}{6},\\quad\\beta=\\dfrac{\\pi}{6}}\\)",
+    "alternative": "",
+    "createdAt": "2026-12-14T13:00:29.277Z",
+    "updatedAt": "2026-12-14T13:00:29.277Z"
+  },
+  {
     "id": "q-1797250730642",
     "title": "三角方程式の解の個数と定数分離",
     "category": "数学II・B",
