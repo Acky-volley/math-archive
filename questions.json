@@ -3,7 +3,7 @@
     "id": "q-1797294398147",
     "title": "扇形に内接する長方形",
     "category": "数学II・B",
-    "difficulty": 3,
+    "difficulty": 2,
     "tags": [
       "三角関数",
       "岐阜大 (文)"
@@ -13,7 +13,7 @@
     "solution": "(1)\n弦 \\(PQ\\) の垂直二等分線を \\(\\ell\\) とする。\\(OP=OQ\\) より \\(O\\) は \\(\\ell\\) 上にある。長方形では \\(\\ell\\) は向かい側の辺 \\(RS\\) の垂直二等分線でもあるから、\\(OR=OS\\) である。\n\n\\(\\angle ROS=\\dfrac{\\pi}{3}\\) より、\\(\\triangle ORS\\) は正三角形である。したがって\n\\[\nPQ=RS=OS\n\\]\nまた、\\(\\ell\\) は \\(\\angle ROS\\) の二等分線で、\\(SP\\parallel\\ell\\) である。よって \\(\\angle ASP=\\dfrac{\\pi}{6}\\) だから、\\(\\triangle OSP\\) の内角は\n\\[\n\\angle SOP=\\theta,\\qquad\n\\angle OSP=\\dfrac{5\\pi}{6},\\qquad\n\\angle OPS=\\dfrac{\\pi}{6}-\\theta\n\\]\nである。正弦定理より、\n\\[\n\\dfrac{OS}{\\sin\\left(\\dfrac{\\pi}{6}-\\theta\\right)}\n=\\dfrac{SP}{\\sin\\theta}\n=\\dfrac{OP}{\\sin\\dfrac{5\\pi}{6}}\n=2\n\\]\nしたがって、\\(\\bm{OS=2\\sin\\left(\\dfrac{\\pi}{6}-\\theta\\right)=\\cos\\theta-\\sqrt3\\sin\\theta}\\)\n(2)\n\\(SP=2\\sin\\theta\\)\n長方形の面積を \\(F(\\theta)\\) とする。\\(PQ=OS\\) であるから、\n\\[\n\\begin{aligned}\nF(\\theta)&=PQ\\cdot SP\\\\\n&=4\\sin\\left(\\dfrac{\\pi}{6}-\\theta\\right)\\sin\\theta\\\\\n&=2\\cos\\left(2\\theta-\\dfrac{\\pi}{6}\\right)-\\sqrt3\n\\end{aligned}\n\\]\n長方形ができる範囲は \\(0<\\theta<\\dfrac{\\pi}{6}\\) である。この範囲で余弦が \\(1\\) になるのは \\(2\\theta-\\dfrac{\\pi}{6}=0\\) のときである。この角度の \\(P\\) から \\(\\ell\\) に平行に線を引いて \\(OA\\) 上に \\(S\\) をとり、\\(P,S\\) を \\(\\ell\\) に関して折り返せばよい。\nしたがって、\\(\\bm{\\theta=\\dfrac{\\pi}{12}}\\) のとき、面積は最大値 \\(\\bm{2-\\sqrt3}\\) をとる。",
     "alternative": "\\(a=OS=PQ,\\ b=SP\\) とおく。\\(\\triangle OSP\\) に余弦定理を使うと、\n\\[\n\\begin{aligned}\n1=OP^2&=a^2+b^2-2ab\\cos\\dfrac{5\\pi}{6}\\\\\n&=a^2+b^2+\\sqrt3\\,ab\\\\\n&=(a-b)^2+(2+\\sqrt3)ab\n\\end{aligned}\n\\]\nよって面積 \\(ab\\) は \\(\\dfrac{1}{2+\\sqrt3}=2-\\sqrt3\\) 以下であり、等号は \\(a=b\\) のときに成り立つ。つまり、面積が最大になる長方形は正方形である。このとき \\(\\triangle OSP\\) の底角が等しく、\\(\\theta=\\dfrac{\\pi}{6}-\\theta\\) からも \\(\\theta=\\dfrac{\\pi}{12}\\) が得られる。",
     "createdAt": "2026-12-15T00:26:38.147Z",
-    "updatedAt": "2026-12-15T00:26:38.147Z"
+    "updatedAt": "2026-12-15T00:27:21.098Z"
   },
   {
     "id": "q-1797253605407",
