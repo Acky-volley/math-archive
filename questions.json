@@ -192,22 +192,19 @@
   },
   {
     "id": "q-1797473077235",
-    "title": "半径1の球面上の3点 A, B, C に対する AB^2 + BC^2 + CA^2 の最大値",
+    "title": "半径1の球面上の3点 A, B, C に対するの最大値",
     "category": "数学II・B",
     "difficulty": 3,
     "tags": [
       "空間ベクトル",
-      "球面",
-      "最大・最小",
-      "不等式",
       "武蔵工業大"
     ],
     "problem": "半径 $1$ の球面上を動く $3$ 点 $A,\\ B,\\ C$ に対し、$AB^2 + BC^2 + CA^2$ の最大値を求めよ。",
     "hint": "R69：ベクトルは、始点をすべて揃えて基準ベクトルで表せ\n球の中心 $O$ を始点として $\\overrightarrow{OA} = \\vec{a},\\ \\overrightarrow{OB} = \\vec{b},\\ \\overrightarrow{OC} = \\vec{c}$ とおくと、$|\\vec{a}| = |\\vec{b}| = |\\vec{c}| = 1$ となる。\n\nR71：ベクトルの大きさ|s*a→+t*b→|を扱うときは、2乗せよ\n$AB^2 + BC^2 + CA^2 = |\\vec{b} - \\vec{a}|^2 + |\\vec{c} - \\vec{b}|^2 + |\\vec{a} - \\vec{c}|^2$ を展開し、$|\\vec{a} + \\vec{b} + \\vec{c}|^2$ の展開式と組み合わせると、$AB^2 + BC^2 + CA^2 = 9 - |\\vec{a} + \\vec{b} + \\vec{c}|^2 \\leqq 9$ が導ける。最後に等号を満たす $3$ 点の存在も明記する。",
-    "solution": "### 【模範解答】\n\n球の中心を $O$ とし、$\\overrightarrow{OA} = \\vec{a},\\ \\overrightarrow{OB} = \\vec{b},\\ \\overrightarrow{OC} = \\vec{c}$ とおく。$3$ 点 $A, B, C$ は半径 $1$ の球面上にあるから、\n\n$$|\\vec{a}| = |\\vec{b}| = |\\vec{c}| = 1$$\n\nである。求める式を始点 $O$ で展開すると、\n\n$$\\begin{aligned}\nAB^2 + BC^2 + CA^2 &= |\\vec{b} - \\vec{a}|^2 + |\\vec{c} - \\vec{b}|^2 + |\\vec{a} - \\vec{c}|^2 \\\\\n&= 2(|\\vec{a}|^2 + |\\vec{b}|^2 + |\\vec{c}|^2) - 2(\\vec{a} \\cdot \\vec{b} + \\vec{b} \\cdot \\vec{c} + \\vec{c} \\cdot \\vec{a})\n\\end{aligned}$$\n\n一方、$|\\vec{a} + \\vec{b} + \\vec{c}|^2$ を展開すると、\n\n$$|\\vec{a} + \\vec{b} + \\vec{c}|^2 = (|\\vec{a}|^2 + |\\vec{b}|^2 + |\\vec{c}|^2) + 2(\\vec{a} \\cdot \\vec{b} + \\vec{b} \\cdot \\vec{c} + \\vec{c} \\cdot \\vec{a})$$\n\nである。$2$ つの式を辺々加えて内積の項を消去すると、\n\n$$(AB^2 + BC^2 + CA^2) + |\\vec{a} + \\vec{b} + \\vec{c}|^2 = 3(|\\vec{a}|^2 + |\\vec{b}|^2 + |\\vec{c}|^2) = 3(1 + 1 + 1) = 9$$\n\nよって、\n\n$$AB^2 + BC^2 + CA^2 = 9 - |\\vec{a} + \\vec{b} + \\vec{c}|^2$$\n\n$|\\vec{a} + \\vec{b} + \\vec{c}|^2 \\geqq 0$ であるから、\n\n$$AB^2 + BC^2 + CA^2 \\leqq 9$$\n\nが成り立つ。等号が成立するのは $\\vec{a} + \\vec{b} + \\vec{c} = \\vec{0}$ のときである。\n\n実際、球の中心 $O$ を通る平面による切り口（半径 $1$ の大円）に内接する正三角形の $3$ 頂点として $A, B, C$ をとれば（例えば座標空間で $A(1, 0, 0),\\ B\\left(-\\dfrac{1}{2},\\ \\dfrac{\\sqrt{3}}{2},\\ 0\\right),\\ C\\left(-\\dfrac{1}{2},\\ -\\dfrac{\\sqrt{3}}{2},\\ 0\\right)$）、$|\\vec{a}| = |\\vec{b}| = |\\vec{c}| = 1$ かつ $\\vec{a} + \\vec{b} + \\vec{c} = \\vec{0}$ となり等号が成立する。\n\n以上より、求める最大値は、\n\n$$\\bm{9}$$\n\nである。\n\n---\n\n### 【詳細解説】\n\n#### 1. $3$ 点の対称な $2$ 乗和と重心の関係（R69・R71）\n\n$\\triangle ABC$ の重心を $G$ とすると $\\overrightarrow{OG} = \\dfrac{\\vec{a} + \\vec{b} + \\vec{c}}{3}$ なので、本解答の恒等式は $AB^2 + BC^2 + CA^2 = 9 - 9OG^2$ を意味している。重心 $G$ が球の中心 $O$ と一致するとき（すなわち $3$ 点が大円に内接する正三角形をなすとき）に最大値 $9$ をとる。\n\n#### 2. 落とし穴（等号成立する $3$ 点の存在確認を忘れるミス）\n\n不等式 $AB^2 + BC^2 + CA^2 \\leqq 9$ を示しただけでは「上界が $9$ 以下」と言えただけで、本当に $9$ に到達するかはまだ示せていない。必ず「大円に内接する正三角形の $3$ 頂点」のように等号を実現する具体的な配置が存在することを一言添えること。",
+    "solution": "球の中心を $O$ とし、$\\overrightarrow{OA} = \\vec{a},\\ \\overrightarrow{OB} = \\vec{b},\\ \\overrightarrow{OC} = \\vec{c}$ とおく。$3$ 点 $A, B, C$ は半径 $1$ の球面上にあるから、\n\n$$|\\vec{a}| = |\\vec{b}| = |\\vec{c}| = 1$$\n\nである。求める式を始点 $O$ で展開すると、\n\n$$\\begin{aligned}\nAB^2 + BC^2 + CA^2 &= |\\vec{b} - \\vec{a}|^2 + |\\vec{c} - \\vec{b}|^2 + |\\vec{a} - \\vec{c}|^2 \\\\\n&= 2(|\\vec{a}|^2 + |\\vec{b}|^2 + |\\vec{c}|^2) - 2(\\vec{a} \\cdot \\vec{b} + \\vec{b} \\cdot \\vec{c} + \\vec{c} \\cdot \\vec{a})\n\\end{aligned}$$\n\n一方、$|\\vec{a} + \\vec{b} + \\vec{c}|^2$ を展開すると、\n\n$$|\\vec{a} + \\vec{b} + \\vec{c}|^2 = (|\\vec{a}|^2 + |\\vec{b}|^2 + |\\vec{c}|^2) + 2(\\vec{a} \\cdot \\vec{b} + \\vec{b} \\cdot \\vec{c} + \\vec{c} \\cdot \\vec{a})$$\n\nである。$2$ つの式を辺々加えて内積の項を消去すると、\n\n$$(AB^2 + BC^2 + CA^2) + |\\vec{a} + \\vec{b} + \\vec{c}|^2 = 3(|\\vec{a}|^2 + |\\vec{b}|^2 + |\\vec{c}|^2) = 3(1 + 1 + 1) = 9$$\n\nよって、\n\n$$AB^2 + BC^2 + CA^2 = 9 - |\\vec{a} + \\vec{b} + \\vec{c}|^2$$\n\n$|\\vec{a} + \\vec{b} + \\vec{c}|^2 \\geqq 0$ であるから、\n\n$$AB^2 + BC^2 + CA^2 \\leqq 9$$\n\nが成り立つ。等号が成立するのは $\\vec{a} + \\vec{b} + \\vec{c} = \\vec{0}$ のときである。\n\n実際、球の中心 $O$ を通る平面による切り口（半径 $1$ の大円）に内接する正三角形の $3$ 頂点として $A, B, C$ をとれば（例えば座標空間で $A(1, 0, 0),\\ B\\left(-\\dfrac{1}{2},\\ \\dfrac{\\sqrt{3}}{2},\\ 0\\right),\\ C\\left(-\\dfrac{1}{2},\\ -\\dfrac{\\sqrt{3}}{2},\\ 0\\right)$）、$|\\vec{a}| = |\\vec{b}| = |\\vec{c}| = 1$ かつ $\\vec{a} + \\vec{b} + \\vec{c} = \\vec{0}$ となり等号が成立する。\n\n以上より、求める最大値は、\n\n$$\\bm{9}$$\n\n\n---\n\n### 【詳細解説】\n\n#### 1. $3$ 点の対称な $2$ 乗和と重心の関係（R69・R71）\n\n$\\triangle ABC$ の重心を $G$ とすると $\\overrightarrow{OG} = \\dfrac{\\vec{a} + \\vec{b} + \\vec{c}}{3}$ なので、本解答の恒等式は $AB^2 + BC^2 + CA^2 = 9 - 9OG^2$ を意味している。重心 $G$ が球の中心 $O$ と一致するとき（すなわち $3$ 点が大円に内接する正三角形をなすとき）に最大値 $9$ をとる。\n\n#### 2. 落とし穴（等号成立する $3$ 点の存在確認を忘れるミス）\n\n不等式 $AB^2 + BC^2 + CA^2 \\leqq 9$ を示しただけでは「上界が $9$ 以下」と言えただけで、本当に $9$ に到達するかはまだ示せていない。必ず「大円に内接する正三角形の $3$ 頂点」のように等号を実現する具体的な配置が存在することを一言添えること。",
     "alternative": "",
     "createdAt": "2026-12-17T02:04:37.235Z",
-    "updatedAt": "2026-12-17T02:04:37.235Z"
+    "updatedAt": "2026-12-19T13:20:06.700Z"
   },
   {
     "id": "q-1797473077135",
