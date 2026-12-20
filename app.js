@@ -278,7 +278,11 @@ class MathArchiveApp {
   }
 
   saveQuestions(triggerAutoSync = false) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(this.questions));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.questions));
+    } catch (e) {
+      console.warn('localStorage save skipped (quota exceeded):', e);
+    }
     this.updateUnsyncedBanner();
     if (triggerAutoSync && this.githubConfig?.autoSync && this.githubConfig?.repo && this.githubConfig?.token) {
       this.pushToGitHub(true);
@@ -644,11 +648,12 @@ class MathArchiveApp {
 
     let processed = text.replace(/\r\n?/g, '\n');
 
-    // 0. 関数グラフ描画ブロック (```graph ... ``` または ```plot ... ```) を抽出
+    // 0. 関数グラフ描画ブロック (```graph / ```plot / ```graph3d / ```plot3d / ```space) を抽出
     const graphTokens = [];
-    processed = processed.replace(/```(?:graph|plot)[ \t]*\n([\s\S]*?)```/gi, (_, spec) => {
+    processed = processed.replace(/```(graph3d|plot3d|space3d|space|graph|plot)[ \t]*\n([\s\S]*?)```/gi, (_, lang, spec) => {
       const id = graphTokens.length;
-      graphTokens.push(spec);
+      const force3d = /^(?:graph3d|plot3d|space3d|space)$/i.test(lang);
+      graphTokens.push(force3d ? `dim: 3\n${spec}` : spec);
       return `\n\n%%GRAPHTOKEN${id}%%\n\n`;
     });
 
@@ -2401,7 +2406,1312 @@ class MathArchiveApp {
     return Number(val.toFixed(decimals)).toString();
   }
 
+  isGraph3DSpec(specText) {
+    const lines = String(specText || '').split('\n');
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith('#') || line.startsWith('//')) continue;
+      const main = line.split(/(?<!\|)\|(?!\|)/)[0].trim();
+      const m = main.match(/^([a-zA-Z_0-9]+)\s*:\s*(.+)$/);
+      if (m) {
+        const key = m[1].toLowerCase();
+        const val = m[2].trim();
+        if (key === 'dim' && /^3\b|^3d$/i.test(val)) return true;
+        if (key === '3d' && val.toLowerCase() !== 'false') return true;
+        if (key === 'zrange' || key === 'zlabel' || key === 'zaxis' || key === 'z_label' || key === 'z_axis') return true;
+        if (key === 'sphere' || key === 'plane' || key === 'tetrahedron' || key === 'box' || key === 'cuboid' || key === 'vector' || key === 'vec' || key === 'segment' || key === 'seg' || key === 'polygon' || key === 'face' || key === 'triangle' || key === 'line' || key === 'circle3d') return true;
+        if ((key === 'axes' || key === 'axis' || key === 'vars' || key === 'variables')) {
+          const inner = val.replace(/^\[|\]$/g, '').split(',').map(s => s.trim()).filter(Boolean);
+          if (inner.length >= 3) return true;
+        }
+        if (key === 'point' || key === 'pt' || key === 'param' || key === 'parametric') {
+          const tuples = this.extractParenTuples(val);
+          if (tuples.length > 0 && tuples[0].length >= 3) return true;
+        }
+      } else if (/^[zZ]\s*=/.test(main)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  extractParenTuples(str) {
+    const s = String(str || '');
+    const tuples = [];
+    let i = 0;
+    while (i < s.length) {
+      if (s[i] === '(') {
+        let depth = 1;
+        let j = i + 1;
+        while (j < s.length && depth > 0) {
+          if (s[j] === '(') depth++;
+          else if (s[j] === ')') depth--;
+          j++;
+        }
+        if (depth === 0) {
+          const inner = s.slice(i + 1, j - 1);
+          const items = [];
+          let cur = '';
+          let subDepth = 0;
+          for (let k = 0; k < inner.length; k++) {
+            const ch = inner[k];
+            if (ch === '(' || ch === '{' || ch === '[') subDepth++;
+            else if (ch === ')' || ch === '}' || ch === ']') subDepth = Math.max(0, subDepth - 1);
+            if (ch === ',' && subDepth === 0) {
+              items.push(cur.trim());
+              cur = '';
+            } else {
+              cur += ch;
+            }
+          }
+          if (cur.trim() !== '') items.push(cur.trim());
+          tuples.push(items);
+          i = j;
+          continue;
+        }
+      }
+      i++;
+    }
+    return tuples;
+  }
+
+  colorWithAlpha(colorStr, alpha) {
+    const c = String(colorStr || '#3b82f6').trim();
+    const a = Math.max(0, Math.min(1, Number(alpha)));
+    const hex6 = c.match(/^#([0-9a-fA-F]{6})$/);
+    if (hex6) {
+      const n = parseInt(hex6[1], 16);
+      return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+    }
+    const hex3 = c.match(/^#([0-9a-fA-F]{3})$/);
+    if (hex3) {
+      const r = parseInt(hex3[1][0] + hex3[1][0], 16);
+      const g = parseInt(hex3[1][1] + hex3[1][1], 16);
+      const b = parseInt(hex3[1][2] + hex3[1][2], 16);
+      return `rgba(${r}, ${g}, ${b}, ${a})`;
+    }
+    const rgb = c.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i);
+    if (rgb) {
+      return `rgba(${rgb[1]}, ${rgb[2]}, ${rgb[3]}, ${a})`;
+    }
+    return c;
+  }
+
+  parseLinearPlane3D(rawEq, xVar = 'x', yVar = 'y', zVar = 'z') {
+    const clean = String(rawEq || '').trim().replace(/\$/g, '');
+    const eqParts = clean.split('=');
+    const exprStr = eqParts.length === 2 ? `(${eqParts[0]}) - (${eqParts[1]})` : clean;
+    const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const zPat = new RegExp(`(?<![a-zA-Z])${esc(zVar)}(?![a-zA-Z])`, 'g');
+    const evalAt = (x, y, z) => {
+      const sub = exprStr.replace(zPat, `(${z})`);
+      const fn = this.compileMathExpr2D(sub, xVar, xVar, yVar);
+      return fn(x, y);
+    };
+    const f000 = evalAt(0, 0, 0);
+    const f100 = evalAt(1, 0, 0);
+    const f010 = evalAt(0, 1, 0);
+    const f001 = evalAt(0, 0, 1);
+    if (![f000, f100, f010, f001].every(Number.isFinite)) return null;
+    const a = f100 - f000;
+    const b = f010 - f000;
+    const c = f001 - f000;
+    const d = -f000;
+    if (Math.hypot(a, b, c) < 1e-10) return null;
+    return { a, b, c, d };
+  }
+
+  clipPlaneToBox3D(a, b, c, d, box) {
+    const [xmin, xmax] = box.x;
+    const [ymin, ymax] = box.y;
+    const [zmin, zmax] = box.z;
+    const corners = [
+      [xmin, ymin, zmin], [xmax, ymin, zmin], [xmax, ymax, zmin], [xmin, ymax, zmin],
+      [xmin, ymin, zmax], [xmax, ymin, zmax], [xmax, ymax, zmax], [xmin, ymax, zmax]
+    ];
+    const edges = [
+      [0, 1], [1, 2], [2, 3], [3, 0],
+      [4, 5], [5, 6], [6, 7], [7, 4],
+      [0, 4], [1, 5], [2, 6], [3, 7]
+    ];
+    const evalP = (p) => a * p[0] + b * p[1] + c * p[2] - d;
+    const pts = [];
+    const addUnique = (p) => {
+      for (const q of pts) {
+        if (Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < 1e-5) return;
+      }
+      pts.push(p);
+    };
+    for (const [i, j] of edges) {
+      const p1 = corners[i];
+      const p2 = corners[j];
+      const v1 = evalP(p1);
+      const v2 = evalP(p2);
+      if (Math.abs(v1) < 1e-8) addUnique(p1);
+      if (Math.abs(v2) < 1e-8) addUnique(p2);
+      if ((v1 > 1e-8 && v2 < -1e-8) || (v1 < -1e-8 && v2 > 1e-8)) {
+        const t = v1 / (v1 - v2);
+        addUnique([
+          p1[0] + t * (p2[0] - p1[0]),
+          p1[1] + t * (p2[1] - p1[1]),
+          p1[2] + t * (p2[2] - p1[2])
+        ]);
+      }
+    }
+    if (pts.length < 3) return [];
+    const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+    const cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+    const cz = pts.reduce((s, p) => s + p[2], 0) / pts.length;
+    const nLen = Math.hypot(a, b, c);
+    const nx = a / nLen, ny = b / nLen, nz = c / nLen;
+    const ref = Math.abs(nz) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+    let ux = ny * ref[2] - nz * ref[1];
+    let uy = nz * ref[0] - nx * ref[2];
+    let uz = nx * ref[1] - ny * ref[0];
+    const uLen = Math.hypot(ux, uy, uz) || 1;
+    ux /= uLen; uy /= uLen; uz /= uLen;
+    const vx = ny * uz - nz * uy;
+    const vy = nz * ux - nx * uz;
+    const vz = nx * uy - ny * ux;
+    pts.sort((p, q) => {
+      const ap = Math.atan2((p[0] - cx) * vx + (p[1] - cy) * vy + (p[2] - cz) * vz, (p[0] - cx) * ux + (p[1] - cy) * uy + (p[2] - cz) * uz);
+      const aq = Math.atan2((q[0] - cx) * vx + (q[1] - cy) * vy + (q[2] - cz) * vz, (q[0] - cx) * ux + (q[1] - cy) * uy + (q[2] - cz) * uz);
+      return ap - aq;
+    });
+    return pts;
+  }
+
+  parseGraph3DSpec(specText) {
+    const palette = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4'];
+    let colorIdx = 0;
+    const nextColor = () => palette[(colorIdx++) % palette.length];
+
+    const config = {
+      is3D: true,
+      title: '空間座標グラフ',
+      xLabel: 'x',
+      yLabel: 'y',
+      zLabel: 'z',
+      originLabel: 'O',
+      xVar: 'x',
+      yVar: 'y',
+      zVar: 'z',
+      xrange: null,
+      yrange: null,
+      zrange: null,
+      grid: true,
+      view: [32, 22], // [azimuthDeg, elevationDeg] 日本の教科書標準の右手系
+      points: [],
+      segments: [],
+      vectors: [],
+      lines: [],
+      polygons: [],
+      planes: [],
+      spheres: [],
+      circles: [],
+      curves: [],
+      surfaces: []
+    };
+
+    const lines = String(specText || '').split('\n');
+    const evalTuple3 = (t) => {
+      if (!t || t.length < 3) return null;
+      const x = this.evalMathConst(t[0], NaN);
+      const y = this.evalMathConst(t[1], NaN);
+      const z = this.evalMathConst(t[2], NaN);
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) return null;
+      return [x, y, z];
+    };
+
+    // 第1パス: 軸ラベル・範囲・カメラ設定を先行取得
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith('#') || line.startsWith('//')) continue;
+      const main = line.split(/(?<!\|)\|(?!\|)/)[0].trim();
+      const m = main.match(/^([a-zA-Z_0-9]+)\s*:\s*(.+)$/);
+      if (!m) continue;
+      const key = m[1].toLowerCase();
+      const val = m[2].trim();
+      if (key === 'axes' || key === 'axis' || key === 'vars' || key === 'variables') {
+        const inner = val.replace(/^\[|\]$/g, '').split(',');
+        if (inner.length >= 3) {
+          config.xLabel = this.formatAxisLabelText(inner[0]) || 'x';
+          config.yLabel = this.formatAxisLabelText(inner[1]) || 'y';
+          config.zLabel = this.formatAxisLabelText(inner[2]) || 'z';
+          config.xVar = this.extractAxisVariableName(config.xLabel, 'x');
+          config.yVar = this.extractAxisVariableName(config.yLabel, 'y');
+          config.zVar = this.extractAxisVariableName(config.zLabel, 'z');
+        }
+      } else if (key === 'xlabel' || key === 'xaxis' || key === 'x_label' || key === 'x_axis') {
+        config.xLabel = this.formatAxisLabelText(val) || 'x';
+        config.xVar = this.extractAxisVariableName(config.xLabel, 'x');
+      } else if (key === 'ylabel' || key === 'yaxis' || key === 'y_label' || key === 'y_axis') {
+        config.yLabel = this.formatAxisLabelText(val) || 'y';
+        config.yVar = this.extractAxisVariableName(config.yLabel, 'y');
+      } else if (key === 'zlabel' || key === 'zaxis' || key === 'z_label' || key === 'z_axis') {
+        config.zLabel = this.formatAxisLabelText(val) || 'z';
+        config.zVar = this.extractAxisVariableName(config.zLabel, 'z');
+      } else if (key === 'origin') {
+        config.originLabel = this.formatAxisLabelText(val) || 'O';
+      } else if (key === 'title') {
+        config.title = val;
+      } else if (key === 'xrange' || key === 'domain') {
+        config.xrange = this.parseBracketPair(val, [-4, 4]);
+      } else if (key === 'yrange' || key === 'range') {
+        config.yrange = this.parseBracketPair(val, [-4, 4]);
+      } else if (key === 'zrange') {
+        config.zrange = this.parseBracketPair(val, [-4, 4]);
+      } else if (key === 'grid') {
+        config.grid = val.toLowerCase() !== 'false';
+      } else if (key === 'view' || key === 'camera') {
+        const inner = val.replace(/^[\[(]|[\])]$/g, '').split(',');
+        if (inner.length >= 2) {
+          const azDeg = this.evalMathConst(inner[0], 32);
+          const elDeg = this.evalMathConst(inner[1], 22);
+          if (Number.isFinite(azDeg) && Number.isFinite(elDeg)) {
+            config.view = [azDeg, Math.max(-89, Math.min(89, elDeg))];
+          }
+        }
+      }
+    }
+
+    const { xVar, yVar, zVar } = config;
+    const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const lhsZRegex = new RegExp(`^${esc(zVar)}\\s*=`, 'i');
+
+    // 第2パス: 各3Dプリミティブを解析
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith('#') || line.startsWith('//')) continue;
+      const parts = line.split(/(?<!\|)\|(?!\|)/).map(p => p.trim());
+      const main = parts[0];
+      const opts = {};
+      for (let i = 1; i < parts.length; i++) {
+        const kv = parts[i].match(/^([a-zA-Z_]+)\s*:\s*(.+)$/);
+        if (kv) opts[kv[1].toLowerCase()] = kv[2].trim();
+        else if (parts[i]) opts[parts[i].toLowerCase()] = true;
+      }
+
+      const m = main.match(/^([a-zA-Z_0-9]+)\s*:\s*(.+)$/);
+      if (m) {
+        const key = m[1].toLowerCase();
+        const val = m[2].trim();
+        if (['title', 'dim', '3d', 'axes', 'axis', 'vars', 'variables', 'xlabel', 'ylabel', 'zlabel', 'xaxis', 'yaxis', 'zaxis', 'x_label', 'y_label', 'z_label', 'x_axis', 'y_axis', 'z_axis', 'origin', 'xrange', 'yrange', 'zrange', 'domain', 'range', 'grid', 'view', 'camera', 'aspect'].includes(key)) {
+          continue;
+        }
+
+        if (key === 'point' || key === 'pt') {
+          const tuples = this.extractParenTuples(val);
+          const p = evalTuple3(tuples[0]);
+          if (p) {
+            const rawLbl = opts.label !== undefined ? opts.label : `(${tuples[0].join(', ')})`;
+            config.points.push({
+              p,
+              color: opts.color || '#ef4444',
+              label: this.formatCanvasMathLabel(rawLbl),
+              rawLabel: rawLbl,
+              guide: opts.guide !== undefined ? opts.guide !== 'false' : true
+            });
+          }
+          continue;
+        }
+
+        if (key === 'segment' || key === 'seg') {
+          const tuples = this.extractParenTuples(val);
+          const p1 = evalTuple3(tuples[0]);
+          const p2 = evalTuple3(tuples[1]);
+          if (p1 && p2) {
+            config.segments.push({
+              p1, p2,
+              color: opts.color || nextColor(),
+              dashed: Boolean(opts.dashed),
+              dotted: Boolean(opts.dotted),
+              width: opts.width ? Number(opts.width) : 2.2,
+              label: opts.label || ''
+            });
+          }
+          continue;
+        }
+
+        if (key === 'vector' || key === 'vec') {
+          const tuples = this.extractParenTuples(val);
+          let p1 = [0, 0, 0], p2 = null;
+          if (tuples.length >= 2) {
+            p1 = evalTuple3(tuples[0]);
+            p2 = evalTuple3(tuples[1]);
+          } else if (tuples.length === 1) {
+            p2 = evalTuple3(tuples[0]);
+          }
+          if (p1 && p2) {
+            config.vectors.push({
+              p1, p2,
+              color: opts.color || nextColor(),
+              dashed: Boolean(opts.dashed),
+              label: opts.label || ''
+            });
+          }
+          continue;
+        }
+
+        if (key === 'line') {
+          const tuples = this.extractParenTuples(val);
+          const p0 = evalTuple3(tuples[0]);
+          const dir = evalTuple3(tuples[1]);
+          if (p0 && dir && Math.hypot(dir[0], dir[1], dir[2]) > 1e-10) {
+            const tRange = opts.t ? this.parseBracketPair(opts.t, null) : null;
+            config.lines.push({
+              p0, dir, tRange,
+              color: opts.color || nextColor(),
+              dashed: Boolean(opts.dashed),
+              dotted: Boolean(opts.dotted),
+              label: opts.label || ''
+            });
+          }
+          continue;
+        }
+
+        if (key === 'polygon' || key === 'face' || key === 'triangle') {
+          const tuples = this.extractParenTuples(val);
+          const pts = tuples.map(evalTuple3).filter(Boolean);
+          if (pts.length >= 3) {
+            config.polygons.push({
+              pts,
+              color: opts.color || nextColor(),
+              opacity: opts.opacity !== undefined ? Number(opts.opacity) : 0.22,
+              edge: opts.edge !== undefined ? opts.edge !== 'false' : true,
+              dashed: Boolean(opts.dashed),
+              label: opts.label || ''
+            });
+          }
+          continue;
+        }
+
+        if (key === 'tetrahedron') {
+          const tuples = this.extractParenTuples(val);
+          const pts = tuples.map(evalTuple3).filter(Boolean);
+          if (pts.length >= 4) {
+            const col = opts.color || nextColor();
+            const op = opts.opacity !== undefined ? Number(opts.opacity) : 0.16;
+            const lbl = opts.label || '';
+            const faces = [[0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3]];
+            faces.forEach((f, fi) => {
+              config.polygons.push({
+                pts: [pts[f[0]], pts[f[1]], pts[f[2]]],
+                color: col,
+                opacity: op,
+                edge: true,
+                dashed: Boolean(opts.dashed),
+                label: fi === 0 ? lbl : ''
+              });
+            });
+          }
+          continue;
+        }
+
+        if (key === 'box' || key === 'cuboid') {
+          const tuples = this.extractParenTuples(val);
+          const p1 = evalTuple3(tuples[0]);
+          const p2 = evalTuple3(tuples[1]);
+          if (p1 && p2) {
+            const col = opts.color || nextColor();
+            const op = opts.opacity !== undefined ? Number(opts.opacity) : 0.12;
+            const lbl = opts.label || '';
+            const [x0, x1] = [Math.min(p1[0], p2[0]), Math.max(p1[0], p2[0])];
+            const [y0, y1] = [Math.min(p1[1], p2[1]), Math.max(p1[1], p2[1])];
+            const [z0, z1] = [Math.min(p1[2], p2[2]), Math.max(p1[2], p2[2])];
+            const v = [
+              [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
+              [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]
+            ];
+            const faces = [
+              [0, 1, 2, 3], [4, 5, 6, 7],
+              [0, 1, 5, 4], [2, 3, 7, 6],
+              [1, 2, 6, 5], [3, 0, 4, 7]
+            ];
+            faces.forEach((f, fi) => {
+              config.polygons.push({
+                pts: f.map(idx => v[idx]),
+                color: col,
+                opacity: op,
+                edge: true,
+                dashed: Boolean(opts.dashed),
+                label: fi === 0 ? lbl : ''
+              });
+            });
+          }
+          continue;
+        }
+
+        if (key === 'plane') {
+          const eq = this.parseLinearPlane3D(val, xVar, yVar, zVar);
+          if (eq) {
+            config.planes.push({
+              ...eq,
+              color: opts.color || nextColor(),
+              opacity: opts.opacity !== undefined ? Number(opts.opacity) : 0.22,
+              dashed: Boolean(opts.dashed),
+              label: opts.label || val
+            });
+          }
+          continue;
+        }
+
+        if (key === 'sphere') {
+          const tuples = this.extractParenTuples(val);
+          const center = evalTuple3(tuples[0]);
+          const openIdx = val.indexOf('(');
+          let closeIdx = -1;
+          if (openIdx !== -1) {
+            let depth = 0;
+            for (let k = openIdx; k < val.length; k++) {
+              if (val[k] === '(') depth++;
+              else if (val[k] === ')') {
+                depth--;
+                if (depth === 0) { closeIdx = k; break; }
+              }
+            }
+          }
+          const rest = closeIdx !== -1 ? val.slice(closeIdx + 1).replace(/^\s*,\s*/, '').trim() : '';
+          const r = this.evalMathConst(opts.r || opts.radius || rest, NaN);
+          if (center && Number.isFinite(r) && r > 0) {
+            config.spheres.push({
+              center, r,
+              color: opts.color || nextColor(),
+              opacity: opts.opacity !== undefined ? Number(opts.opacity) : 0.16,
+              label: opts.label || ''
+            });
+          }
+          continue;
+        }
+
+        if (key === 'circle' || key === 'circle3d') {
+          const tuples = this.extractParenTuples(val);
+          const center = evalTuple3(tuples[0]);
+          const openIdx = val.indexOf('(');
+          let closeIdx = -1;
+          if (openIdx !== -1) {
+            let depth = 0;
+            for (let k = openIdx; k < val.length; k++) {
+              if (val[k] === '(') depth++;
+              else if (val[k] === ')') {
+                depth--;
+                if (depth === 0) { closeIdx = k; break; }
+              }
+            }
+          }
+          const rest = closeIdx !== -1 ? val.slice(closeIdx + 1).replace(/^\s*,\s*/, '').trim() : '';
+          const r = this.evalMathConst(opts.r || opts.radius || rest, NaN);
+          let normal = [0, 0, 1];
+          if (opts.normal) {
+            const nt = this.extractParenTuples(opts.normal);
+            const nv = evalTuple3(nt[0]);
+            if (nv && Math.hypot(nv[0], nv[1], nv[2]) > 1e-10) normal = nv;
+          }
+          if (center && Number.isFinite(r) && r > 0) {
+            config.circles.push({
+              center, r, normal,
+              color: opts.color || nextColor(),
+              dashed: Boolean(opts.dashed),
+              fill: opts.fill !== undefined ? opts.fill !== 'false' : false,
+              opacity: opts.opacity !== undefined ? Number(opts.opacity) : 0.18,
+              label: opts.label || ''
+            });
+          }
+          continue;
+        }
+
+        if (key === 'param' || key === 'parametric') {
+          const tuples = this.extractParenTuples(val);
+          if (tuples[0] && tuples[0].length >= 3) {
+            const fx = this.compileMathExpr(tuples[0][0], 't', 't', 'y');
+            const fy = this.compileMathExpr(tuples[0][1], 't', 't', 'y');
+            const fz = this.compileMathExpr(tuples[0][2], 't', 't', 'y');
+            const tRange = this.parseBracketPair(opts.t || opts.domain || '[0, 2*pi]', [0, 2 * Math.PI]);
+            config.curves.push({
+              fx, fy, fz,
+              tMin: tRange[0],
+              tMax: tRange[1],
+              color: opts.color || nextColor(),
+              dashed: Boolean(opts.dashed),
+              label: opts.label || ''
+            });
+          }
+          continue;
+        }
+      }
+
+      // 曲面 z = f(x, y)
+      if (lhsZRegex.test(main)) {
+        const rhs = main.replace(lhsZRegex, '').trim();
+        const fn = this.compileMathExpr2D(rhs, xVar, xVar, yVar);
+        config.surfaces.push({
+          fn,
+          color: opts.color || nextColor(),
+          opacity: opts.opacity !== undefined ? Number(opts.opacity) : 0.42,
+          steps: opts.steps ? Math.max(6, Math.min(36, Number(opts.steps))) : 16,
+          xSub: opts.xrange ? this.parseBracketPair(opts.xrange, null) : (opts.domain ? this.parseBracketPair(opts.domain, null) : null),
+          ySub: opts.yrange ? this.parseBracketPair(opts.yrange, null) : (opts.range ? this.parseBracketPair(opts.range, null) : null),
+          label: opts.label || main
+        });
+      }
+    }
+
+    // 未指定の軸範囲をオブジェクトから自動フィット
+    let bxMin = 0, bxMax = 0, byMin = 0, byMax = 0, bzMin = 0, bzMax = 0;
+    let hasBounds = false;
+    const includeP = (p) => {
+      if (!p) return;
+      if (!hasBounds) {
+        bxMin = Math.min(0, p[0]); bxMax = Math.max(0, p[0]);
+        byMin = Math.min(0, p[1]); byMax = Math.max(0, p[1]);
+        bzMin = Math.min(0, p[2]); bzMax = Math.max(0, p[2]);
+        hasBounds = true;
+      } else {
+        bxMin = Math.min(bxMin, p[0]); bxMax = Math.max(bxMax, p[0]);
+        byMin = Math.min(byMin, p[1]); byMax = Math.max(byMax, p[1]);
+        bzMin = Math.min(bzMin, p[2]); bzMax = Math.max(bzMax, p[2]);
+      }
+    };
+    config.points.forEach(pt => includeP(pt.p));
+    config.segments.forEach(s => { includeP(s.p1); includeP(s.p2); });
+    config.vectors.forEach(v => { includeP(v.p1); includeP(v.p2); });
+    config.polygons.forEach(pg => pg.pts.forEach(includeP));
+    config.spheres.forEach(sp => {
+      includeP([sp.center[0] - sp.r, sp.center[1] - sp.r, sp.center[2] - sp.r]);
+      includeP([sp.center[0] + sp.r, sp.center[1] + sp.r, sp.center[2] + sp.r]);
+    });
+    config.circles.forEach(ci => {
+      includeP([ci.center[0] - ci.r, ci.center[1] - ci.r, ci.center[2] - ci.r]);
+      includeP([ci.center[0] + ci.r, ci.center[1] + ci.r, ci.center[2] + ci.r]);
+    });
+
+    const padRange = (lo, hi) => {
+      if (!hasBounds) return [-3, 3];
+      const span = Math.max(hi - lo, 2);
+      const pad = span * 0.22;
+      return [Math.floor((lo - pad) * 2) / 2, Math.ceil((hi + pad) * 2) / 2];
+    };
+    if (!config.xrange) config.xrange = padRange(bxMin, bxMax);
+    if (!config.yrange) config.yrange = padRange(byMin, byMax);
+    if (!config.zrange) config.zrange = padRange(bzMin, bzMax);
+
+    return config;
+  }
+
+  mountGraph3DWidget(widgetEl, specText) {
+    const spec = this.parseGraph3DSpec(specText);
+    const box = { x: spec.xrange, y: spec.yrange, z: spec.zrange };
+    const center = [
+      (box.x[0] + box.x[1]) / 2,
+      (box.y[0] + box.y[1]) / 2,
+      (box.z[0] + box.z[1]) / 2
+    ];
+    const xSpan = Math.max(box.x[1] - box.x[0], 1e-4);
+    const ySpan = Math.max(box.y[1] - box.y[0], 1e-4);
+    const zSpan = Math.max(box.z[1] - box.z[0], 1e-4);
+    const sceneRadius = Math.max(xSpan, ySpan, zSpan) * 0.58;
+
+    const initCam = {
+      az: (spec.view[0] * Math.PI) / 180,
+      el: (spec.view[1] * Math.PI) / 180,
+      zoom: 1
+    };
+    const cam = { ...initCam };
+
+    const formatDeg = (rad) => `${Math.round((rad * 180) / Math.PI)}°`;
+
+    widgetEl.innerHTML = `
+      <div class="graph-toolbar">
+        <div class="graph-title">🧊 ${this.renderGraphLabelHtml(spec.title)}</div>
+        <div class="graph-controls">
+          <span class="graph-coords-badge">視点 (${formatDeg(cam.az)}, ${formatDeg(cam.el)})</span>
+          <button type="button" class="graph-ctrl-btn active" data-act="view-3d" title="標準3D視点">3D</button>
+          <button type="button" class="graph-ctrl-btn" data-act="view-xy" title="xy平面 (真上)">${this.escapeHtml(spec.xLabel + spec.yLabel)}</button>
+          <button type="button" class="graph-ctrl-btn" data-act="view-xz" title="xz平面">${this.escapeHtml(spec.xLabel + spec.zLabel)}</button>
+          <button type="button" class="graph-ctrl-btn" data-act="view-yz" title="yz平面">${this.escapeHtml(spec.yLabel + spec.zLabel)}</button>
+          <button type="button" class="graph-ctrl-btn" data-act="zoom-in" title="拡大">＋</button>
+          <button type="button" class="graph-ctrl-btn" data-act="zoom-out" title="縮小">－</button>
+          <button type="button" class="graph-ctrl-btn" data-act="reset" title="視点をリセット">リセット</button>
+          <button type="button" class="graph-ctrl-btn" data-act="download" title="グラフをPNG画像で保存">PNG保存</button>
+        </div>
+      </div>
+      <div class="graph-canvas-wrap graph-3d-wrap">
+        <canvas class="graph-canvas graph-3d-canvas"></canvas>
+        <div class="graph-point-labels-layer"></div>
+        <div class="graph-3d-hint">ドラッグで回転・ホイールで拡大縮小</div>
+      </div>
+      <div class="graph-legend"></div>
+    `;
+
+    const canvas = widgetEl.querySelector('.graph-canvas');
+    const pointLabelsLayer = widgetEl.querySelector('.graph-point-labels-layer');
+    const angleBadge = widgetEl.querySelector('.graph-coords-badge');
+    const legendEl = widgetEl.querySelector('.graph-legend');
+    const viewBtns = widgetEl.querySelectorAll('[data-act^="view-"]');
+
+    // 特徴点 HTML KaTeX バッジ
+    const pointBadgeEls = spec.points.map(pt => {
+      const rawText = pt.rawLabel || pt.label || '';
+      if (!rawText) return null;
+      const badge = document.createElement('div');
+      badge.className = 'graph-point-badge';
+      badge.style.borderColor = pt.color;
+      badge.innerHTML = this.renderGraphLabelHtml(rawText);
+      pointLabelsLayer.appendChild(badge);
+      return badge;
+    });
+
+    // 凡例生成
+    const legendHtml = [];
+    const seenLegend = new Set();
+    const pushLegend = (swatchHtml, rawLabel) => {
+      if (!rawLabel) return;
+      const key = swatchHtml + '::' + rawLabel;
+      if (seenLegend.has(key)) return;
+      seenLegend.add(key);
+      legendHtml.push(`<span class="graph-legend-item">${swatchHtml}<span>${this.renderGraphLabelHtml(rawLabel)}</span></span>`);
+    };
+    spec.planes.forEach(pl => pushLegend(`<span class="graph-legend-swatch swatch-shade" style="--swatch-color:${this.escapeHtml(pl.color)}"></span>`, pl.label));
+    spec.spheres.forEach(sp => pushLegend(`<span class="graph-legend-swatch swatch-shade" style="--swatch-color:${this.escapeHtml(sp.color)};border-radius:50%"></span>`, sp.label));
+    spec.surfaces.forEach(sf => pushLegend(`<span class="graph-legend-swatch swatch-shade" style="--swatch-color:${this.escapeHtml(sf.color)}"></span>`, sf.label));
+    spec.polygons.forEach(pg => pushLegend(`<span class="graph-legend-swatch swatch-shade" style="--swatch-color:${this.escapeHtml(pg.color)}"></span>`, pg.label));
+    spec.circles.forEach(ci => pushLegend(`<span class="graph-legend-swatch" style="background:${this.escapeHtml(ci.color)}"></span>`, ci.label));
+    spec.segments.forEach(sg => pushLegend(`<span class="graph-legend-swatch" style="background:${this.escapeHtml(sg.color)}"></span>`, sg.label));
+    spec.vectors.forEach(vc => pushLegend(`<span class="graph-legend-swatch" style="background:${this.escapeHtml(vc.color)}"></span>`, vc.label));
+    spec.lines.forEach(ln => pushLegend(`<span class="graph-legend-swatch" style="background:${this.escapeHtml(ln.color)}"></span>`, ln.label));
+    spec.curves.forEach(cv => pushLegend(`<span class="graph-legend-swatch" style="background:${this.escapeHtml(cv.color)}"></span>`, cv.label));
+    spec.points.forEach(pt => pushLegend(`<span class="graph-legend-swatch swatch-point" style="background:${this.escapeHtml(pt.color)}"></span>`, pt.rawLabel || pt.label));
+
+    if (legendHtml.length > 0) {
+      legendEl.innerHTML = legendHtml.join('');
+    } else {
+      legendEl.style.display = 'none';
+    }
+
+    const draw = (exportMode = false) => {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = Math.max(Math.floor(rect.width), 320);
+      const h = Math.max(Math.floor(rect.height), 320);
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const isDark = document.body.classList.contains('theme-dark');
+      const bgCol = isDark ? '#0f172a' : '#ffffff';
+      const gridCol = isDark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(100, 116, 139, 0.18)';
+      const axisCol = isDark ? '#94a3b8' : '#475569';
+      const tickCol = isDark ? '#cbd5e1' : '#64748b';
+      const textCol = isDark ? '#f8fafc' : '#0f172a';
+
+      ctx.fillStyle = bgCol;
+      ctx.fillRect(0, 0, w, h);
+
+      // カメラ基底ベクトル (右手系: +z上, az=32°, el=22° で +x手前左, +y右)
+      const cosEl = Math.cos(cam.el), sinEl = Math.sin(cam.el);
+      const cosAz = Math.cos(cam.az), sinAz = Math.sin(cam.az);
+      const fwd = [cosEl * cosAz, cosEl * sinAz, sinEl]; // カメラ方向（大きいほど手前）
+      const right = [-sinAz, cosAz, 0];
+      const up = [-sinEl * cosAz, -sinEl * sinAz, cosEl];
+      const lightDir = [
+        0.45 * right[0] + 0.65 * up[0] + 0.6 * fwd[0],
+        0.45 * right[1] + 0.65 * up[1] + 0.6 * fwd[1],
+        0.45 * right[2] + 0.65 * up[2] + 0.6 * fwd[2]
+      ];
+      const lLen = Math.hypot(lightDir[0], lightDir[1], lightDir[2]) || 1;
+      lightDir[0] /= lLen; lightDir[1] /= lLen; lightDir[2] /= lLen;
+
+      const baseScale = (Math.min(w, h) * 0.36 * cam.zoom) / sceneRadius;
+      const fovDist = sceneRadius * 5.2;
+
+      const project = (x, y, z) => {
+        const dx = x - center[0];
+        const dy = y - center[1];
+        const dz = z - center[2];
+        const rx = dx * right[0] + dy * right[1] + dz * right[2];
+        const uy = dx * up[0] + dy * up[1] + dz * up[2];
+        const depth = dx * fwd[0] + dy * fwd[1] + dz * fwd[2];
+        const persp = fovDist / Math.max(fovDist - depth, sceneRadius * 0.6);
+        return {
+          sx: w / 2 + rx * baseScale * persp,
+          sy: h / 2 - uy * baseScale * persp,
+          depth,
+          scale: baseScale * persp
+        };
+      };
+
+      const drawQueue = [];
+
+      const pushSegment = (p1, p2, color, width = 2, dashed = false, dotted = false, subdiv = 6) => {
+        const steps = Math.max(1, subdiv);
+        for (let i = 0; i < steps; i++) {
+          const t0 = i / steps;
+          const t1 = (i + 1) / steps;
+          const q1 = [p1[0] + (p2[0] - p1[0]) * t0, p1[1] + (p2[1] - p1[1]) * t0, p1[2] + (p2[2] - p1[2]) * t0];
+          const q2 = [p1[0] + (p2[0] - p1[0]) * t1, p1[1] + (p2[1] - p1[1]) * t1, p1[2] + (p2[2] - p1[2]) * t1];
+          const pr1 = project(q1[0], q1[1], q1[2]);
+          const pr2 = project(q2[0], q2[1], q2[2]);
+          drawQueue.push({
+            depth: (pr1.depth + pr2.depth) / 2,
+            draw: (c) => {
+              c.save();
+              c.strokeStyle = color;
+              c.lineWidth = width;
+              c.lineCap = 'round';
+              if (dashed) c.setLineDash([6, 4]);
+              else if (dotted) c.setLineDash([2, 4]);
+              c.beginPath();
+              c.moveTo(pr1.sx, pr1.sy);
+              c.lineTo(pr2.sx, pr2.sy);
+              c.stroke();
+              c.restore();
+            }
+          });
+        }
+      };
+
+      const drawArrowHead = (c, x1, y1, x2, y2, color, size = 8) => {
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        c.save();
+        c.fillStyle = color;
+        c.beginPath();
+        c.moveTo(x2, y2);
+        c.lineTo(x2 - size * Math.cos(ang - 0.36), y2 - size * Math.sin(ang - 0.36));
+        c.lineTo(x2 - size * Math.cos(ang + 0.36), y2 - size * Math.sin(ang + 0.36));
+        c.closePath();
+        c.fill();
+        c.restore();
+      };
+
+      const pushPolygon = (pts, color, opacity, edge = true, dashed = false, subdivLevel = 1) => {
+        if (pts.length < 3) return;
+        // 法線による簡易陰影
+        const e1 = [pts[1][0] - pts[0][0], pts[1][1] - pts[0][1], pts[1][2] - pts[0][2]];
+        const e2 = [pts[2][0] - pts[0][0], pts[2][1] - pts[0][1], pts[2][2] - pts[0][2]];
+        let nx = e1[1] * e2[2] - e1[2] * e2[1];
+        let ny = e1[2] * e2[0] - e1[0] * e2[2];
+        let nz = e1[0] * e2[1] - e1[1] * e2[0];
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        nx /= nl; ny /= nl; nz /= nl;
+        const shadeFactor = 0.72 + 0.28 * Math.abs(nx * lightDir[0] + ny * lightDir[1] + nz * lightDir[2]);
+        const effAlpha = Math.min(0.85, opacity * shadeFactor);
+
+        const emitTri = (a, b, cPt, lvl) => {
+          if (lvl > 0) {
+            const ab = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+            const bc = [(b[0] + cPt[0]) / 2, (b[1] + cPt[1]) / 2, (b[2] + cPt[2]) / 2];
+            const ca = [(cPt[0] + a[0]) / 2, (cPt[1] + a[1]) / 2, (cPt[2] + a[2]) / 2];
+            emitTri(a, ab, ca, lvl - 1);
+            emitTri(ab, b, bc, lvl - 1);
+            emitTri(ca, bc, cPt, lvl - 1);
+            emitTri(ab, bc, ca, lvl - 1);
+            return;
+          }
+          const pa = project(a[0], a[1], a[2]);
+          const pb = project(b[0], b[1], b[2]);
+          const pc = project(cPt[0], cPt[1], cPt[2]);
+          drawQueue.push({
+            depth: (pa.depth + pb.depth + pc.depth) / 3,
+            draw: (ctx2) => {
+              ctx2.save();
+              ctx2.fillStyle = this.colorWithAlpha(color, effAlpha);
+              ctx2.beginPath();
+              ctx2.moveTo(pa.sx, pa.sy);
+              ctx2.lineTo(pb.sx, pb.sy);
+              ctx2.lineTo(pc.sx, pc.sy);
+              ctx2.closePath();
+              ctx2.fill();
+              ctx2.restore();
+            }
+          });
+        };
+
+        for (let i = 1; i < pts.length - 1; i++) {
+          emitTri(pts[0], pts[i], pts[i + 1], subdivLevel);
+        }
+        if (edge) {
+          for (let i = 0; i < pts.length; i++) {
+            pushSegment(pts[i], pts[(i + 1) % pts.length], color, 1.8, dashed, false, 4);
+          }
+        }
+      };
+
+      // 1. xy平面 (z = 0) グリッド
+      const tickStep = this.niceGridStep(Math.max(xSpan, ySpan, zSpan) * 2.0);
+      if (spec.grid && box.z[0] <= 0 && box.z[1] >= 0) {
+        const gxStart = Math.ceil(box.x[0] / tickStep) * tickStep;
+        for (let gx = gxStart; gx <= box.x[1] + tickStep * 1e-4; gx += tickStep) {
+          pushSegment([gx, box.y[0], 0], [gx, box.y[1], 0], gridCol, 1, false, false, 4);
+        }
+        const gyStart = Math.ceil(box.y[0] / tickStep) * tickStep;
+        for (let gy = gyStart; gy <= box.y[1] + tickStep * 1e-4; gy += tickStep) {
+          pushSegment([box.x[0], gy, 0], [box.x[1], gy, 0], gridCol, 1, false, false, 4);
+        }
+      }
+
+      // 2. 座標軸 x, y, z（目盛り・矢印・ラベル）
+      const xAxisMin = Math.min(box.x[0], 0);
+      const xAxisMax = Math.max(box.x[1], 0);
+      const yAxisMin = Math.min(box.y[0], 0);
+      const yAxisMax = Math.max(box.y[1], 0);
+      const zAxisMin = Math.min(box.z[0], 0);
+      const zAxisMax = Math.max(box.z[1], 0);
+
+      pushSegment([xAxisMin, 0, 0], [xAxisMax, 0, 0], axisCol, 1.7, false, false, 8);
+      pushSegment([0, yAxisMin, 0], [0, yAxisMax, 0], axisCol, 1.7, false, false, 8);
+      pushSegment([0, 0, zAxisMin], [0, 0, zAxisMax], axisCol, 1.7, false, false, 8);
+
+      // 軸の矢印とラベル
+      const axisTips = [
+        { from: [xAxisMin, 0, 0], to: [xAxisMax, 0, 0], lbl: spec.xLabel },
+        { from: [0, yAxisMin, 0], to: [0, yAxisMax, 0], lbl: spec.yLabel },
+        { from: [0, 0, zAxisMin], to: [0, 0, zAxisMax], lbl: spec.zLabel }
+      ];
+      axisTips.forEach(ax => {
+        const pFrom = project(ax.from[0], ax.from[1], ax.from[2]);
+        const pTo = project(ax.to[0], ax.to[1], ax.to[2]);
+        const dirX = pTo.sx - pFrom.sx;
+        const dirY = pTo.sy - pFrom.sy;
+        const len = Math.hypot(dirX, dirY) || 1;
+        drawQueue.push({
+          depth: pTo.depth + 0.02,
+          draw: (c) => {
+            if (len > 4) drawArrowHead(c, pFrom.sx, pFrom.sy, pTo.sx, pTo.sy, axisCol, 8);
+            c.save();
+            c.fillStyle = textCol;
+            c.font = 'italic bold 14px "Inter", "Noto Sans JP", serif';
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            c.fillText(ax.lbl, pTo.sx + (dirX / len) * 14, pTo.sy + (dirY / len) * 14);
+            c.restore();
+          }
+        });
+      });
+
+      // 原点ラベル O と軸目盛り数値
+      const pO = project(0, 0, 0);
+      drawQueue.push({
+        depth: pO.depth + 0.01,
+        draw: (c) => {
+          c.save();
+          c.fillStyle = textCol;
+          c.font = 'italic bold 13px "Inter", serif';
+          c.textAlign = 'right';
+          c.textBaseline = 'top';
+          c.fillText(spec.originLabel || 'O', pO.sx - 6, pO.sy + 5);
+          c.restore();
+        }
+      });
+
+      const addAxisTicks = (lo, hi, mkPt, offX, offY) => {
+        const start = Math.ceil(lo / tickStep) * tickStep;
+        for (let v = start; v <= hi + tickStep * 1e-4; v += tickStep) {
+          if (Math.abs(v) < tickStep * 1e-3) continue;
+          if (hi > 0 && Math.abs(v - hi) < tickStep * 0.25) continue;
+          const pt = mkPt(v);
+          const pr = project(pt[0], pt[1], pt[2]);
+          const txt = this.formatTickNumber(v, tickStep);
+          drawQueue.push({
+            depth: pr.depth - 0.01,
+            draw: (c) => {
+              c.save();
+              c.fillStyle = tickCol;
+              c.beginPath();
+              c.arc(pr.sx, pr.sy, 2, 0, Math.PI * 2);
+              c.fill();
+              c.font = '10.5px "JetBrains Mono", monospace';
+              c.textAlign = 'center';
+              c.textBaseline = 'middle';
+              c.fillText(txt, pr.sx + offX, pr.sy + offY);
+              c.restore();
+            }
+          });
+        }
+      };
+      addAxisTicks(xAxisMin, xAxisMax, v => [v, 0, 0], -9, 10);
+      addAxisTicks(yAxisMin, yAxisMax, v => [0, v, 0], 4, 12);
+      addAxisTicks(zAxisMin, zAxisMax, v => [0, 0, v], -13, 0);
+
+      // 3. 平面 (plane: ax + by + cz = d)
+      spec.planes.forEach(pl => {
+        const poly = this.clipPlaneToBox3D(pl.a, pl.b, pl.c, pl.d, box);
+        if (poly.length >= 3) {
+          pushPolygon(poly, pl.color, pl.opacity, true, pl.dashed, 2);
+        }
+      });
+
+      // 4. 多角形・四面体・直方体
+      spec.polygons.forEach(pg => {
+        pushPolygon(pg.pts, pg.color, pg.opacity, pg.edge, pg.dashed, 1);
+      });
+
+      // 5. 曲面 z = f(x, y)
+      spec.surfaces.forEach(sf => {
+        const xLo = sf.xSub ? sf.xSub[0] : box.x[0];
+        const xHi = sf.xSub ? sf.xSub[1] : box.x[1];
+        const yLo = sf.ySub ? sf.ySub[0] : box.y[0];
+        const yHi = sf.ySub ? sf.ySub[1] : box.y[1];
+        const N = sf.steps;
+        const gridPts = [];
+        for (let i = 0; i <= N; i++) {
+          const row = [];
+          const x = xLo + ((xHi - xLo) * i) / N;
+          for (let j = 0; j <= N; j++) {
+            const y = yLo + ((yHi - yLo) * j) / N;
+            const z = sf.fn(x, y);
+            row.push(Number.isFinite(z) && z >= box.z[0] - zSpan * 0.5 && z <= box.z[1] + zSpan * 0.5 ? [x, y, z] : null);
+          }
+          gridPts.push(row);
+        }
+        for (let i = 0; i < N; i++) {
+          for (let j = 0; j < N; j++) {
+            const a = gridPts[i][j], b = gridPts[i + 1][j], cPt = gridPts[i + 1][j + 1], dPt = gridPts[i][j + 1];
+            if (!a || !b || !cPt || !dPt) continue;
+            const pa = project(a[0], a[1], a[2]);
+            const pb = project(b[0], b[1], b[2]);
+            const pc = project(cPt[0], cPt[1], cPt[2]);
+            const pd = project(dPt[0], dPt[1], dPt[2]);
+            const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+            const e2 = [dPt[0] - a[0], dPt[1] - a[1], dPt[2] - a[2]];
+            let nx = e1[1] * e2[2] - e1[2] * e2[1];
+            let ny = e1[2] * e2[0] - e1[0] * e2[2];
+            let nz = e1[0] * e2[1] - e1[1] * e2[0];
+            const nl = Math.hypot(nx, ny, nz) || 1;
+            const shade = 0.58 + 0.42 * Math.abs((nx * lightDir[0] + ny * lightDir[1] + nz * lightDir[2]) / nl);
+            drawQueue.push({
+              depth: (pa.depth + pb.depth + pc.depth + pd.depth) / 4,
+              draw: (ctx2) => {
+                ctx2.save();
+                ctx2.fillStyle = this.colorWithAlpha(sf.color, Math.min(0.85, sf.opacity * shade));
+                ctx2.strokeStyle = this.colorWithAlpha(sf.color, 0.55);
+                ctx2.lineWidth = 0.8;
+                ctx2.beginPath();
+                ctx2.moveTo(pa.sx, pa.sy);
+                ctx2.lineTo(pb.sx, pb.sy);
+                ctx2.lineTo(pc.sx, pc.sy);
+                ctx2.lineTo(pd.sx, pd.sy);
+                ctx2.closePath();
+                ctx2.fill();
+                ctx2.stroke();
+                ctx2.restore();
+              }
+            });
+          }
+        }
+      });
+
+      // 6. 球面 (sphere: (cx, cy, cz), r)
+      spec.spheres.forEach(sp => {
+        const [cx, cy, cz] = sp.center;
+        const pc = project(cx, cy, cz);
+        const rPx = sp.r * pc.scale;
+        drawQueue.push({
+          depth: pc.depth,
+          draw: (c) => {
+            c.save();
+            const grad = c.createRadialGradient(
+              pc.sx - rPx * 0.28, pc.sy - rPx * 0.28, rPx * 0.08,
+              pc.sx, pc.sy, Math.max(rPx, 1)
+            );
+            grad.addColorStop(0, this.colorWithAlpha(sp.color, Math.min(0.32, sp.opacity * 1.4)));
+            grad.addColorStop(1, this.colorWithAlpha(sp.color, sp.opacity * 0.55));
+            c.fillStyle = grad;
+            c.beginPath();
+            c.arc(pc.sx, pc.sy, Math.max(rPx, 1), 0, Math.PI * 2);
+            c.fill();
+            c.strokeStyle = this.colorWithAlpha(sp.color, 0.85);
+            c.lineWidth = 1.8;
+            c.stroke();
+            c.restore();
+          }
+        });
+
+        // 3本の大円（赤道・子午線2本）を前面実線・背面破線で描画
+        const ringAxes = [
+          [[1, 0, 0], [0, 1, 0]],
+          [[1, 0, 0], [0, 0, 1]],
+          [[0, 1, 0], [0, 0, 1]]
+        ];
+        const ringSegs = 60;
+        ringAxes.forEach(([u, v]) => {
+          for (let i = 0; i < ringSegs; i++) {
+            const t0 = (i / ringSegs) * Math.PI * 2;
+            const t1 = ((i + 1) / ringSegs) * Math.PI * 2;
+            const tm = (t0 + t1) / 2;
+            const mk = (t) => [
+              cx + sp.r * (Math.cos(t) * u[0] + Math.sin(t) * v[0]),
+              cy + sp.r * (Math.cos(t) * u[1] + Math.sin(t) * v[1]),
+              cz + sp.r * (Math.cos(t) * u[2] + Math.sin(t) * v[2])
+            ];
+            const p0 = mk(t0), p1 = mk(t1), pm = mk(tm);
+            const dotFwd = (pm[0] - cx) * fwd[0] + (pm[1] - cy) * fwd[1] + (pm[2] - cz) * fwd[2];
+            const isFront = dotFwd >= -1e-4;
+            const pr0 = project(p0[0], p0[1], p0[2]);
+            const pr1 = project(p1[0], p1[1], p1[2]);
+            drawQueue.push({
+              depth: (pr0.depth + pr1.depth) / 2,
+              draw: (c) => {
+                c.save();
+                c.strokeStyle = this.colorWithAlpha(sp.color, isFront ? 0.65 : 0.28);
+                c.lineWidth = isFront ? 1.25 : 1;
+                if (!isFront) c.setLineDash([4, 4]);
+                c.beginPath();
+                c.moveTo(pr0.sx, pr0.sy);
+                c.lineTo(pr1.sx, pr1.sy);
+                c.stroke();
+                c.restore();
+              }
+            });
+          }
+        });
+      });
+
+      // 7. 空間上の円 (circle: (cx, cy, cz), r | normal: (nx, ny, nz))
+      spec.circles.forEach(ci => {
+        const [cx, cy, cz] = ci.center;
+        const nLen = Math.hypot(ci.normal[0], ci.normal[1], ci.normal[2]) || 1;
+        const nx = ci.normal[0] / nLen, ny = ci.normal[1] / nLen, nz = ci.normal[2] / nLen;
+        const ref = Math.abs(nz) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+        let ux = ny * ref[2] - nz * ref[1];
+        let uy = nz * ref[0] - nx * ref[2];
+        let uz = nx * ref[1] - ny * ref[0];
+        const uLen = Math.hypot(ux, uy, uz) || 1;
+        ux /= uLen; uy /= uLen; uz /= uLen;
+        const vx = ny * uz - nz * uy;
+        const vy = nz * ux - nx * uz;
+        const vz = nx * uy - ny * ux;
+
+        const segs = 64;
+        const ringPts = [];
+        for (let i = 0; i < segs; i++) {
+          const t = (i / segs) * Math.PI * 2;
+          ringPts.push([
+            cx + ci.r * (Math.cos(t) * ux + Math.sin(t) * vx),
+            cy + ci.r * (Math.cos(t) * uy + Math.sin(t) * vy),
+            cz + ci.r * (Math.cos(t) * uz + Math.sin(t) * vz)
+          ]);
+        }
+        if (ci.fill) {
+          pushPolygon(ringPts, ci.color, ci.opacity, false, false, 0);
+        }
+        for (let i = 0; i < segs; i++) {
+          pushSegment(ringPts[i], ringPts[(i + 1) % segs], ci.color, 2.3, ci.dashed, false, 1);
+        }
+      });
+
+      // 8. 線分・直線・ベクトル・3D媒介変数曲線
+      spec.segments.forEach(sg => {
+        pushSegment(sg.p1, sg.p2, sg.color, sg.width, sg.dashed, sg.dotted, 10);
+      });
+
+      spec.lines.forEach(ln => {
+        const span = Math.max(xSpan, ySpan, zSpan);
+        const tLo = ln.tRange ? ln.tRange[0] : -span / Math.hypot(ln.dir[0], ln.dir[1], ln.dir[2]);
+        const tHi = ln.tRange ? ln.tRange[1] : span / Math.hypot(ln.dir[0], ln.dir[1], ln.dir[2]);
+        const p1 = [ln.p0[0] + ln.dir[0] * tLo, ln.p0[1] + ln.dir[1] * tLo, ln.p0[2] + ln.dir[2] * tLo];
+        const p2 = [ln.p0[0] + ln.dir[0] * tHi, ln.p0[1] + ln.dir[1] * tHi, ln.p0[2] + ln.dir[2] * tHi];
+        pushSegment(p1, p2, ln.color, 2.1, ln.dashed, ln.dotted, 14);
+      });
+
+      spec.vectors.forEach(vc => {
+        pushSegment(vc.p1, vc.p2, vc.color, 2.6, vc.dashed, false, 10);
+        const pr1 = project(vc.p1[0], vc.p1[1], vc.p1[2]);
+        const pr2 = project(vc.p2[0], vc.p2[1], vc.p2[2]);
+        drawQueue.push({
+          depth: pr2.depth + 0.03,
+          draw: (c) => drawArrowHead(c, pr1.sx, pr1.sy, pr2.sx, pr2.sy, vc.color, 10)
+        });
+      });
+
+      spec.curves.forEach(cv => {
+        const steps = 160;
+        let prev = null;
+        for (let i = 0; i <= steps; i++) {
+          const t = cv.tMin + ((cv.tMax - cv.tMin) * i) / steps;
+          const x = cv.fx(t), y = cv.fy(t), z = cv.fz(t);
+          if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z)) {
+            const cur = [x, y, z];
+            if (prev) pushSegment(prev, cur, cv.color, 2.3, cv.dashed, false, 1);
+            prev = cur;
+          } else {
+            prev = null;
+          }
+        }
+      });
+
+      // 9. 特徴点と3D座標補助線 (point -> xy平面への垂線 -> x軸・y軸への垂線)
+      spec.points.forEach((pt, idx) => {
+        const [x, y, z] = pt.p;
+        if (pt.guide) {
+          const gCol = this.colorWithAlpha(pt.color, 0.55);
+          if (Math.abs(z) > 1e-6) {
+            pushSegment([x, y, z], [x, y, 0], gCol, 1.2, true, false, 4);
+          }
+          if (Math.abs(y) > 1e-6) {
+            pushSegment([x, y, 0], [x, 0, 0], gCol, 1.1, true, false, 4);
+          }
+          if (Math.abs(x) > 1e-6) {
+            pushSegment([x, y, 0], [0, y, 0], gCol, 1.1, true, false, 4);
+          }
+        }
+        const pr = project(x, y, z);
+        drawQueue.push({
+          depth: pr.depth + 0.05,
+          draw: (c) => {
+            c.save();
+            c.fillStyle = bgCol;
+            c.beginPath();
+            c.arc(pr.sx, pr.sy, 5.5, 0, Math.PI * 2);
+            c.fill();
+            c.fillStyle = pt.color;
+            c.beginPath();
+            c.arc(pr.sx, pr.sy, 4.2, 0, Math.PI * 2);
+            c.fill();
+            c.restore();
+
+            if (exportMode && pt.label) {
+              c.save();
+              c.font = 'bold 12px "Inter", "Noto Sans JP", sans-serif';
+              const tw = c.measureText(pt.label).width;
+              const bx = Math.max(4, Math.min(w - tw - 14, pr.sx - (tw + 10) / 2));
+              const by = Math.max(4, pr.sy - 28);
+              c.fillStyle = isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.92)';
+              c.strokeStyle = pt.color;
+              c.lineWidth = 1.2;
+              c.fillRect(bx, by, tw + 10, 20);
+              c.strokeRect(bx, by, tw + 10, 20);
+              c.fillStyle = textCol;
+              c.textAlign = 'left';
+              c.textBaseline = 'middle';
+              c.fillText(pt.label, bx + 5, by + 10);
+              c.restore();
+            }
+          }
+        });
+
+        const badgeEl = pointBadgeEls[idx];
+        if (badgeEl) {
+          badgeEl.style.display = exportMode ? 'none' : 'block';
+          const bw = badgeEl.offsetWidth || 44;
+          const bh = badgeEl.offsetHeight || 22;
+          const bx = Math.max(bw / 2 + 4, Math.min(w - bw / 2 - 4, pr.sx));
+          const by = Math.max(bh + 4, Math.min(h - 4, pr.sy - 10));
+          badgeEl.style.left = `${bx}px`;
+          badgeEl.style.top = `${by}px`;
+          badgeEl.style.zIndex = String(Math.max(1, Math.round((pr.depth + sceneRadius * 4) * 10)));
+        }
+      });
+
+      // Painter's Algorithm (奥から手前へ描画)
+      drawQueue.sort((a, b) => a.depth - b.depth);
+      for (const item of drawQueue) {
+        item.draw(ctx);
+      }
+
+      if (angleBadge) {
+        angleBadge.textContent = `視点 (${formatDeg(cam.az)}, ${formatDeg(cam.el)})`;
+      }
+      ctx.restore();
+    };
+
+    widgetEl._redrawGraph = () => draw(false);
+
+    // マウス・タッチドラッグで3D回転
+    let isDragging = false;
+    let dragStart = null;
+    canvas.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      canvas.setPointerCapture(e.pointerId);
+      canvas.classList.add('dragging');
+      dragStart = { x: e.clientX, y: e.clientY, az: cam.az, el: cam.el };
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!isDragging || !dragStart) return;
+      const dx = e.clientX - dragStart.x;
+      const dy = e.clientY - dragStart.y;
+      cam.az = dragStart.az - dx * 0.011;
+      cam.el = Math.max(-Math.PI * 0.497, Math.min(Math.PI * 0.497, dragStart.el + dy * 0.011));
+      viewBtns.forEach(b => b.classList.remove('active'));
+      draw(false);
+    });
+    const endDrag = () => {
+      isDragging = false;
+      canvas.classList.remove('dragging');
+    };
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+
+    // ホイールズーム
+    const zoomBy = (factor) => {
+      const next = cam.zoom * factor;
+      if (next >= 0.3 && next <= 5) {
+        cam.zoom = next;
+        draw(false);
+      }
+    };
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      zoomBy(e.deltaY > 0 ? 0.9 : 1.11);
+    }, { passive: false });
+
+    // ツールバー操作
+    const setActiveViewBtn = (actName) => {
+      viewBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-act') === actName));
+    };
+    widgetEl.querySelectorAll('.graph-ctrl-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const act = btn.getAttribute('data-act');
+        if (act === 'view-3d') {
+          cam.az = initCam.az; cam.el = initCam.el;
+          setActiveViewBtn('view-3d');
+          draw(false);
+        } else if (act === 'view-xy') {
+          cam.az = -Math.PI / 2; cam.el = Math.PI * 0.497;
+          setActiveViewBtn('view-xy');
+          draw(false);
+        } else if (act === 'view-xz') {
+          cam.az = -Math.PI / 2; cam.el = 0;
+          setActiveViewBtn('view-xz');
+          draw(false);
+        } else if (act === 'view-yz') {
+          cam.az = 0; cam.el = 0;
+          setActiveViewBtn('view-yz');
+          draw(false);
+        } else if (act === 'zoom-in') {
+          zoomBy(1.2);
+        } else if (act === 'zoom-out') {
+          zoomBy(0.83);
+        } else if (act === 'reset') {
+          Object.assign(cam, initCam);
+          setActiveViewBtn('view-3d');
+          draw(false);
+        } else if (act === 'download') {
+          draw(true);
+          const link = document.createElement('a');
+          link.download = `${(spec.title || 'math-graph-3d').replace(/\s+/g, '_')}.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          draw(false);
+        }
+      });
+    });
+
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(() => draw(false));
+      ro.observe(widgetEl);
+    }
+    requestAnimationFrame(() => draw(false));
+  }
+
   mountGraphWidget(widgetEl, specText) {
+    if (this.isGraph3DSpec(specText)) {
+      this.mountGraph3DWidget(widgetEl, specText);
+      return;
+    }
     const spec = this.parseGraphSpec(specText);
     const initCamera = {
       cx: (spec.domain[0] + spec.domain[1]) / 2,
@@ -3341,7 +4651,7 @@ class MathArchiveApp {
     const lastFenceOpen = beforeCursor.lastIndexOf('```');
     if (lastFenceOpen !== -1) {
       const sinceFence = beforeCursor.slice(lastFenceOpen);
-      if (/^```(?:graph|plot)\b/i.test(sinceFence) && /^\$[^$\n]+\$$/.test(toInsert)) {
+      if (/^```(?:graph3d|plot3d|space3d|space|graph|plot)\b/i.test(sinceFence) && /^\$[^$\n]+\$$/.test(toInsert)) {
         toInsert = toInsert.slice(1, -1);
       }
     }

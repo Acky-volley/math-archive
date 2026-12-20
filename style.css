@@ -1168,6 +1168,31 @@ body.theme-dark .hint-header { color: #f59e0b; }
   touch-action: none;
 }
 
+.graph-3d-canvas {
+  cursor: grab;
+}
+
+.graph-3d-canvas.dragging {
+  cursor: grabbing;
+}
+
+.graph-3d-hint {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 0.16rem 0.48rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--border-color);
+  pointer-events: none;
+}
+
+body.theme-dark .graph-3d-hint {
+  background: rgba(15, 23, 42, 0.75);
+}
+
 .graph-point-labels-layer {
   position: absolute;
   inset: 0;
