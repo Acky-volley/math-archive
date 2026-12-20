@@ -581,22 +581,20 @@
   },
   {
     "id": "q-1797562661593",
-    "title": "対数不等式 log_2 y - log_2 x ≦ x を満たす格子点の個数と (等差)×(等比) の和",
+    "title": "対数不等式を満たす格子点の個数と (等差)×(等比) の和",
     "category": "数学II・B",
     "difficulty": 2,
     "tags": [
       "対数",
       "数列",
-      "格子点",
-      "和の計算",
-      "東京理科大"
+      "東京理科大 (文)"
     ],
     "problem": "座標平面において、$x$ 座標と $y$ 座標がともに整数である点 $(x, y)$ を格子点という。以下、条件\n\n$$(*) \\quad \\log_2 y - \\log_2 x \\leqq x \\quad (\\text{ただし、} x > 0,\\ y > 0)$$\n\nを満たす格子点について考える。\n\n(1) $x = 1$ かつ条件 $(*)$ を満たす格子点の個数を求めよ。\n\n(2) $x \\leqq 3$ かつ条件 $(*)$ を満たす格子点の個数を求めよ。\n\n(3) $n$ を自然数とする。このとき、$x \\leqq n$ かつ条件 $(*)$ を満たす格子点の個数を $n$ を用いて表せ。",
     "hint": "R26：対数方程式・不等式では、まずは真数条件と底の条件を確認して、次に底を揃えよ\n底 $2 > 1$ に注意して条件 $(*)$ を整理すると $\\log_2 \\dfrac{y}{x} \\leqq x \\iff 0 < y \\leqq x \\cdot 2^x$ となる。整数 $x = k$ を固定すると $y$ の個数はちょうど $k \\cdot 2^k$ 個になる。\n\nR53：(等差)×(等比)の形の数列の和は、公比を掛けて引け\n(3) では求める個数が $S_n = \\sum_{k=1}^n k \\cdot 2^k$ となるため、$S_n - 2S_n$ を作って公比 $2$ の等比数列の和に帰着させる。",
-    "solution": "### 【模範解答】\n\n$x > 0,\\ y > 0$ のもとで、条件 $(*)$ を変形すると、底 $2 > 1$ より\n\n$$\\log_2 \\dfrac{y}{x} \\leqq x = \\log_2 2^x \\iff \\dfrac{y}{x} \\leqq 2^x \\iff 0 < y \\leqq x \\cdot 2^x$$\n\nとなる。格子点 $(x, y)$ は $x, y$ ともに正の整数であるから、自然数 $x = k$ を固定すると、条件 $(*)$ を満たす整数 $y$ は $1, 2, 3, \\cdots, k \\cdot 2^k$ のちょうど $k \\cdot 2^k$ 個存在する。\n\n```graph\ntitle: 領域 0 < y ≦ x・2^x と x = 1, 2, 3 上の格子点（計 34 個）\naxes: [x, y]\ndomain: [0, 3.5]\nrange: [0, 26]\naspect: free\ny = x * 2^x | domain: [0, 3.5] | color: #3b82f6 | label: y = x・2^x\nx = 1 | range: [0, 2] | dashed | color: #10b981 | label: x = 1 (2個)\nx = 2 | range: [0, 8] | dashed | color: #f59e0b | label: x = 2 (8個)\nx = 3 | range: [0, 24] | dashed | color: #ef4444 | label: x = 3 (24個)\npoint: (1, 2) | label: (1, 2) | color: #10b981 | guide: false\npoint: (2, 8) | label: (2, 8) | color: #f59e0b | guide: false\npoint: (3, 24) | label: (3, 24) | color: #ef4444 | guide: false\n```\n\n(1)\n\n$k = 1$ のときの個数は $1 \\cdot 2^1 = 2$ であるから、\n\n$$\\bm{2 \\text{ 個}}$$\n\nである。\n\n(2)\n\n$x \\leqq 3$ すなわち $k = 1, 2, 3$ のときの個数の合計は、\n\n$$1 \\cdot 2^1 + 2 \\cdot 2^2 + 3 \\cdot 2^3 = 2 + 8 + 24 = 34$$\n\nよって、\n\n$$\\bm{34 \\text{ 個}}$$\n\nである。\n\n(3)\n\n求める個数を $S_n$ とおくと、\n\n$$S_n = \\sum_{k=1}^{n} k \\cdot 2^k = 1 \\cdot 2^1 + 2 \\cdot 2^2 + 3 \\cdot 2^3 + \\cdots + n \\cdot 2^n \\quad \\cdots \\text{①}$$\n\n両辺に公比 $2$ を掛けると、\n\n$$2S_n = 1 \\cdot 2^2 + 2 \\cdot 2^3 + \\cdots + (n - 1) \\cdot 2^n + n \\cdot 2^{n+1} \\quad \\cdots \\text{②}$$\n\n① $-$ ② より、\n\n$$\\begin{aligned}\n-S_n &= (2^1 + 2^2 + 2^3 + \\cdots + 2^n) - n \\cdot 2^{n+1} \\\\\n&= \\dfrac{2(2^n - 1)}{2 - 1} - n \\cdot 2^{n+1} \\\\\n&= (2^{n+1} - 2) - n \\cdot 2^{n+1} \\\\\n&= (1 - n)2^{n+1} - 2\n\\end{aligned}$$\n\n両辺に $-1$ を掛けて、求める格子点の個数は、\n\n$$\\bm{(n - 1)2^{n+1} + 2 \\text{ 個}}$$\n\nである。\n\n---\n\n### 【詳細解説】\n\n#### 1. (1), (2) で (3) の検算をする\n\n- $n = 1$：$(1 - 1)2^2 + 2 = 2$ で (1) と一致。\n- $n = 3$：$(3 - 1)2^4 + 2 = 32 + 2 = 34$ で (2) と一致。\n\nこのように小問 (1), (2) の結果で (3) の一般式を検算する習慣をつけると符号ミスを防げる。",
+    "solution": "$x > 0,\\ y > 0$ のもとで、条件 $(*)$ を変形すると、底 $2 > 1$ より\n\n$$\\log_2 \\dfrac{y}{x} \\leqq x = \\log_2 2^x \\iff \\dfrac{y}{x} \\leqq 2^x \\iff 0 < y \\leqq x \\cdot 2^x$$\n\nとなる。格子点 $(x, y)$ は $x, y$ ともに正の整数であるから、自然数 $x = k$ を固定すると、条件 $(*)$ を満たす整数 $y$ は $1, 2, 3, \\cdots, k \\cdot 2^k$ のちょうど $k \\cdot 2^k$ 個存在する。\n\n```graph\ntitle: 領域 0 < y ≦ x・2^x と x = 1, 2, 3 上の格子点\naxes: [x, y]\ndomain: [0, 3.5]\nrange: [0, 26]\naspect: free\ny = x * 2^x | domain: [0, 3.5] | color: #3b82f6 | label: y = x・2^x\nx = 1 | range: [0, 2] | dashed | color: #10b981 | label: x = 1 (2個)\nx = 2 | range: [0, 8] | dashed | color: #f59e0b | label: x = 2 (8個)\nx = 3 | range: [0, 24] | dashed | color: #ef4444 | label: x = 3 (24個)\npoint: (1, 2) | label: (1, 2) | color: #10b981 | guide: false\npoint: (2, 8) | label: (2, 8) | color: #f59e0b | guide: false\npoint: (3, 24) | label: (3, 24) | color: #ef4444 | guide: false\n```\n\n(1)\n\n$k = 1$ のときの個数は $1 \\cdot 2^1 = 2$ であるから、\n\n$$\\bm{2 \\text{ 個}}$$\n\n\n(2)\n\n$x \\leqq 3$ すなわち $k = 1, 2, 3$ のときの個数の合計は、\n\n$$1 \\cdot 2^1 + 2 \\cdot 2^2 + 3 \\cdot 2^3 = 2 + 8 + 24 = 34$$\n\nよって、\n\n$$\\bm{34 \\text{ 個}}$$\n\n(3)\n\n求める個数を $S_n$ とおくと、\n\n$$S_n = \\sum_{k=1}^{n} k \\cdot 2^k = 1 \\cdot 2^1 + 2 \\cdot 2^2 + 3 \\cdot 2^3 + \\cdots + n \\cdot 2^n \\quad \\cdots \\text{①}$$\n\n両辺に公比 $2$ を掛けると、\n\n$$2S_n = 1 \\cdot 2^2 + 2 \\cdot 2^3 + \\cdots + (n - 1) \\cdot 2^n + n \\cdot 2^{n+1} \\quad \\cdots \\text{②}$$\n\n① $-$ ② より、\n\n$$\\begin{aligned}\n-S_n &= (2^1 + 2^2 + 2^3 + \\cdots + 2^n) - n \\cdot 2^{n+1} \\\\\n&= \\dfrac{2(2^n - 1)}{2 - 1} - n \\cdot 2^{n+1} \\\\\n&= (2^{n+1} - 2) - n \\cdot 2^{n+1} \\\\\n&= (1 - n)2^{n+1} - 2\n\\end{aligned}$$\n\n両辺に $-1$ を掛けて、求める格子点の個数は、\n\n$$\\bm{(n - 1)2^{n+1} + 2 \\text{ 個}}$$\n\n---\n\n### 【詳細解説】\n\n#### 1. (1), (2) で (3) の検算をする\n\n- $n = 1$：$(1 - 1)2^2 + 2 = 2$ で (1) と一致。\n- $n = 3$：$(3 - 1)2^4 + 2 = 32 + 2 = 34$ で (2) と一致。\n\nこのように小問 (1), (2) の結果で (3) の一般式を検算する習慣をつけると符号ミスを防げる。",
     "alternative": "",
     "createdAt": "2026-12-18T02:57:41.593Z",
-    "updatedAt": "2026-12-18T02:57:41.593Z"
+    "updatedAt": "2026-12-20T07:57:15.171Z"
   },
   {
     "id": "q-1797562661493",
