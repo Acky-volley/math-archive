@@ -3420,14 +3420,14 @@
     "tags": [
       "空間ベクトル",
       "ベクトル方程式",
-      "岩手大"
+      "岩手大 (文)"
     ],
     "problem": "四面体 \\(OABC\\) において、辺 \\(OA\\) の中点を \\(P\\)、辺 \\(BC\\) を \\(2:1\\) に内分する点を \\(Q\\)、辺 \\(OC\\) を \\(1:3\\) に内分する点を \\(R\\)、辺 \\(AB\\) を \\(s:(1-s)\\) に内分する点を \\(S\\) とする。ただし、\\(0<s<1\\) とする。\\(\\overrightarrow{OA}=\\vec a,\\ \\overrightarrow{OB}=\\vec b,\\ \\overrightarrow{OC}=\\vec c\\) とおくとき、次の問いに答えよ。\n（1）\\(\\overrightarrow{PQ}\\) を \\(\\vec a,\\vec b,\\vec c\\) で表せ。\n（2）\\(\\overrightarrow{RS}\\) を \\(\\vec a,\\vec b,\\vec c\\) および \\(s\\) で表せ。\n（3）線分 \\(PQ\\) と線分 \\(RS\\) が交わるときの \\(s\\) の値を求めよ。",
     "hint": "ベクトルは、始点をすべて揃えて基準ベクトルで表せ。\n空間内の直線上の点は、パラメータを用いて表せ。",
     "solution": "(1)\n\\(P\\) は \\(OA\\) の中点であり、\\(Q\\) は \\(B\\) から \\(C\\) へ辺 \\(BC\\) の \\(\\dfrac23\\) だけ進んだ点である。したがって、\n\\[\n\\overrightarrow{OP}=\\dfrac12\\vec a,\\qquad\n\\overrightarrow{OQ}=\\vec b+\\dfrac23(\\vec c-\\vec b)\n=\\dfrac13\\vec b+\\dfrac23\\vec c\n\\]\nよって、\n\\[\n{\\overrightarrow{PQ}\n=-\\dfrac12\\vec a+\\dfrac13\\vec b+\\dfrac23\\vec c}\n\\]\n(2)\n\\(OR:RC=1:3\\) より \\(\\overrightarrow{OR}=\\dfrac14\\vec c\\) である。\nまた、\\(AS:SB=s:(1-s)\\) より、\n\\[\n\\overrightarrow{OS}\n=\\vec a+s(\\vec b-\\vec a)\n=(1-s)\\vec a+s\\vec b\n\\]\nよって、\n\\[\n{\\overrightarrow{RS}\n=(1-s)\\vec a+s\\vec b-\\dfrac14\\vec c}\n\\]\n(3)\n交点を \\(X\\) とすると、ある \\(0\\le t,u\\le1\\) に対して\n\\[\n\\overrightarrow{OX}\n=\\overrightarrow{OP}+t\\overrightarrow{PQ}\n=\\overrightarrow{OR}+u\\overrightarrow{RS}\n\\]\nが成り立つ。（1）、（2）を代入すると、2通りの表示は\n\\[\n\\begin{aligned}\n\\overrightarrow{OX}\n&=\\dfrac{1-t}{2}\\vec a+\\dfrac t3\\vec b+\\dfrac{2t}{3}\\vec c,\\\\\n\\overrightarrow{OX}\n&=u(1-s)\\vec a+us\\vec b+\\dfrac{1-u}{4}\\vec c\n\\end{aligned}\n\\]\n四面体の同じ頂点 \\(O\\) から出る3辺のベクトル \\(\\vec a,\\vec b,\\vec c\\) は一次独立なので、係数を比較して\n\\[\n\\dfrac{1-t}{2}=u(1-s),\\qquad\n\\dfrac t3=us,\\qquad\n\\dfrac{2t}{3}=\\dfrac{1-u}{4}\n\\]\n最初の2式を足すと \\(s\\) が消える。 \nしたがって、第3式と合わせて\n\\[\nu=\\dfrac{1-t}{2}+\\dfrac t3=\\dfrac{3-t}{6},\n\\qquad\nu=1-\\dfrac{8t}{3}.\n\\]\nこれらを等しくすると \\(3-t=6-16t\\) であるから、\n\\[\nt=\\dfrac15,\\qquad u=\\dfrac7{15}.\n\\]\n第2式 \\(us=\\dfrac t3\\) より、\n\\[\n\\dfrac7{15}s=\\dfrac1{15}\n\\quad\\Longrightarrow\\quad\n{s=\\dfrac17}\n\\]",
     "alternative": "",
     "createdAt": "2026-11-24T23:50:34.216Z",
-    "updatedAt": "2026-11-24T23:50:34.216Z"
+    "updatedAt": "2026-12-20T00:49:29.510Z"
   },
   {
     "id": "q-1795563728691",
