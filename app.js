@@ -7,6 +7,9 @@
 // 定数 & 初期データ
 // ==========================================================
 const STORAGE_KEY = 'math_archive_questions_v1';
+const IDB_NAME = 'MathArchiveDB';
+const IDB_VERSION = 1;
+const IDB_STORE = 'kv';
 const STATUS_STORAGE_KEY = 'math_archive_status_v1';
 const THEME_STORAGE_KEY = 'math_archive_theme_v1';
 const GITHUB_CONFIG_KEY = 'math_archive_github_config_v1';
@@ -143,6 +146,147 @@ class MathArchiveApp {
   }
 
   // --------------------------------------------------------
+  // IndexedDB 永続ストレージ層 (localStorage 5MB上限を解消)
+  // --------------------------------------------------------
+  openQuestionsDB() {
+    if (
+      typeof window === 'undefined' ||
+      !window.indexedDB ||
+      window.location?.protocol === 'file:' ||
+      window.origin === 'null'
+    ) {
+      return Promise.resolve(null);
+    }
+    if (this._idbPromise) return this._idbPromise;
+
+    this._idbPromise = new Promise((resolve) => {
+      let settled = false;
+      const done = (val) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (!val) this._idbPromise = null;
+        resolve(val);
+      };
+      const timer = setTimeout(() => {
+        console.warn('IndexedDB open timed out; falling back to localStorage');
+        done(null);
+      }, 2000);
+
+      try {
+        const req = window.indexedDB.open(IDB_NAME, IDB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = (e) => {
+          const db = e.target.result;
+          db.onclose = () => { this._idbPromise = null; };
+          done(db);
+        };
+        req.onerror = () => {
+          console.warn('IndexedDB open failed; falling back to localStorage:', req.error);
+          done(null);
+        };
+        req.onblocked = () => {
+          console.warn('IndexedDB open blocked');
+          done(null);
+        };
+      } catch (e) {
+        console.warn('IndexedDB unavailable:', e);
+        done(null);
+      }
+    });
+    return this._idbPromise;
+  }
+
+  async readQuestionsFromIDB() {
+    const db = await this.openQuestionsDB();
+    if (!db) return null;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const store = tx.objectStore(IDB_STORE);
+        const req = store.get(STORAGE_KEY);
+        req.onsuccess = () => {
+          const val = req.result;
+          resolve(Array.isArray(val) && val.length > 0 ? val : null);
+        };
+        req.onerror = () => {
+          console.warn('IndexedDB read failed:', req.error);
+          resolve(null);
+        };
+      } catch (e) {
+        console.warn('IndexedDB read exception:', e);
+        resolve(null);
+      }
+    });
+  }
+
+  writeQuestionsToIDB(questionsSnapshot) {
+    const prev = this._idbWriteChain || Promise.resolve();
+    const next = prev.then(async () => {
+      const db = await this.openQuestionsDB();
+      if (!db) return false;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          const store = tx.objectStore(IDB_STORE);
+          store.put(questionsSnapshot, STORAGE_KEY);
+          tx.oncomplete = () => {
+            // IndexedDB への保存成功後、旧 localStorage の大容量キャッシュを解放して他キーの容量を確保
+            try {
+              if (localStorage.getItem(STORAGE_KEY) !== null) {
+                localStorage.removeItem(STORAGE_KEY);
+              }
+            } catch (_) {}
+            resolve(true);
+          };
+          tx.onerror = () => {
+            console.warn('IndexedDB write failed:', tx.error);
+            resolve(false);
+          };
+          tx.onabort = () => {
+            console.warn('IndexedDB write aborted:', tx.error);
+            resolve(false);
+          };
+        } catch (e) {
+          console.warn('IndexedDB write exception:', e);
+          resolve(false);
+        }
+      });
+    });
+    this._idbWriteChain = next.catch(() => false);
+    return this._idbWriteChain;
+  }
+
+  mergeQuestionLists(primaryList, secondaryList) {
+    if (!Array.isArray(primaryList) || primaryList.length === 0) return secondaryList || null;
+    if (!Array.isArray(secondaryList) || secondaryList.length === 0) return primaryList;
+    const secById = new Map();
+    secondaryList.forEach(item => { if (item && item.id) secById.set(item.id, item); });
+    const priById = new Map();
+    const mergedPrimary = primaryList.map(item => {
+      if (!item || !item.id) return item;
+      priById.set(item.id, item);
+      const other = secById.get(item.id);
+      if (other && new Date(other.updatedAt || 0) > new Date(item.updatedAt || 0)) {
+        return other;
+      }
+      return item;
+    });
+    const extraSecondary = [];
+    secondaryList.forEach(item => {
+      if (item && item.id && !priById.has(item.id)) {
+        extraSecondary.push(item);
+      }
+    });
+    return [...extraSecondary, ...mergedPrimary];
+  }
+
+  // --------------------------------------------------------
   // データ読み込み & 保存
   // --------------------------------------------------------
   async loadData() {
@@ -158,18 +302,32 @@ class MathArchiveApp {
       this.statusMap = {};
     }
 
-    // 2. ローカルデータを取得
-    let localQuestions = null;
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      try {
+    // 2. ローカルデータを取得（IndexedDB を優先し、旧 localStorage に残っている未移行データも自動マージ）
+    const idbQuestions = await this.readQuestionsFromIDB();
+    let lsQuestions = null;
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          localQuestions = parsed;
+          lsQuestions = parsed;
         }
-      } catch (e) {
-        console.warn('LocalStorage data parse failed:', e);
       }
+    } catch (e) {
+      console.warn('LocalStorage data parse failed:', e);
+    }
+
+    let localQuestions = null;
+    if (idbQuestions && lsQuestions) {
+      localQuestions = this.mergeQuestionLists(idbQuestions, lsQuestions);
+      // 移行完了を確実に保存して旧 localStorage キーを解放
+      await this.writeQuestionsToIDB(localQuestions);
+    } else if (idbQuestions) {
+      localQuestions = idbQuestions;
+    } else if (lsQuestions) {
+      localQuestions = lsQuestions;
+      // 初回移行: localStorage -> IndexedDB
+      await this.writeQuestionsToIDB(localQuestions);
     }
 
     // 3. questions.json から最新データを取得してマージを試みる（スマホ・他端末で常に最新の問題を自動反映）
@@ -189,25 +347,7 @@ class MathArchiveApp {
             this.questions = remoteData;
           } else {
             // リモート(questions.json)の新しい順をベースにしつつ、この端末固有の新規問題や新しい編集を優先マージ
-            const remoteById = new Map();
-            remoteData.forEach(rq => remoteById.set(rq.id, rq));
-
-            const localOnlyNew = [];
-            const mergedRemote = remoteData.map(rq => {
-              const lq = localQuestions.find(item => item.id === rq.id);
-              if (lq && new Date(lq.updatedAt || 0) > new Date(rq.updatedAt || 0)) {
-                return lq;
-              }
-              return rq;
-            });
-
-            localQuestions.forEach(lq => {
-              if (!remoteById.has(lq.id)) {
-                localOnlyNew.push(lq);
-              }
-            });
-
-            this.questions = [...localOnlyNew, ...mergedRemote];
+            this.questions = this.mergeQuestionLists(remoteData, localQuestions);
           }
           this.saveQuestions(false);
           this.updateUnsyncedBanner();
@@ -278,11 +418,16 @@ class MathArchiveApp {
   }
 
   saveQuestions(triggerAutoSync = false) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.questions));
-    } catch (e) {
-      console.warn('localStorage save skipped (quota exceeded):', e);
-    }
+    const snapshot = Array.isArray(this.questions) ? this.questions.slice() : [];
+    this.writeQuestionsToIDB(snapshot).then((savedToIdb) => {
+      if (!savedToIdb) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+        } catch (e) {
+          console.warn('localStorage fallback save skipped (quota exceeded):', e);
+        }
+      }
+    });
     this.updateUnsyncedBanner();
     if (triggerAutoSync && this.githubConfig?.autoSync && this.githubConfig?.repo && this.githubConfig?.token) {
       this.pushToGitHub(true);
