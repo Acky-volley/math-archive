@@ -281,7 +281,7 @@
     "difficulty": 2,
     "tags": [
       "整数の性質",
-      "三角比",
+      "三平方の定理",
       "千葉大 (理)"
     ],
     "problem": "直角三角形 $\\mathrm{ABC}$ は、$\\angle\\mathrm{C}$ が直角で、各辺の長さは整数であるとする。辺 $\\mathrm{BC}$ の長さが $3$ 以上の素数 $p$ であるとき、以下の問いに答えよ。\n\n(1) 辺 $\\mathrm{AB},\\ \\mathrm{CA}$ の長さを $p$ を用いて表せ。\n\n(2) $\\tan\\angle\\mathrm{A}$ と $\\tan\\angle\\mathrm{B}$ は、いずれも整数にならないことを示せ。",
@@ -289,7 +289,7 @@
     "solution": "(1)\n\n$\\mathrm{AB} = c,\\ \\mathrm{CA} = b$（$b, c$ は正の整数）とおく。$\\angle\\mathrm{C} = 90^\\circ$ であるから、三平方の定理より\n\n$$b^2 + p^2 = c^2 \\iff (c - b)(c + b) = p^2$$\n\n$b, c$ は正の整数で $c > b > 0$ であるから、$c - b,\\ c + b$ はともに正の整数であり、$0 < c - b < c + b$ を満たす。\n\n$p$ は素数であるから、$p^2$ の正の約数は $1,\\ p,\\ p^2$ の $3$ つのみである。したがって、$c - b < c + b$ を満たす積の組は、\n\n$$c - b = 1,\\quad c + b = p^2$$\n\nの $1$ 通りに限られる。この連立方程式を解くと、\n\n$$c = \\dfrac{p^2 + 1}{2},\\quad b = \\dfrac{p^2 - 1}{2}$$\n\n（$p$ は $3$ 以上の素数すなわち奇数であるから $p^2 \\pm 1$ は偶数となり、$b, c$ はともに正の整数である。）\n\n以上より、\n\n$$\\bm{\\mathrm{AB} = \\dfrac{p^2 + 1}{2},\\quad \\mathrm{CA} = \\dfrac{p^2 - 1}{2}}$$\n\n(2)\n\n(1) より、\n\n$$\\tan\\angle\\mathrm{A} = \\dfrac{\\mathrm{BC}}{\\mathrm{CA}} = \\dfrac{p}{\\dfrac{p^2 - 1}{2}} = \\dfrac{2p}{p^2 - 1},\\quad \\tan\\angle\\mathrm{B} = \\dfrac{\\mathrm{CA}}{\\mathrm{BC}} = \\dfrac{\\dfrac{p^2 - 1}{2}}{p} = \\dfrac{p^2 - 1}{2p}$$\n\n- $\\tan\\angle\\mathrm{A}$ について：\n  $p \\geqq 3$ より、分母と分子の差は\n  $$(p^2 - 1) - 2p = (p - 1)^2 - 2 \\geqq (3 - 1)^2 - 2 = 2 > 0$$\n  よって $0 < 2p < p^2 - 1$ であり、\n  $$0 < \\tan\\angle\\mathrm{A} < 1$$\n  したがって、$\\tan\\angle\\mathrm{A}$ は整数にならない。\n- $\\tan\\angle\\mathrm{B}$ について：\n  $\\tan\\angle\\mathrm{B} = \\dfrac{p^2 - 1}{2p}$ が整数 $k$ であると仮定する。すると、\n  $$p^2 - 1 = 2pk \\iff p(p - 2k) = 1$$\n  左辺は素数 $p$（$\\geqq 3$）の倍数であるのに対し、右辺は $1$ であり矛盾する。したがって、$\\tan\\angle\\mathrm{B}$ も整数にならない。\n\n以上より、$\\tan\\angle\\mathrm{A}$ と $\\tan\\angle\\mathrm{B}$ はいずれも整数にならない。（証明終）\n\n---\n\n### 【詳細解説】\n\n#### 1. ピタゴラス数の具体例での検算\n\n- $p = 3$：$(\\mathrm{BC}, \\mathrm{CA}, \\mathrm{AB}) = (3, 4, 5)$、$\\tan\\angle\\mathrm{A} = \\dfrac{3}{4},\\ \\tan\\angle\\mathrm{B} = \\dfrac{4}{3}$。\n- $p = 5$：$(\\mathrm{BC}, \\mathrm{CA}, \\mathrm{AB}) = (5, 12, 13)$、$\\tan\\angle\\mathrm{A} = \\dfrac{5}{12},\\ \\tan\\angle\\mathrm{B} = \\dfrac{12}{5}$。\n\nどちらも互いに素な既約分数になっており、整数にならないことが実感できる。\n\n#### 2. (1) で「$b, c$ が実際に整数になること」の確認\n\n$p = 2$ のときは $c = \\dfrac{5}{2},\\ b = \\dfrac{3}{2}$ となって整数にならない。問題文に「$3$ 以上の素数 $p$」とあるのは、$p$ が奇素数であって $\\dfrac{p^2 \\pm 1}{2}$ が正の整数になることを保証するためである。",
     "alternative": "",
     "createdAt": "2026-12-19T13:49:00.560Z",
-    "updatedAt": "2026-12-21T23:57:19.273Z"
+    "updatedAt": "2026-12-22T02:13:42.638Z"
   },
   {
     "id": "q-1797688140460",
