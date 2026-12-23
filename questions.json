@@ -4930,19 +4930,20 @@
   {
     "id": "q-1795338130529",
     "title": "三角形の面積比と線分の長さの最小値",
-    "category": "数学I・A・Ⅱ・B",
+    "category": "数学I・A",
     "difficulty": 3,
     "tags": [
+      "図形と計量",
       "余弦定理",
       "正弦定理",
-      "岐阜大"
+      "岐阜大 (文)"
     ],
     "problem": "三角形 $\\mathrm{ABC}$ において，$\\mathrm{AB}=6,\\ \\mathrm{AC}=7,\\ \\mathrm{BC}=5$ とする。点 $\\mathrm{D}$ を辺 $\\mathrm{AB}$ 上に，点 $\\mathrm{E}$ を辺 $\\mathrm{AC}$ 上にとり，三角形 $\\mathrm{ADE}$ の面積が三角形 $\\mathrm{ABC}$ の面積の $\\dfrac{1}{3}$ となるようにする。辺 $\\mathrm{DE}$ の長さの最小値と，そのときの辺 $\\mathrm{AD}$，辺 $\\mathrm{AE}$ の長さを求めよ。",
     "hint": "三角形の辺や角は、正弦定理または余弦定理から求めよ。\n三角形の面積比や三角錐の体積比は、線分比の積で求めよ。\n和の最小値は、相加相乗平均の不等式で右辺を定数に調整することを疑え。",
     "solution": "$\\mathrm{AD}=x,\\ \\mathrm{AE}=y$ とおくと，点 $\\mathrm{D}, \\mathrm{E}$ はそれぞれ辺 $\\mathrm{AB}, \\mathrm{AC}$ 上にあるので，\n$$0 < x \\leqq 6,\\quad 0 < y \\leqq 7$$\n$\\triangle \\mathrm{ADE}$ と $\\triangle \\mathrm{ABC}$ は $\\angle \\mathrm{A}$ を共有しており，$\\triangle \\mathrm{ADE} = \\dfrac{1}{3}\\triangle \\mathrm{ABC}$ であるから，$$\\dfrac{x}{6} \\cdot \\dfrac{y}{7} = \\dfrac{1}{3}$$\n$$xy = 14$$\nここで $y = \\dfrac{14}{x} \\leqq 7$ より $x \\geqq 2$ であるから，$x$ のとりうる値の範囲は $2 \\leqq x \\leqq 6$ である．次に，$\\triangle \\mathrm{ABC}$ において余弦定理より，\n$$\\cos A = \\dfrac{6^2+7^2-5^2}{2 \\cdot 6 \\cdot 7} = \\dfrac{36+49-25}{84} = \\dfrac{60}{84} = \\dfrac{5}{7}$$\n$\\triangle \\mathrm{ADE}$ において余弦定理より，$$\\mathrm{DE}^2 = x^2 + y^2 - 2xy\\cos A = x^2 + y^2 - 2 \\cdot 14 \\cdot \\dfrac{5}{7} = x^2 + y^2 - 20$$\n$x^2 > 0,\\ y^2 > 0$ であるから，相加平均と相乗平均の大小関係より，\n$$x^2 + y^2 \\geqq 2\\sqrt{x^2 y^2} = 2xy = 28$$\n等号が成り立つのは $x^2 = y^2$ すなわち $x = y > 0$ のときであり，$xy = 14$ より $x = y = \\sqrt{14}$ である．$4 < 14 < 36$ より $2 < \\sqrt{14} < 6$ であるから，これは $2 \\leqq x \\leqq 6$（および $0 < y \\leqq 7$）を満たす。\nよって，$\\mathrm{DE}^2$ の最小値は $28 - 20 = 8$ である。$\\mathrm{DE} > 0$ より，$\\mathrm{DE}$ の最小値は $$\\sqrt{8} = 2\\sqrt{2}$$ \nこのときの辺の長さは $$\\mathrm{AD} = \\sqrt{14},\\ \\mathrm{AE} = \\sqrt{14}$$",
     "alternative": "",
     "createdAt": "2026-11-22T09:02:10.529Z",
-    "updatedAt": "2026-11-22T09:02:32.546Z"
+    "updatedAt": "2026-12-23T06:36:55.312Z"
   },
   {
     "id": "q-1795330640994",
