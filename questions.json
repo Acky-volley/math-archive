@@ -4635,7 +4635,7 @@
     "difficulty": 3,
     "tags": [
       "3次関数",
-      "最大最小",
+      "最大・最小",
       "広島工業大"
     ],
     "problem": "\\(a,\\ b\\) を定数とする。3次関数\n\\[\nf(x)=ax^2(x-3)+b\n\\]\nの区間 \\(0\\leqq x\\leqq3\\) における最大値が \\(1\\) で最小値が \\(-1\\) のとき、\\(a,\\ b\\) の値を求めよ。",
@@ -4643,7 +4643,7 @@
     "solution": "3次関数であるから \\(a\\neq0\\) である。\n\\[\nf(x)=ax^3-3ax^2+b\n\\]\nより、\n\\[\nf'(x)=3ax^2-6ax=3ax(x-2)\n\\]\nまた、\n\\[\nf(0)=f(3)=b,\\qquad f(2)=b-4a\n\\]\n$(i)$\\(a>0\\) のとき\n$$\n\\begin{array}{c|ccccc}\nx & 0 & \\cdots & 2 & \\cdots & 3 \\\\ \\hline\nf'(x) & 0 & - & 0 & + &  \\\\ \\hline\nf(x) & b & \\searrow & b-4a & \\nearrow & b\n\\end{array}\n$$\nしたがって、最大値は \\(b\\)、最小値は \\(b-4a\\) なので、\n\\[\n\\begin{cases}\nb=1,\\\\\nb-4a=-1\n\\end{cases}\n\\]\nこれを解いて、\n\\[\na=\\dfrac12,\\qquad b=1\n\\]\nこれは \\(a>0\\) を満たす。\n\n$(ii)$\\(a<0\\) のとき\n\n$$\n\\begin{array}{c|ccccc}\nx & 0 & \\cdots & 2 & \\cdots & 3 \\\\ \\hline\nf'(x) & 0 & + & 0 & - &  \\\\ \\hline\nf(x) & b & \\nearrow & b-4a & \\searrow & b\n\\end{array}\n$$\n\nしたがって、最大値は \\(b-4a\\)、最小値は \\(b\\) なので、\n\\[\n\\begin{cases}\nb-4a=1,\\\\\nb=-1\n\\end{cases}\n\\]\nこれを解いて、\n\\[\na=-\\dfrac12,\\qquad b=-1\n\\]\nこれは \\(a<0\\) を満たす。\n\n以上より、求める値は\n\\[\n{\n(a,b)=\\left(\\dfrac12,1\\right),\\\n\\left(-\\dfrac12,-1\\right)\n}.\n\\]",
     "alternative": "増減を調べて、最大値・最小値が \\(b\\) と \\(b-4a\\) だと分かった後は、場合分けをまとめて計算することもできる。\n\n最大値と最小値の差は \\(2\\) なので、\n\\[\n|b-(b-4a)|=1-(-1)\n\\]\nすなわち、\n\\[\n4|a|=2\n\\quad\\Longrightarrow\\quad\na=\\pm\\dfrac12.\n\\]\nまた、最大値と最小値の和は \\(0\\) なので、\n\\[\nb+(b-4a)=1+(-1)=0.\n\\]\nしたがって、\n\\[\n2b-4a=0\n\\quad\\Longrightarrow\\quad\nb=2a.\n\\]\nこれより、同じ2組の答えが得られる。最大・最小をとる場所が入れ替わる問題では、差の絶対値と和を使うと整理しやすい。",
     "createdAt": "2026-11-23T05:54:28.947Z",
-    "updatedAt": "2026-11-23T05:54:28.947Z"
+    "updatedAt": "2026-12-27T05:36:34.636Z"
   },
   {
     "id": "q-1795411344789",
