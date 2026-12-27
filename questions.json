@@ -179,7 +179,6 @@
     "difficulty": 3,
     "tags": [
       "微分法",
-      "接線",
       "3次関数",
       "数列",
       "漸化式",
@@ -190,7 +189,7 @@
     "solution": "### 【模範解答】\n\n(1)\n\n$f(x) = x^3 - sx$ より $f'(x) = 3x^2 - s$ である。\n点 $\\mathrm{P}(p, p^3 - sp)$ における接線 $l$ の方程式は、\n\n$$\\begin{aligned}\ny &= (3p^2 - s)(x - p) + p^3 - sp \\\\\n&= (3p^2 - s)x - 2p^3\n\\end{aligned}$$\n\n$C$ と $l$ の共有点の $x$ 座標は、\n\n$$x^3 - sx = (3p^2 - s)x - 2p^3 \\iff x^3 - 3p^2 x + 2p^3 = 0$$\n\n左辺は $x = p$ を重解にもつから、\n\n$$(x - p)^2(x + 2p) = 0$$\n\nよって $x = p,\\ -2p$。$p > 0$ より $-2p \\ne p$ であるから、点 $\\mathrm{Q}$ の $x$ 座標は $-2p$ であり、$y$ 座標は\n\n$$f(-2p) = (-2p)^3 - s(-2p) = -8p^3 + 2sp$$\n\n以上より、求める点 $\\mathrm{Q}$ の座標は\n\n$$\\bm{(-2p,\\ -8p^3 + 2sp)}$$\n\nである。\n\n(2)\n\n点 $\\mathrm{R}_{n+1}(x_{n+1}, y_{n+1})$ における $C$ の接線の方程式は、(1) と同様に $y = (3x_{n+1}^2 - s)x - 2x_{n+1}^3$ である。\nこの接線が $\\mathrm{R}_n(x_n, x_n^3 - sx_n)$ を通るから、\n\n$$x_n^3 - sx_n = (3x_{n+1}^2 - s)x_n - 2x_{n+1}^3$$\n\n整理して因数分解すると、\n\n$$2x_{n+1}^3 - 3x_n x_{n+1}^2 + x_n^3 = 0 \\iff (x_{n+1} - x_n)^2(2x_{n+1} + x_n) = 0$$\n\n規則より $\\mathrm{R}_{n+1} \\ne \\mathrm{R}_n$、すなわち $x_{n+1} \\ne x_n$ であるから、\n\n$$2x_{n+1} + x_n = 0 \\iff x_{n+1} = -\\dfrac{1}{2}x_n$$\n\n初項は $x_1 = 2$ であるから、数列 $\\{x_n\\}$ は初項 $2$、公比 $-\\dfrac{1}{2}$ の等比数列であり、\n\n$$x_n = 2\\left(-\\dfrac{1}{2}\\right)^{n-1}$$\n\n（すべての自然数 $n$ に対して $x_n \\ne 0$ なので $x_{n+1} = -\\dfrac{1}{2}x_n \\ne x_n$ が常に満たされ、$\\mathrm{R}_{n+1}$ は一意に定まる。）\n\nまた、$y_n = f(x_n) = x_n^3 - sx_n$ より、\n\n$$\\begin{aligned}\ny_n &= \\left\\{2\\left(-\\dfrac{1}{2}\\right)^{n-1}\\right\\}^3 - s \\cdot 2\\left(-\\dfrac{1}{2}\\right)^{n-1} \\\\\n&= 8\\left(-\\dfrac{1}{8}\\right)^{n-1} - 2s\\left(-\\dfrac{1}{2}\\right)^{n-1}\n\\end{aligned}$$\n\n```graph\ntitle: s = 1 のときの C: y = x^3 - x と点列 R_1 → R_2 → R_3\naxes: [x, y]\ndomain: [-1.8, 2.5]\nrange: [-2.5, 7]\naspect: free\ny = x^3 - x | color: #3b82f6 | label: C: y = x^3 - x\ny = 2*x + 2 | dashed | color: #ef4444 | label: R_1 から R_2 への接線\ny = -0.25*x - 0.25 | dashed | color: #10b981 | label: R_2 から R_3 への接線\npoint: (2, 6) | label: R_1(2, 6) | color: #3b82f6 | guide: false\npoint: (-1, 0) | label: R_2(-1, 0) | color: #ef4444 | guide: false\npoint: (0.5, -0.375) | label: R_3(1/2, -3/8) | color: #10b981 | guide: false\n```\n\n以上より、\n\n$$\\bm{x_n = 2\\left(-\\dfrac{1}{2}\\right)^{n-1},\\quad y_n = 8\\left(-\\dfrac{1}{8}\\right)^{n-1} - 2s\\left(-\\dfrac{1}{2}\\right)^{n-1}}$$\n\nである。\n\n---\n\n### 【詳細解説】\n\n#### 1. 落とし穴（$\\mathrm{R}_n$ と $\\mathrm{R}_{n+1}$ の対応の向き）\n\n(1) では「接点が $\\mathrm{P}(p, f(p))$、もう $1$ つの共有点が $\\mathrm{Q}(-2p, f(-2p))$」であったが、(2) では「$\\mathrm{R}_n$ を通って $\\mathrm{R}_{n+1}$ で接する」ので、$\\mathrm{R}_{n+1}$ が接点、$\\mathrm{R}_n$ がもう $1$ つの共有点に対応する。うっかり $x_{n+1} = -2x_n$ と逆にしないよう注意すること。\n\n#### 2. (1) の $p > 0$ の条件を (2) でそのまま使えない理由\n\n(2) では $x_2 = -1 < 0$ のように負の座標も現れるため、(1) の「$p > 0$」の前提に頼らず、解答のように接線方程式に直接代入して $(x_{n+1} - x_n)^2(2x_{n+1} + x_n) = 0$ を導いておくと符号にかかわらず厳密に示せる。",
     "alternative": "",
     "createdAt": "2026-12-19T13:49:01.560Z",
-    "updatedAt": "2026-12-19T13:49:01.560Z"
+    "updatedAt": "2026-12-27T05:38:08.900Z"
   },
   {
     "id": "q-1797688141460",
