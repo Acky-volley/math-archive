@@ -5069,7 +5069,7 @@
     "difficulty": 4,
     "tags": [
       "2次関数",
-      "最大最小",
+      "最大・最小",
       "関西学院大"
     ],
     "problem": "$a$は$1\\leqq a< 2$をみたす定数である。辺ABの長さが$a$、辺ADの長さが1である長方形ABCDがあり、半径$x$の円$O$と半径$y$の円$O'$がこの長方形に含まれている。また、円$O$は2辺AB, ADに接し、円$O'$は2辺CB, CDに接し、2つの円$O$と$O'$は互いに外接している。このとき、\n(1) $x+y$を$a$の式で表せ。\n(2) $x$の取り得る値の範囲を求めよ。\n(3) $x, y$の値が変化するとき、2つの円$O, O'$の面積の和の最大値と最小値を求めよ。",
@@ -5077,7 +5077,7 @@
     "solution": "(1) \n座標平面上で、$\\mathrm{A}(0, 0), \\mathrm{B}(a, 0), \\mathrm{C}(a, 1), \\mathrm{D}(0, 1)$ とおく。\n円 $O$ は辺 $\\mathrm{AB}, \\mathrm{AD}$ に接し、円 $O'$ は辺 $\\mathrm{CB}, \\mathrm{CD}$ に接するから、それぞれの中心の座標は$$O(x, x), \\quad O'(a - y, 1 - y)$$\nまた、$2$ 円が長方形 $\\mathrm{ABCD}$ に含まれるための条件は、$1 \\leqq a < 2$ より\n$$0 < x \\leqq \\dfrac{1}{2}, \\quad 0 < y \\leqq \\dfrac{1}{2} \\quad \\cdots ①$$\n$2$ 円 $O, O'$ が互いに外接することから、\n$OO' = x + y$ すなわち $OO'^2 = (x + y)^2$ \n$$\\{(a - y) - x\\}^2 + \\{(1 - y) - x\\}^2 = (x + y)^2$$\nここで $s = x + y$ とおくと、\n$$(a - s)^2 + (1 - s)^2 = s^2$$\n展開して整理すると、\n$$s^2 - 2(a + 1)s + a^2 + 1 = 0$$\nこれを解くと、\n$$s = (a + 1) \\pm \\sqrt{(a + 1)^2 - (a^2 + 1)} = a + 1 \\pm \\sqrt{2a}$$\n①より $s = x + y \\leqq 1$ である一方、$1 \\leqq a < 2$ のとき $a + 1 + \\sqrt{2a} > 2$ であるから、$s = a + 1 - \\sqrt{2a}$ \nよって、$$x + y = a + 1 - \\sqrt{2a}$$\n(2) \n$s = a + 1 - \\sqrt{2a}$ とおいたまま、$s$ の取り得る値の範囲を調べる。\n$t = \\sqrt{a}$ とおくと、$1 \\leqq t < \\sqrt{2}$ であり、\n$$s = t^2 - \\sqrt{2}t + 1 = \\left(t - \\dfrac{\\sqrt{2}}{2}\\right)^2 + \\dfrac{1}{2}$$\n$\\dfrac{\\sqrt{2}}{2} < 1 \\leqq t < \\sqrt{2}$ であるから、$s$ は $t$ について単調に増加する。\nよって、$$2 - \\sqrt{2} \\leqq s < 1 \\quad \\cdots ②$$\n特に $2 - \\sqrt{2} > \\dfrac{1}{2}$ であるから、$\\dfrac{1}{2} < s < 1$ が成り立つ。$y = s - x$ を①に代入すると、\n$$0 < x \\leqq \\dfrac{1}{2} \\quad \\text{かつ} \\quad 0 < s - x \\leqq \\dfrac{1}{2}$$\nすなわち、$$0 < x \\leqq \\dfrac{1}{2} \\quad \\text{かつ} \\quad s - \\dfrac{1}{2} \\leqq x < s$$\n$\\dfrac{1}{2} < s < 1$ より $0 < s - \\dfrac{1}{2} < \\dfrac{1}{2} < s$ であるから、求める $x$ の範囲は\n$$s - \\dfrac{1}{2} \\leqq x \\leqq \\dfrac{1}{2}$$\n$s$ を元に戻して、$$a + \\dfrac{1}{2} - \\sqrt{2a} \\leqq x \\leqq \\dfrac{1}{2}$$\n(3) \n$2$ つの円 $O, O'$ の面積の和を $S$ とおくと、$y = s - x$ より\n$$S = \\pi(x^2 + y^2) = \\pi\\{x^2 + (s - x)^2\\} = \\pi(2x^2 - 2sx + s^2) = 2\\pi\\left(x - \\dfrac{s}{2}\\right)^2 + \\dfrac{s^2}{2}\\pi$$\n$x$ の定義域 $s - \\dfrac{1}{2} \\leqq x \\leqq \\dfrac{1}{2}$ について、区間の中点は$$\\dfrac{\\left(s - \\dfrac{1}{2}\\right) + \\dfrac{1}{2}}{2} = \\dfrac{s}{2}$$であり、これは放物線の軸 $x = \\dfrac{s}{2}$ と一致する。\nしたがって、$S$ は $x = \\dfrac{s}{2}$ で最小となり、区間の両端 $x = \\dfrac{1}{2}, s - \\dfrac{1}{2}$ で最大となる。\n最小値（$x = \\dfrac{s}{2}$ のとき）\n$$\\dfrac{s^2}{2}\\pi = \\dfrac{1}{2}(a + 1 - \\sqrt{2a})^2\\pi$$\n最大値（$x = \\dfrac{1}{2}$ のとき、$y = s - \\dfrac{1}{2}$）：$$\\left\\{\\left(\\dfrac{1}{2}\\right)^2 + \\left(s - \\dfrac{1}{2}\\right)^2\\right\\}\\pi = \\left(s^2 - s + \\dfrac{1}{2}\\right)\\pi$$\nここで $s = a + 1 - \\sqrt{2a}$ を代入して整理すると、\n$$s^2 - s + \\dfrac{1}{2} = \\left(a + \\dfrac{1}{2} - \\sqrt{2a}\\right)^2 + \\dfrac{1}{4} = a^2 + 3a + \\dfrac{1}{2} - (2a + 1)\\sqrt{2a}$$\n以上より、\n最大値：$\\left\\{a^2 + 3a + \\dfrac{1}{2} - (2a + 1)\\sqrt{2a}\\right\\}\\pi$\n最小値：$\\dfrac{1}{2}(a + 1 - \\sqrt{2a})^2\\pi$",
     "alternative": "",
     "createdAt": "2026-11-22T02:30:09.832Z",
-    "updatedAt": "2026-11-22T02:30:09.832Z"
+    "updatedAt": "2026-12-27T05:37:29.937Z"
   },
   {
     "id": "q-1795309684840",
