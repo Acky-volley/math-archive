@@ -4603,14 +4603,14 @@
     "difficulty": 3,
     "tags": [
       "整数",
-      "鳥取大"
+      "鳥取大 (文)"
     ],
     "problem": "等式\n\\[\n\\left(1+\\dfrac1a\\right)\\left(1+\\dfrac1b\\right)\\left(1+\\dfrac1c\\right)=2\n\\]\nを満たす正の整数の組 \\((a,b,c)\\) で \\(a\\geqq b\\geqq c\\) を満たすものをすべて求めよ。",
     "hint": "整数問題は、不等式評価を考えよ。\n整数問題は、「(因数分解された式)＝定数」の形を目指せ。",
     "solution": "\\(a\\geqq b\\geqq c\\) より、\n\\[\n2=\\left(1+\\dfrac1a\\right)\\left(1+\\dfrac1b\\right)\\left(1+\\dfrac1c\\right)\n\\leqq \\left(1+\\dfrac1c\\right)^3.\n\\]\n\\(c\\geqq4\\) なら、右辺は \\(\\left(\\dfrac54\\right)^3=\\dfrac{125}{64}<2\\) となり矛盾する。\nまた、\\(c=1\\) なら第3因数が \\(2\\) で、他の2因数はともに \\(1\\) より大きいから、積は \\(2\\) を超える。\nしたがって \\(c=2,3\\) である。\n\n$(i)$\\(c=2\\) のとき\n与式の分母を払うと、\n\\[\n3(a+1)(b+1)=4ab\n\\quad\\Longleftrightarrow\\quad\nab-3a-3b=3\n\\quad\\Longleftrightarrow\\quad\n(a-3)(b-3)=12\n\\]\nここで \\(a(b-3)=3(b+1)>0\\) より \\(b-3>0\\) である。\\(a-3\\geqq b-3\\) なので、因数の組は\n\\[\n(a-3,b-3)=(12,1),\\ (6,2),\\ (4,3).\n\\]\nよって \\((a,b)=(15,4),\\ (9,5),\\ (7,6)\\) である。\n$(ⅱ)$\\(c=3\\) のとき\n\\[\n4(a+1)(b+1)=6ab\n\\quad\\Longleftrightarrow\\quad\nab-2a-2b=2\n\\quad\\Longleftrightarrow\\quad\n(a-2)(b-2)=6\n\\]\n\\(b\\geqq c=3\\) より \\(a-2\\geqq b-2\\geqq1\\) である。したがって、\n\\[\n(a-2,b-2)=(6,1),\\ (3,2)\n\\]\nより、\\((a,b)=(8,3),\\ (5,4)\\) である。\n以上の組はすべて \\(a\\geqq b\\geqq c\\) を満たす。\nよって、求める組は\n$$(a, b, c)=(15, 4, 2), (9, 5, 2), (7, 6, 2), (8, 3, 3), (5, 4, 3)$$",
     "alternative": "",
     "createdAt": "2026-11-23T08:22:04.092Z",
-    "updatedAt": "2026-11-23T08:26:45.648Z"
+    "updatedAt": "2026-12-28T04:17:33.224Z"
   },
   {
     "id": "q-1795416850179",
