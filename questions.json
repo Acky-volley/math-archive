@@ -4342,14 +4342,14 @@
       "図形と計量",
       "三平方の定理",
       "余弦定理",
-      "大阪教育大"
+      "大阪教育大 (文)"
     ],
     "problem": "1辺の長さが \\(6\\) の正四面体 \\(ABCD\\) について、辺 \\(BC\\) を \\(1:2\\) の比に内分する点を \\(E\\)、辺 \\(CD\\) の中点を \\(M\\) とする。次の問いに答えよ。\n（1）線分 \\(AM,AE,EM\\) の長さを求めよ。\n（2）\\(\\angle EAM=\\theta\\) とおくとき、\\(\\cos\\theta\\) の値を求めよ。\n（3）三角形 \\(AEM\\) の面積を求めよ。",
     "hint": "立体は、平面の問題に分解せよ。\n三角形の辺や角は、正弦定理または余弦定理から求めよ。",
     "solution": "(1)\n\\(BE:EC=1:2\\)、\\(BC=6\\) より \\(BE=2,\\ EC=4\\) である。また、\\(M\\) は \\(CD\\) の中点なので \\(CM=3\\) である。\n正三角形 \\(ACD\\) では、中線 \\(AM\\) は辺 \\(CD\\) に垂直である。よって三平方の定理より、\n\\[\nAM^2=AC^2-CM^2=6^2-3^2=27.\n\\]\n次に、\\(\\triangle ABE\\) では \\(\\angle ABE=60^\\circ\\)、\\(\\triangle ECM\\) では \\(\\angle ECM=60^\\circ\\) である。それぞれに余弦定理を用いると、\n\\[\n\\begin{aligned}\nAE^2&=6^2+2^2-2\\cdot6\\cdot2\\cos60^\\circ=28,\\\\\nEM^2&=4^2+3^2-2\\cdot4\\cdot3\\cos60^\\circ=13.\n\\end{aligned}\n\\]\nしたがって、\n\\[\n{AM=3\\sqrt3,\\qquad AE=2\\sqrt7,\\qquad EM=\\sqrt{13}}\n\\]\n(2)\n\\(\\triangle AEM\\) で、角 \\(\\theta=\\angle EAM\\) の向かい側にある辺は \\(EM\\) である。\n余弦定理より、\n\\[\n\\cos\\theta\n=\\dfrac{AE^2+AM^2-EM^2}{2\\cdot AE\\cdot AM}\n=\\dfrac{28+27-13}{2\\cdot2\\sqrt7\\cdot3\\sqrt3}\n={\\dfrac{\\sqrt{21}}6}\n\\]\n(3)\n\\(\\theta\\) は三角形の内角なので \\(\\sin\\theta>0\\) である。（2）より、\n\\[\n\\sin\\theta=\\sqrt{1-\\cos^2\\theta}\n=\\sqrt{1-\\dfrac{21}{36}}\n=\\dfrac{\\sqrt{15}}6.\n\\]\nしたがって、面積は\n\\[\n\\dfrac12\\cdot AE\\cdot AM\\sin\\theta\n=\\dfrac12\\cdot2\\sqrt7\\cdot3\\sqrt3\\cdot\\dfrac{\\sqrt{15}}6\n={\\dfrac{3\\sqrt{35}}2}\n\\]",
     "alternative": "",
     "createdAt": "2026-11-24T23:42:08.691Z",
-    "updatedAt": "2026-11-24T23:42:08.691Z"
+    "updatedAt": "2026-12-28T04:17:50.980Z"
   },
   {
     "id": "q-1795505850611",
