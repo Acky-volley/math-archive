@@ -4966,19 +4966,20 @@
   {
     "id": "q-1795338783391",
     "title": "座標平面上の点と正弦の最大値",
-    "category": "数学I・A・Ⅱ・B",
+    "category": "数学II・B",
     "difficulty": 4,
     "tags": [
+      "図形と計量",
       "余弦定理",
       "正弦定理",
-      "北海道大"
+      "北海道大 (文)"
     ],
     "problem": "平面上の4点 $\\mathrm{O}(0,\\ 0),\\ \\mathrm{A}(0,\\ 3),\\ \\mathrm{B}(1,\\ 0),\\ \\mathrm{C}(3,\\ 0)$ について，\n(1) $\\sin \\angle \\mathrm{BAC}$ の値を求めよ。\n(2) 点 $\\mathrm{P}$ が線分 $\\mathrm{OA}$ 上を動くとき，$\\sin \\angle \\mathrm{BPC}$ の最大値とそれを与える点 $\\mathrm{P}$ の座標を求めよ。",
     "hint": "三角形の辺や角は、正弦定理または余弦定理から求めよ。\n分数関数の最大・最小は、相加相乗平均の不等式を疑え。",
     "solution": "(1) \n与えられた点の座標より，\n$$\\mathrm{AB} = \\sqrt{1^2+3^2} = \\sqrt{10},\\quad \\mathrm{AC} = \\sqrt{3^2+3^2} = 3\\sqrt{2},\\quad \\mathrm{BC} = 3-1 = 2$$\n$\\triangle \\mathrm{ABC}$ の面積は，底辺を $\\mathrm{BC}=2$，高さを $\\mathrm{OA}=3$ とみて $\\dfrac{1}{2} \\cdot 2 \\cdot 3 = 3$ である．一方，$\\triangle \\mathrm{ABC} = \\dfrac{1}{2}\\mathrm{AB} \\cdot \\mathrm{AC}\\sin \\angle \\mathrm{BAC}$ であるから，\n$$\\dfrac{1}{2} \\cdot \\sqrt{10} \\cdot 3\\sqrt{2} \\sin \\angle \\mathrm{BAC} = 3$$\n$$3\\sqrt{5}\\sin \\angle \\mathrm{BAC} = 3$$\nよって，$$\\sin \\angle \\mathrm{BAC} = \\dfrac{1}{\\sqrt{5}} = \\dfrac{\\sqrt{5}}{5}$$\n(2) \n点 $\\mathrm{P}$ は線分 $\\mathrm{OA}$ 上を動くので，$\\mathrm{P}(0,\\ t)$（$0 \\leqq t \\leqq 3$）とおく。\n$t = 0$ のとき，3点 $\\mathrm{P}, \\mathrm{B}, \\mathrm{C}$ は一直線上にあるため $\\angle \\mathrm{BPC} = 0^\\circ$ となり，$\\sin \\angle \\mathrm{BPC} = 0$ である。\n$0 < t \\leqq 3$ のとき，$\\mathrm{PB} = \\sqrt{1+t^2}$，$\\mathrm{PC} = \\sqrt{9+t^2}$\n(1)と同様に $\\triangle \\mathrm{PBC}$ の面積を2通りで表すと，$$\\dfrac{1}{2} \\cdot \\sqrt{1+t^2}\\sqrt{9+t^2} \\sin \\angle \\mathrm{BPC} = \\dfrac{1}{2} \\cdot 2 \\cdot t$$\n$$\\sin \\angle \\mathrm{BPC} = \\dfrac{2t}{\\sqrt{(1+t^2)(9+t^2)}} = \\dfrac{2t}{\\sqrt{t^4+10t^2+9}}$$\n$t > 0$ であるから，分母と分子を $t$ で割ると，\n$$\\sin \\angle \\mathrm{BPC} = \\dfrac{2}{\\sqrt{t^2 + 10 + \\dfrac{9}{t^2}}}$$\n$t^2 > 0$ より，相加平均と相乗平均の大小関係から，\n$$t^2 + \\dfrac{9}{t^2} \\geqq 2\\sqrt{t^2 \\cdot \\dfrac{9}{t^2}} = 6$$\n等号が成り立つのは $t^2 = \\dfrac{9}{t^2}$ すなわち $t = \\sqrt{3}$（$t > 0$）のときであり，これは $0 < t \\leqq 3$ を満たす。このとき分母 $\\sqrt{t^2 + 10 + \\dfrac{9}{t^2}}$ は最小値 $\\sqrt{6+10} = 4$ をとるから，$\\sin \\angle \\mathrm{BPC}$ は最大となる。したがって最大値は \n$$\\dfrac{2}{4} = \\dfrac{1}{2}$$ であり，それを与える点 $\\mathrm{P}$ の座標は $$(0,\\ \\sqrt{3})$$",
     "alternative": "",
     "createdAt": "2026-11-22T09:13:03.391Z",
-    "updatedAt": "2026-11-22T09:13:32.009Z"
+    "updatedAt": "2026-12-28T13:20:07.315Z"
   },
   {
     "id": "q-1795338130529",
