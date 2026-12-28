@@ -4699,15 +4699,16 @@
     "category": "数学I・A",
     "difficulty": 3,
     "tags": [
+      "確率",
       "条件付き確率",
-      "小樽商科大"
+      "小樽商科大 (文)"
     ],
     "problem": "青玉10個、黄玉10個、黒玉10個、緑玉10個、赤玉10個の合計50個が入った壺がある。\n最初に1個とり出して、見ずに箱にしまっておく。その後、壺から1個ずつ玉を戻さずに3回とり出したら、3個とも赤玉であった。\n箱にしまっておいた玉が赤玉である確率を求めよ。",
     "hint": "条件付き確率は、確率を2つ求めよ。\n場合の数・確率の問題は、いかに状況を整理するかを考えよ。\n場合の数・確率の問題は、常に数え上げる意識を持つべし（別解）。",
     "solution": "最初に箱にしまった玉が赤玉である事象を \\(A\\)、その後に取り出した3個がすべて赤玉である事象を \\(B\\) とする。\n\n求める確率は、\n\\[\nP(A\\mid B)=\\dfrac{P(A\\cap B)}{P(B)}\n\\]\n\nまず、\n\\[\nP(A)=\\dfrac{10}{50}\n\\]\n\nである。\n\n最初の玉が赤玉なら、壺には赤玉が9個残るから、\n\\[\nP(B\\mid A)\n=\\dfrac9{49}\\cdot\\dfrac8{48}\\cdot\\dfrac7{47}\n\\]\n\n\nしたがって、\n\\[\nP(A\\cap B)=\\dfrac{10}{50}\\cdot\\dfrac9{49}\n\\cdot\\dfrac8{48}\\cdot\\dfrac7{47}\n\\]\n\nである。\n\n一方、最初の玉が赤玉以外である確率は、\n\\[\nP(A^c)=\\dfrac{40}{50}\n\\]\n\n\nこの場合、壺には赤玉が10個残るから、\n\\[\nP(B\\mid A^c)=\\dfrac{10}{49}\\cdot\\dfrac9{48}\\cdot\\dfrac8{47}\n\\]\n\nとなる。\n\nよって、\n\\[\n\\begin{aligned}\nP(B)={}&\\dfrac{10}{50}\\cdot\\dfrac9{49}\\cdot\\dfrac8{48}\\cdot\\dfrac7{47}\\\\\n&+\\dfrac{40}{50}\\cdot\\dfrac{10}{49}\\cdot\\dfrac9{48}\\cdot\\dfrac8{47}\n\\end{aligned}\n\\]\n\nである。\n\nしたがって、\n\\[\n\\begin{aligned}\nP(A\\mid B)&=\\dfrac{P(A\\cap B)}{P(B)}\\\\[3pt]\n&=\\dfrac{10\\cdot9\\cdot8\\cdot7}{10\\cdot9\\cdot8\\cdot7+40\\cdot10\\cdot9\\cdot8}\\\\[3pt]\n&=\\dfrac7{7+40}\\\\[3pt]\n&=\\dfrac7{47}\n\\end{aligned}\n\\]\n\n\n答えは\n\\[\n{\\dfrac7{47}}\n\\]",
     "alternative": "",
     "createdAt": "2026-11-23T02:42:16.571Z",
-    "updatedAt": "2026-11-23T02:42:16.571Z"
+    "updatedAt": "2026-12-28T04:23:36.152Z"
   },
   {
     "id": "q-1795400974475",
