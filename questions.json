@@ -4802,14 +4802,14 @@
     "tags": [
       "三角関数",
       "定数分離",
-      "茨城大"
+      "茨城大 (文)"
     ],
     "problem": "方程式\n\\[\n2\\sin^2\\theta-\\cos2\\theta+2\\sqrt3\\sin\\theta+a=0\n\\]\nについて、次の各問に答えよ。ただし、\\(a\\) を実数とし、\\(0\\leqq\\theta<2\\pi\\) とする。\n(1) \\(a=1\\) のとき、\\(\\theta\\) の値を求めよ。\n(2) この方程式が解をもつとき、\\(a\\) のとり得る値の範囲を求めよ。",
     "hint": "複数の三角関数の波を含む方程式は、1つの波に統一せよ。\n三角関数の諸公式は、加法定理から導ける。\n定数を含む方程式では、定数を含む項を分離せよ。\n2次関数$f(x)$の最大値・最小値は、$f(x)$の軸と区間の端点に注目せよ。\n",
     "solution": "(1)\n倍角の公式より、\n\\[\n\\cos2\\theta=1-2\\sin^2\\theta\n\\]\nであるから、与えられた方程式は\n\\[\n4\\sin^2\\theta+2\\sqrt3\\sin\\theta+a-1=0\n\\]\nと変形できる。\n\\(a=1\\) を代入すると、\n\\[\n4\\sin^2\\theta+2\\sqrt3\\sin\\theta=0\n\\]\n\n\\[\n2\\sin\\theta(2\\sin\\theta+\\sqrt3)=0\n\\]\n\nよって、\n\\[\n\\sin\\theta=0,\\quad-\\dfrac{\\sqrt3}{2}\n\\]\n\nとなる。\n\n\\(0\\leqq\\theta<2\\pi\\) より、\n\n答えは\n\\[\n{\\theta=0,\\ \\pi,\\ \\dfrac{4\\pi}{3},\\ \\dfrac{5\\pi}{3}}\n\\]\n\n\n\n(2)\n与えられた方程式を \\(a\\) について整理すると、\n\\[\na=1-4\\sin^2\\theta-2\\sqrt3\\sin\\theta\n\\]\n\n\nここで、\\(t=\\sin\\theta\\) と置くと、\\(-1\\leqq t\\leqq1\\) であり、\n\\[\na=-4t^2-2\\sqrt3t+1\n\\]\n\n\\[\n=-4\\left(t+\\dfrac{\\sqrt3}{4}\\right)^2+\\dfrac74\n\\]\n\n\\(-1<-\\dfrac{\\sqrt3}{4}<1\\) より、最大値は \\(t=-\\dfrac{\\sqrt3}{4}\\) のとき、\n\\[\na_{\\max}=\\dfrac74\n\\]\n\nまた、2次の係数が負であるから、最小値は区間の端点でとる。\n\\[\n\\begin{aligned}\nt=-1&\\text{ のとき }a=-3+2\\sqrt3\\\\\nt=1&\\text{ のとき }a=-3-2\\sqrt3\n\\end{aligned}\n\\]\n\nしたがって、\n\\[\na_{\\min}=-3-2\\sqrt3\n\\]\n\n以上より、求める \\(a\\) の範囲は\n\\[\n{-3-2\\sqrt3\\leqq a\\leqq\\dfrac74}\n\\]",
     "alternative": "",
     "createdAt": "2026-11-23T00:16:41.931Z",
-    "updatedAt": "2026-11-23T00:16:41.931Z"
+    "updatedAt": "2026-12-28T04:18:08.619Z"
   },
   {
     "id": "q-1795392475568",
