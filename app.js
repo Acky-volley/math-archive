@@ -87,6 +87,7 @@ class MathArchiveApp {
     this._ghPushInFlight = false;
     this._ghPushPending = null;
     this._ghLastShaMap = new Map();
+    this._deletedIdsThisSession = new Set();
 
     this.init();
   }
@@ -5453,6 +5454,7 @@ class MathArchiveApp {
       return;
     }
 
+    this._deletedIdsThisSession.add(id);
     this.questions = this.questions.filter(q => q.id !== id);
     delete this.statusMap[id];
     this.saveQuestions(true);
@@ -5594,6 +5596,23 @@ class MathArchiveApp {
     return await this.fetchGitHubShaViaGitTree(repo, branch, path, headers);
   }
 
+  async fetchRemoteQuestionsBySha(repo, sha, headers) {
+    if (!sha) return null;
+    try {
+      const blobUrl = `https://api.github.com/repos/${repo}/git/blobs/${sha}?_t=${this.makeGitHubCacheBustToken()}`;
+      const blobRes = await fetch(blobUrl, { headers, cache: 'no-store' });
+      if (!blobRes.ok) return null;
+      const blobData = await blobRes.json();
+      if (!blobData || !blobData.content) return null;
+      const decodedStr = this.decodeBase64ToUtf8(blobData.content);
+      const parsed = JSON.parse(decodedStr);
+      return Array.isArray(parsed) ? parsed : null;
+    } catch (e) {
+      console.warn('fetchRemoteQuestionsBySha failed:', e);
+      return null;
+    }
+  }
+
   async pushToGitHub(silent = false) {
     this.saveGitHubConfig(false);
     const { repo, branch, path, token } = this.githubConfig;
@@ -5637,6 +5656,28 @@ class MathArchiveApp {
         // 1. キャッシュ完全無効で最新 SHA を取得 (2回目以降は Git Tree API で確実に最新 SHA を取得)
         const preferTree = attempt > 1;
         const sha = await this.fetchLatestGitHubFileSha(repo, branch, path, headers, preferTree);
+
+        // 1.5 リモート側が未知の SHA に更新されている場合、他端末・外部登録の問題を消さないよう先に取得してマージ
+        const lastKnownSha = this._ghLastShaMap.get(cacheKey);
+        if (sha && sha !== lastKnownSha) {
+          const remoteList = await this.fetchRemoteQuestionsBySha(repo, sha, headers);
+          if (Array.isArray(remoteList) && remoteList.length > 0) {
+            const filteredRemote = remoteList.filter(rq => rq && rq.id && !this._deletedIdsThisSession.has(rq.id));
+            const prevCount = this.questions.length;
+            const merged = this.mergeQuestionLists(filteredRemote, this.questions);
+            if (Array.isArray(merged) && merged.length > 0) {
+              this.questions = merged;
+              this.saveQuestions(false);
+              if (merged.length !== prevCount) {
+                this.render();
+                if (this.currentMode === 'admin') {
+                  this.renderAdminTable();
+                  this.updateAdminCount();
+                }
+              }
+            }
+          }
+        }
 
         // 2. 最新の this.questions を UTF-8 -> Base64 変換して PUT
         const snapshotQuestions = this.questions.slice();
