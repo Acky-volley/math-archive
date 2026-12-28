@@ -4785,14 +4785,14 @@
     "difficulty": 3,
     "tags": [
       "三角関数",
-      "熊本大"
+      "熊本大 (文)"
     ],
     "problem": "関数\n\\[\ny=\\sqrt3\\sin2x-\\cos2x+2\\sin x-2\\sqrt3\\cos x\n\\]\nについて、以下の問いに答えよ。\n(1) \\(\\sin x-\\sqrt3\\cos x=t\\) とおいて、\\(y\\) を \\(t\\) の式で表せ。\n(2) \\(0\\leqq x\\leqq\\dfrac{2\\pi}{3}\\) のとき、\\(y\\) の最大値および最小値を求めよ。",
     "hint": "複数の三角関数の波を含む方程式は、1つの波に統一せよ。\n三角関数の諸公式は、加法定理から導ける。\n角が複雑な三角関数は、角を固まりで考えよ。\n2次関数$f(x)$の最大値・最小値は、$f(x)$の軸と区間の端点に注目せよ。",
     "solution": "(1)\n\n\\(t=\\sin x-\\sqrt3\\cos x\\) より、\n\\[\n\\begin{aligned}\n&t^2=(\\sin x-\\sqrt3\\cos x)^2\\\\\n&=\\sin^2x-2\\sqrt3\\sin x\\cos x+3\\cos^2x\\\\\n&=2+\\cos2x-\\sqrt3\\sin2x\n\\end{aligned}\n\\]\n\nしたがって、\n\\[\n\\sqrt3\\sin2x-\\cos2x=2-t^2\n\\]\n\nである。\n\nまた、\n\\[\n2\\sin x-2\\sqrt3\\cos x=2t\n\\]\n\nより、\n\\[\n\\begin{aligned}\ny&=2-t^2+2t\\\\\n&=-(t-1)^2+3\n\\end{aligned}\n\\]\n\nよって、答えは\n\\[\n{y=-(t-1)^2+3}\n\\]\n\n(2)\n\n三角関数の合成により、\n\\[\n\\begin{aligned}\nt&=\\sin x-\\sqrt3\\cos x\\\\\n&=2\\sin\\left(x-\\dfrac{\\pi}{3}\\right)\n\\end{aligned}\n\\]\n\n\\(0\\leqq x\\leqq\\dfrac{2\\pi}{3}\\) より、\n\\[\n-\\dfrac{\\pi}{3}\\leqq x-\\dfrac{\\pi}{3}\\leqq\\dfrac{\\pi}{3}\n\\]\n\nであるから、\n\\[\n-\\dfrac{\\sqrt3}{2}\n\\leqq\\sin\\left(x-\\dfrac{\\pi}{3}\\right)\n\\leqq\\dfrac{\\sqrt3}{2}\n\\]\n\nしたがって、\n\\[\n{-\\sqrt3\\leqq t\\leqq\\sqrt3}\n\\]\n\n(1)より、\n\\[\ny=-(t-1)^2+3\n\\]\n\nであり、この2次関数の軸は \\(t=1\\) である。\n\\[\n-\\sqrt3<1<\\sqrt3\n\\]\n\nより、\\(t=1\\) のとき最大値\n\\[\ny_{\\max}=3\n\\]\n\nをとる。\n\n一方、下に凸の2次関数であるから、最小値は区間の端点でとる。\n\\[\n\\begin{aligned}\nt=-\\sqrt3\\text{ のとき}\\quad\ny&=3-(-\\sqrt3-1)^2\\\\\n&=-1-2\\sqrt3\n\\end{aligned}\n\\]\n\n\\[\n\\begin{aligned}\nt=\\sqrt3\\text{ のとき}\\quad\ny&=3-(\\sqrt3-1)^2\\\\\n&=-1+2\\sqrt3\n\\end{aligned}\n\\]\n\nよって、\n\\[\n-1-2\\sqrt3<-1+2\\sqrt3\n\\]\n\nより、最小値は \\(-1-2\\sqrt3\\) である。\n\n以上から、答えは\n\\[\n\\begin{aligned}\n\\text{最大値}&=3\\\\\n\\text{最小値}&=-1-2\\sqrt3\n\\end{aligned}\n\\]\n\nなお、最大値は \\(x=\\dfrac{\\pi}{2}\\)、最小値は \\(x=0\\) のときにとる。",
     "alternative": "",
     "createdAt": "2026-11-23T00:26:28.744Z",
-    "updatedAt": "2026-11-23T00:26:28.744Z"
+    "updatedAt": "2026-12-28T04:18:44.613Z"
   },
   {
     "id": "q-1795393001931",
