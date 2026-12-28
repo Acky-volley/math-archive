@@ -5003,16 +5003,17 @@
     "category": "数学I・A",
     "difficulty": 3,
     "tags": [
+      "図形と計量",
       "余弦定理",
       "正弦定理",
-      "北里大"
+      "北里大 (文)"
     ],
     "problem": "三角形 $\\mathrm{ABC}$ において，$$\\mathrm{AB}=3,\\ \\mathrm{BC}=7,\\ \\mathrm{CA}=5,\\ \\angle \\mathrm{A}=\\theta$$とし，$\\angle \\mathrm{A}$ の二等分線と辺 $\\mathrm{BC}$ との交点を $\\mathrm{D}$ とする。\n(1) $\\theta$ の値を求めよ。\n(2) $\\sin B$ の値を求めよ。\n(3) 線分 $\\mathrm{AD}$ の長さを求めよ。\n(4) 三角形 $\\mathrm{ABD}$ の内接円の半径を求めよ。",
     "hint": "三角形の辺や角は、正弦定理または余弦定理から求めよ。\n角の二等分線は、辺の比の関係か、単位ベクトルの和で処理せよ。\n内接円の半径は、面積を2通りで表し、外接円の半径は正弦定理から求めよ。",
     "solution": "(1) \n$\\triangle \\mathrm{ABC}$ において余弦定理より，\n$$\\cos \\theta = \\dfrac{3^2+5^2-7^2}{2 \\cdot 3 \\cdot 5} = \\dfrac{9+25-49}{30} = -\\dfrac{1}{2}$$\n$0^\\circ < \\theta < 180^\\circ$ より，$$\\theta = 120^\\circ$$\n(2) \n$\\triangle \\mathrm{ABC}$ において正弦定理より，\n$$\\dfrac{\\mathrm{CA}}{\\sin B} = \\dfrac{\\mathrm{BC}}{\\sin \\theta}$$\n$$\\dfrac{5}{\\sin B} = \\dfrac{7}{\\sin 120^\\circ}$$\n$\\sin 120^\\circ = \\dfrac{\\sqrt{3}}{2}$ なので、$$\\sin B = \\dfrac{5 \\cdot \\dfrac{\\sqrt{3}}{2}}{7} = \\dfrac{5\\sqrt{3}}{14}$$\n(3) \n$\\mathrm{AD}$ は $\\angle \\mathrm{A}$ の二等分線であるから，$\\angle \\mathrm{BAD} = \\angle \\mathrm{CAD} = 60^\\circ$ である。\n$\\triangle \\mathrm{ABC} = \\triangle \\mathrm{ABD} + \\triangle \\mathrm{ACD}$ より，$$\\dfrac{1}{2} \\cdot 3 \\cdot 5 \\sin 120^\\circ = \\dfrac{1}{2} \\cdot 3 \\cdot \\mathrm{AD} \\sin 60^\\circ + \\dfrac{1}{2} \\cdot 5 \\cdot \\mathrm{AD} \\sin 60^\\circ$$\n$\\sin 120^\\circ = \\sin 60^\\circ = \\dfrac{\\sqrt{3}}{2} \\neq 0$ で両辺を割ると，$$15 = 8\\mathrm{AD}$$\nよって，$$\\mathrm{AD} = \\dfrac{15}{8}$$ \n(4) $\\mathrm{AD}$ は $\\angle \\mathrm{A}$ の二等分線であるから，$$\\mathrm{BD}:\\mathrm{DC} = \\mathrm{AB}:\\mathrm{AC} = 3:5$$\nよって，$\\mathrm{BD} = \\dfrac{3}{3+5}\\mathrm{BC} = \\dfrac{3}{8} \\cdot 7 = \\dfrac{21}{8}$\n$\\triangle \\mathrm{ABD}$ の内接円の半径を $r$ とおく。\n$\\triangle \\mathrm{ABD}$ の面積について，$$\\dfrac{1}{2} r \\left(3 + \\dfrac{21}{8} + \\dfrac{15}{8}\\right) = \\dfrac{1}{2} \\cdot 3 \\cdot \\dfrac{15}{8} \\sin 60^\\circ$$\n$$\\dfrac{1}{2} r \\cdot \\dfrac{15}{2} = \\dfrac{45\\sqrt{3}}{32}$$\n$$\\dfrac{15}{4}r = \\dfrac{45\\sqrt{3}}{32}$$\nよって，$$r = \\dfrac{3\\sqrt{3}}{8}$$",
     "alternative": "",
     "createdAt": "2026-11-22T06:57:20.994Z",
-    "updatedAt": "2026-11-22T06:57:20.994Z"
+    "updatedAt": "2026-12-28T13:26:01.507Z"
   },
   {
     "id": "q-1795328854957",
