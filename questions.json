@@ -4897,16 +4897,17 @@
     "category": "数学I・A",
     "difficulty": 2,
     "tags": [
+      "図形と計量",
       "正弦定理",
       "余弦定理",
-      "群馬大"
+      "群馬大 (文)"
     ],
     "problem": "$\\triangle \\mathrm{ABC}$ において，$\\mathrm{BC}=a, \\, \\mathrm{CA}=b, \\, \\mathrm{AB}=c$ とおく。$$(b - c)\\sin^2 A = b\\sin^2 B - c\\sin^2 C$$が成り立つとき，次の問いに答えよ。\n(1) $(b - c)a^2 = b^3 - c^3$ を示せ。\n(2) $\\triangle \\mathrm{ABC}$ はどんな三角形か。",
     "hint": "三角形の辺と角についての等式は、辺だけの条件に直せ。\n方程式は、常に同値を意識して式変形せよ。\n因数分解は、次数が最も低い文字について整理せよ。\n三角形の辺や角は、正弦定理または余弦定理から求めよ。",
     "solution": "(1)\n$\\triangle \\mathrm{ABC}$ の外接円の半径を $R$ とすると，正弦定理より$$\\dfrac{a}{\\sin A} = \\dfrac{b}{\\sin B} = \\dfrac{c}{\\sin C} = 2R$$\nすなわち，\n$$\\sin A = \\dfrac{a}{2R}, \\quad \\sin B = \\dfrac{b}{2R}, \\quad \\sin C = \\dfrac{c}{2R}$$\nこれらを与えられた等式 $(b - c)\\sin^2 A = b\\sin^2 B - c\\sin^2 C$ に代入すると，\n$$(b - c)\\left(\\dfrac{a}{2R}\\right)^2 = b\\left(\\dfrac{b}{2R}\\right)^2 - c\\left(\\dfrac{c}{2R}\\right)^2$$\n$$(b - c)\\dfrac{a^2}{4R^2} = \\dfrac{b^3}{4R^2} - \\dfrac{c^3}{4R^2}$$\n$R > 0$ より $4R^2 > 0$ であるから，両辺に $4R^2$ を掛けて，\n$$(b - c)a^2 = b^3 - c^3$$\nよって題意は示された。\n(2)\n(1) の結果より，\n$$(b - c)a^2 = (b - c)(b^2 + bc + c^2)$$\n右辺を左辺に移項して整理すると，\n$$(b - c)(a^2 - b^2 - bc - c^2) = 0$$\nよって，\n$$b - c = 0 \\quad \\text{または} \\quad a^2 - b^2 - bc - c^2 = 0$$\n$[i]$ $b - c = 0$ のとき$b = c$ すなわち $\\mathrm{AB} = \\mathrm{AC}$ \n$[ii]$ $a^2 - b^2 - bc - c^2 = 0$ のとき$a^2 = b^2 + c^2 + bc$\n余弦定理より\n$$\\cos A = \\dfrac{b^2 + c^2 - a^2}{2bc} = \\dfrac{b^2 + c^2 - (b^2 + c^2 + bc)}{2bc} = \\dfrac{-bc}{2bc} = -\\dfrac{1}{2}$$\n$0^\\circ < A < 180^\\circ$ であるから，$A = 120^\\circ$ である。\n以上より，$\\triangle \\mathrm{ABC}$ は$\\mathrm{AB} = \\mathrm{AC}$ の二等辺三角形，または $\\angle A = 120^\\circ$ の三角形である。",
     "alternative": "",
     "createdAt": "2026-11-22T14:11:18.683Z",
-    "updatedAt": "2026-11-22T14:11:18.683Z"
+    "updatedAt": "2026-12-28T13:23:06.898Z"
   },
   {
     "id": "q-1795356152904",
