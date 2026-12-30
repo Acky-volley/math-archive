@@ -1,5 +1,238 @@
 [
     {
+        "id":  "q-1798624849594",
+        "title":  "1/cos θ の不定積分と媒介変数表示された曲線の長さ",
+        "category":  "数学III・C",
+        "difficulty":  2,
+        "tags":  [
+                     "積分法",
+                     "置換積分",
+                     "曲線の長さ",
+                     "三角関数",
+                     "広島大 (理)"
+                 ],
+        "problem":  "(1) 不定積分 $\\displaystyle\\int \\dfrac{1}{\\cos\\theta}\\,d\\theta$ を求めよ。\n\n(2) 媒介変数 $\\theta$ を用いて\n\n$$\\begin{cases} x(\\theta) = \\displaystyle\\int_{0}^{\\theta} (1 + \\tan u)\\,du, \\\\[8pt] y(\\theta) = \\displaystyle\\int_{0}^{\\theta} (1 - \\tan u)\\,du \\end{cases} \\qquad \\left(0 \\leqq \\theta \\leqq \\dfrac{\\pi}{3}\\right)$$\n\nで表される曲線の長さを求めよ。",
+        "hint":  "R34：何を置換するかの定石をストックせよ\n(1) は分母・分子に cos θ を掛けて cos θ / (1 - sin^2 θ) と変形し、t = sin θ と置換して部分分数分解する。\n\nR30：積分方程式において、∫[a→b] f(t)dt は文字でおき直し、∫[a→x] f(t)dt は x で微分せよ\n(2) は微積分学の基本定理で x\u0027(θ) = 1 + tan θ、y\u0027(θ) = 1 - tan θ を求め、{x\u0027(θ)}^2 + {y\u0027(θ)}^2 = 2/cos^2 θ から (1) の定積分に帰着させる。",
+        "solution":  "### 【模範解答】\n\n(1) 分母・分子に $\\cos\\theta$ を掛けると、\n\n$$\\int \\dfrac{1}{\\cos\\theta}\\,d\\theta = \\int \\dfrac{\\cos\\theta}{\\cos^2\\theta}\\,d\\theta = \\int \\dfrac{\\cos\\theta}{1 - \\sin^2\\theta}\\,d\\theta$$\n\nここで $t = \\sin\\theta$ とおくと $dt = \\cos\\theta\\,d\\theta$ であるから、部分分数分解を用いて\n\n$$\\begin{aligned}\n\\int \\dfrac{1}{1 - t^2}\\,dt \u0026= \\dfrac{1}{2}\\int \\left(\\dfrac{1}{1 + t} + \\dfrac{1}{1 - t}\\right) dt \\\\\n\u0026= \\dfrac{1}{2}\\bigl(\\log|1 + t| - \\log|1 - t|\\bigr) + C \\\\\n\u0026= \\dfrac{1}{2}\\log\\left|\\dfrac{1 + t}{1 - t}\\right| + C\n\\end{aligned}$$\n\n$t = \\sin\\theta$ を戻すと、$\\cos\\theta \\neq 0$ のとき $|\\sin\\theta| \u003c 1$ より $\\dfrac{1 + \\sin\\theta}{1 - \\sin\\theta} \u003e 0$ であるから、\n\n$$\\bm{\\dfrac{1}{2}\\log\\dfrac{1 + \\sin\\theta}{1 - \\sin\\theta} + C} \\quad (C \\text{ は積分定数})$$\n\n（$= \\dfrac{1}{2}\\log\\left|\\dfrac{1 + \\sin\\theta}{1 - \\sin\\theta}\\right| + C$）である。\n\n(2) $x(\\theta),\\ y(\\theta)$ を $\\theta$ で微分すると、\n\n$$x\u0027(\\theta) = 1 + \\tan\\theta,\\qquad y\u0027(\\theta) = 1 - \\tan\\theta$$\n\nしたがって、\n\n$$\\begin{aligned}\n\\{x\u0027(\\theta)\\}^2 + \\{y\u0027(\\theta)\\}^2 \u0026= (1 + \\tan\\theta)^2 + (1 - \\tan\\theta)^2 \\\\\n\u0026= 2(1 + \\tan^2\\theta) \\\\\n\u0026= \\dfrac{2}{\\cos^2\\theta}\n\\end{aligned}$$\n\n$0 \\leqq \\theta \\leqq \\dfrac{\\pi}{3}$ において $\\cos\\theta \u003e 0$ であるから、求める曲線の長さ $L$ は (1) の結果を用いて\n\n$$\\begin{aligned}\nL \u0026= \\int_{0}^{\\frac{\\pi}{3}} \\sqrt{\\{x\u0027(\\theta)\\}^2 + \\{y\u0027(\\theta)\\}^2}\\,d\\theta \\\\\n\u0026= \\int_{0}^{\\frac{\\pi}{3}} \\dfrac{\\sqrt{2}}{\\cos\\theta}\\,d\\theta \\\\\n\u0026= \\dfrac{\\sqrt{2}}{2}\\left[\\log\\dfrac{1 + \\sin\\theta}{1 - \\sin\\theta}\\right]_{0}^{\\frac{\\pi}{3}} \\\\\n\u0026= \\dfrac{\\sqrt{2}}{2}\\left(\\log\\dfrac{1 + \\dfrac{\\sqrt{3}}{2}}{1 - \\dfrac{\\sqrt{3}}{2}} - \\log 1\\right) \\\\\n\u0026= \\dfrac{\\sqrt{2}}{2}\\log\\dfrac{2 + \\sqrt{3}}{2 - \\sqrt{3}} \\\\\n\u0026= \\dfrac{\\sqrt{2}}{2}\\log(2 + \\sqrt{3})^2 \\\\\n\u0026= \\bm{\\sqrt{2}\\log(2 + \\sqrt{3})}\n\\end{aligned}$$\n\nである。\n\n---\n\n### 【詳細解説】\n\n1. (1) の別表現について\n\n$\\dfrac{1 + \\sin\\theta}{1 - \\sin\\theta} = \\dfrac{(1 + \\sin\\theta)^2}{\\cos^2\\theta}$ であるため、答えは $\\log\\left|\\dfrac{1 + \\sin\\theta}{\\cos\\theta}\\right| + C$ や $\\log\\left|\\tan\\left(\\dfrac{\\theta}{2} + \\dfrac{\\pi}{4}\\right)\\right| + C$ と書いても完全に同値である。\n\n2. (2) の計算ミス防止\n\n$0 \\leqq \\theta \\leqq \\dfrac{\\pi}{3}$ で $\\cos\\theta \u003e 0$ であることを確認してから $\\sqrt{\\dfrac{2}{\\cos^2\\theta}} = \\dfrac{\\sqrt{2}}{\\cos\\theta}$ と根号を外すこと。また最後の有理化 $\\dfrac{2 + \\sqrt{3}}{2 - \\sqrt{3}} = \\dfrac{(2 + \\sqrt{3})^2}{4 - 3} = (2 + \\sqrt{3})^2$ により係数 $\\dfrac{1}{2}$ が約分されて簡潔な形になる。",
+        "alternative":  "",
+        "createdAt":  "2026-12-30T10:00:49.594Z",
+        "updatedAt":  "2026-12-30T10:00:49.594Z"
+    },
+    {
+        "id":  "q-1798624849494",
+        "title":  "定積分 I_n = ∫[0→1] x^n e^(-x) dx の漸化式と一般項",
+        "category":  "数学III・C",
+        "difficulty":  3,
+        "tags":  [
+                     "積分法",
+                     "部分積分",
+                     "漸化式",
+                     "階乗",
+                     "琉球大 (理)"
+                 ],
+        "problem":  "$I_n = \\displaystyle\\int_{0}^{1} x^n e^{-x}\\,dx$ とするとき，\n\n(1) $I_n$ と $I_{n-1}$ の関係式をつくれ。\n\n(2) $I_n$ を求めよ。",
+        "hint":  "R58：a_[n]の係数にnが含まれる漸化式は、f(n)a_[n]の固まりが作れるように調整せよ\n(1) で部分積分により I_n = n I_{n-1} - 1/e を導いたあと、(2) では両辺を n! で割ることで I_n/n! - I_{n-1}/(n-1)! = -1/(e・n!) の階差型に帰着させる。",
+        "solution":  "### 【模範解答】\n\n(1) $n \\geqq 1$ とする。部分積分法により、\n\n$$\\begin{aligned}\nI_n \u0026= \\int_{0}^{1} x^n (-e^{-x})\u0027\\,dx \\\\\n\u0026= \\Bigl[-x^n e^{-x}\\Bigr]_{0}^{1} + n\\int_{0}^{1} x^{n-1} e^{-x}\\,dx \\\\\n\u0026= -\\dfrac{1}{e} + n I_{n-1}\n\\end{aligned}$$\n\nしたがって、求める関係式は\n\n$$\\bm{I_n = n I_{n-1} - \\dfrac{1}{e}} \\quad (n \\geqq 1)$$\n\nである。\n\n(2) まず $n = 0$ のとき、\n\n$$I_0 = \\int_{0}^{1} e^{-x}\\,dx = \\Bigl[-e^{-x}\\Bigr]_{0}^{1} = 1 - \\dfrac{1}{e}$$\n\nである。次に (1) の両辺を $n!$（$\u003e 0$）で割ると、$n \\geqq 1$ に対して\n\n$$\\dfrac{I_n}{n!} - \\dfrac{I_{n-1}}{(n - 1)!} = -\\dfrac{1}{e \\cdot n!}$$\n\nを得る。これを $k = 1, 2, \\dots, n$ について辺々加えると、\n\n$$\\dfrac{I_n}{n!} - \\dfrac{I_0}{0!} = -\\dfrac{1}{e}\\sum_{k=1}^{n} \\dfrac{1}{k!}$$\n\nここで $0! = 1$、$I_0 = 1 - \\dfrac{1}{e}$ であるから、\n\n$$\\dfrac{I_n}{n!} = 1 - \\dfrac{1}{e} - \\dfrac{1}{e}\\sum_{k=1}^{n} \\dfrac{1}{k!} = 1 - \\dfrac{1}{e}\\sum_{k=0}^{n} \\dfrac{1}{k!}$$\n\n両辺に $n!$ を掛けて、\n\n$$\\bm{I_n = n!\\left(1 - \\dfrac{1}{e}\\sum_{k=0}^{n} \\dfrac{1}{k!}\\right)}$$\n\nを得る（この式は $n = 0$ のときも $I_0 = 1 - \\dfrac{1}{e}$ となって成り立つ）。\n\n---\n\n### 【詳細解説】\n\n1. $n!$ で割る発想（R58）\n\n$I_n - n I_{n-1} = -\\dfrac{1}{e}$ のように $I_{n-1}$ の係数に $n$ が掛かっている漸化式では、両辺を $n!$ で割ると $\\dfrac{n}{n!} = \\dfrac{1}{(n - 1)!}$ となり、$\\dfrac{I_n}{n!}$ についての階差数列に帰着する。この変形は積分漸化式で頻出の重要手法である。\n\n2. 検算と自然対数の底 $e$ との関係\n\n$n = 1$ で $I_1 = 1 - \\dfrac{2}{e}$、$n = 2$ で $I_2 = 2 - \\dfrac{5}{e}$ となり漸化式と一致する。また $0 \u003c I_n \\leqq \\displaystyle\\int_0^1 x^n\\,dx = \\dfrac{1}{n + 1}$ より $\\dfrac{I_n}{n!} \\to 0$ となるため、両辺の極限から有名なマクローリン展開 $e = \\displaystyle\\sum_{k=0}^{\\infty} \\dfrac{1}{k!}$ が導かれる。",
+        "alternative":  "",
+        "createdAt":  "2026-12-30T10:00:49.494Z",
+        "updatedAt":  "2026-12-30T10:00:49.494Z"
+    },
+    {
+        "id":  "q-1798624849394",
+        "title":  "定積分列 a_n = ∫[0→1] x^n e^x dx の漸化式と有理係数の比の極限",
+        "category":  "数学III・C",
+        "difficulty":  3,
+        "tags":  [
+                     "積分法",
+                     "部分積分",
+                     "漸化式",
+                     "数学的帰納法",
+                     "極限",
+                     "新潟大 (理)"
+                 ],
+        "problem":  "数列 $\\{a_n\\}$ を $a_n = \\displaystyle\\int_{0}^{1} x^n e^x\\,dx$（$n = 0, 1, 2, \\cdots$）で定める。このとき\n\n(1) $a_{n+1}$ と $a_n$ の関係式を求めよ。\n\n(2) 自然数 $n$ に対して，$a_n = b_n e + c_n$ となる整数 $b_n, c_n$ があることを数学的帰納法を用いて証明せよ。\n\n(3) $\\displaystyle\\lim_{n \\to \\infty} \\dfrac{b_n}{c_n} = -\\dfrac{1}{e}$ を示せ。",
+        "hint":  "R51：「自然数に対して〜」の証明は、数学的帰納法の利用を常に考慮せよ\n(1) の漸化式 a_{n+1} = e - (n + 1)a_n を用い、(2) で b_{n+1} = 1 - (n + 1)b_n、c_{n+1} = -(n + 1)c_n として整数であることを帰納法で示す。\n\nR7：そのままだと扱いにくい条件は、うまく言い換えよ\n(3) では a_n = b_n e + c_n を b_n/c_n = -1/e + a_n/(e c_n) と書き直し、0 \u003c a_n ≦ e/(n + 1) と |c_n| = n! から a_n/(e c_n) → 0 をはさみうちの原理で示す。",
+        "solution":  "### 【模範解答】\n\n(1) $n = 0, 1, 2, \\cdots$ に対して、部分積分法より\n\n$$\\begin{aligned}\na_{n+1} \u0026= \\int_{0}^{1} x^{n+1} (e^x)\u0027\\,dx \\\\\n\u0026= \\Bigl[x^{n+1} e^x\\Bigr]_{0}^{1} - (n + 1)\\int_{0}^{1} x^n e^x\\,dx \\\\\n\u0026= e - (n + 1)a_n\n\\end{aligned}$$\n\nしたがって、求める関係式は\n\n$$\\bm{a_{n+1} = e - (n + 1)a_n} \\quad (n = 0, 1, 2, \\cdots)$$\n\nである。\n\n(2) まず $a_0 = \\displaystyle\\int_{0}^{1} e^x\\,dx = e - 1$ である。自然数 $n$ に対して、$a_n = b_n e + c_n$ を満たす整数 $b_n, c_n$ が存在することを数学的帰納法で示す。\n\n(i) $n = 1$ のとき\n\n(1) より $a_1 = e - 1 \\cdot a_0 = e - (e - 1) = 1 = 0 \\cdot e + 1$ であるから、$b_1 = 0,\\ c_1 = 1$ とおけばどちらも整数であり成り立つ。\n\n(ii) $n = k$（$k$ は自然数）のとき、$a_k = b_k e + c_k$ を満たす整数 $b_k, c_k$ が存在すると仮定する。\n\n$n = k + 1$ のとき、(1) と仮定より\n\n$$\\begin{aligned}\na_{k+1} \u0026= e - (k + 1)(b_k e + c_k) \\\\\n\u0026= \\{1 - (k + 1)b_k\\}e + \\{-(k + 1)c_k\\}\n\\end{aligned}$$\n\nここで $b_{k+1} = 1 - (k + 1)b_k,\\ c_{k+1} = -(k + 1)c_k$ とおくと、$k, b_k, c_k$ は整数なので $b_{k+1}, c_{k+1}$ も整数であり、$a_{k+1} = b_{k+1} e + c_{k+1}$ が成り立つ。\n\n(i), (ii) より、すべての自然数 $n$ に対して $a_n = b_n e + c_n$ となる整数 $b_n, c_n$ が存在する。\n\n(3) (2) の構成より $c_1 = 1$、$c_{k+1} = -(k + 1)c_k$ であるから、帰納的にすべての自然数 $n$ に対して\n\n$$c_n = (-1)^{n-1} n!$$\n\nであり、特に $|c_n| = n! \\geqq 1$（$c_n \\neq 0$）である。\n\nまた、区間 $0 \\leqq x \\leqq 1$ で $0 \\leqq x^n e^x \\leqq e x^n$ であるから、\n\n$$0 \u003c a_n = \\int_{0}^{1} x^n e^x\\,dx \\leqq e\\int_{0}^{1} x^n\\,dx = \\dfrac{e}{n + 1}$$\n\nが成り立つ。$a_n = b_n e + c_n$ の両辺を $e c_n$（$\\neq 0$）で割って整理すると、\n\n$$\\dfrac{b_n}{c_n} + \\dfrac{1}{e} = \\dfrac{a_n}{e c_n}$$\n\n両辺の絶対値をとると、\n\n$$0 \u003c \\left|\\dfrac{b_n}{c_n} + \\dfrac{1}{e}\\right| = \\dfrac{a_n}{e |c_n|} \\leqq \\dfrac{1}{(n + 1) \\cdot n!} = \\dfrac{1}{(n + 1)!}$$\n\nここで $\\displaystyle\\lim_{n \\to \\infty} \\dfrac{1}{(n + 1)!} = 0$ であるから、はさみうちの原理より $\\displaystyle\\lim_{n \\to \\infty} \\left|\\dfrac{b_n}{c_n} + \\dfrac{1}{e}\\right| = 0$ である。\n\nしたがって、\n\n$$\\lim_{n \\to \\infty} \\dfrac{b_n}{c_n} = -\\dfrac{1}{e}$$\n\nが示された。\n\n---\n\n### 【詳細解説】\n\n1. (3) で $c_n \\neq 0$ を押さえる手順\n\n(2) で構成した漸化式 $c_{n+1} = -(n + 1)c_n$ と $c_1 = 1$ から $c_n = (-1)^{n-1} n!$ が直観的にも明確に決まり、$c_n \\neq 0$ と $|c_n| = n! \\geqq 1$ の両方が得られる。なお $e$ が無理数であるため $a_n = b_n e + c_n$ の整数組 $(b_n, c_n)$ は実は一意に定まっているが、本解では $e$ の無理性を用いずに (2) の構成だけで完結させている。\n\n2. 検算\n\n$n = 1: (0, 1)$、$n = 2: (1, -2)$、$n = 3: (-2, 6)$、$n = 4: (9, -24)$ となり、$\\dfrac{b_4}{c_4} = -\\dfrac{9}{24} = -0.375$ と $-\\dfrac{1}{e} \\approx -0.3679$ に速く近づくことが確認できる。",
+        "alternative":  "",
+        "createdAt":  "2026-12-30T10:00:49.394Z",
+        "updatedAt":  "2026-12-30T10:00:49.394Z"
+    },
+    {
+        "id":  "q-1798624849294",
+        "title":  "ウォリス積分の漸化式の証明と I_3, I_4 の計算",
+        "category":  "数学III・C",
+        "difficulty":  2,
+        "tags":  [
+                     "積分法",
+                     "部分積分",
+                     "漸化式",
+                     "ウォリス積分",
+                     "信州大 (理)"
+                 ],
+        "problem":  "$n$ を $0$ 以上の整数として，定積分 $I_n$ を\n\n$$I_n = \\int_{0}^{\\frac{\\pi}{2}} \\sin^n x\\,dx$$\n\nとするとき，次の問に答えよ。（※原文では「不定積分 $I_n$」と表記）\n\n(1) $n$ が $2$ 以上の整数であるとき，\n\n$$I_n = \\dfrac{n - 1}{n} I_{n-2}$$\n\nが成り立つことを示せ。\n\n(2) $I_3$ と $I_4$ の値を求めよ。",
+        "hint":  "部分積分法と sin^2 x + cos^2 x = 1 で次数を2つ下げる\nsin^n x = sin^{n-1} x・(-cos x)\u0027 とみて部分積分し、現れた cos^2 x を 1 - sin^2 x に書き換えると I_n = (n - 1)(I_{n-2} - I_n) が得られる。",
+        "solution":  "### 【模範解答】\n\n(1) $n \\geqq 2$ のとき、$\\sin^n x = \\sin^{n-1} x \\cdot (-\\cos x)\u0027$ とみて部分積分法を用いると、\n\n$$\\begin{aligned}\nI_n \u0026= \\int_{0}^{\\frac{\\pi}{2}} \\sin^{n-1} x (-\\cos x)\u0027\\,dx \\\\\n\u0026= \\Bigl[-\\sin^{n-1} x \\cos x\\Bigr]_{0}^{\\frac{\\pi}{2}} + (n - 1)\\int_{0}^{\\frac{\\pi}{2}} \\sin^{n-2} x \\cos^2 x\\,dx\n\\end{aligned}$$\n\nここで $n - 1 \\geqq 1$ より $\\Bigl[-\\sin^{n-1} x \\cos x\\Bigr]_{0}^{\\frac{\\pi}{2}} = 0 - 0 = 0$ であり、$\\cos^2 x = 1 - \\sin^2 x$ を代入すると、\n\n$$\\begin{aligned}\nI_n \u0026= (n - 1)\\int_{0}^{\\frac{\\pi}{2}} \\sin^{n-2} x (1 - \\sin^2 x)\\,dx \\\\\n\u0026= (n - 1)(I_{n-2} - I_n)\n\\end{aligned}$$\n\n$-(n - 1)I_n$ を左辺に移項して整理すると $n I_n = (n - 1)I_{n-2}$ となる。$n \\geqq 2$ より両辺を $n$ で割って、\n\n$$I_n = \\dfrac{n - 1}{n} I_{n-2}$$\n\nが示された。\n\n(2) まず $I_0,\\ I_1$ を求める。\n\n$$I_0 = \\int_{0}^{\\frac{\\pi}{2}} 1\\,dx = \\dfrac{\\pi}{2},\\qquad I_1 = \\int_{0}^{\\frac{\\pi}{2}} \\sin x\\,dx = \\Bigl[-\\cos x\\Bigr]_{0}^{\\frac{\\pi}{2}} = 1$$\n\n(1) の漸化式を適用すると、\n\n$$I_3 = \\dfrac{3 - 1}{3} I_1 = \\dfrac{2}{3} \\cdot 1 = \\bm{\\dfrac{2}{3}}$$\n\n$$I_4 = \\dfrac{4 - 1}{4} I_2 = \\dfrac{3}{4} \\cdot \\dfrac{2 - 1}{2} I_0 = \\dfrac{3}{8} \\cdot \\dfrac{\\pi}{2} = \\bm{\\dfrac{3}{16}\\pi}$$\n\nである。\n\n---\n\n### 【詳細解説】\n\n1. ウォリス積分の公式として定着させる\n\n$\\displaystyle\\int_0^{\\frac{\\pi}{2}} \\sin^n x\\,dx = \\int_0^{\\frac{\\pi}{2}} \\cos^n x\\,dx$（$x = \\dfrac{\\pi}{2} - t$ の置換で一致）はウォリス積分と呼ばれ、入試の検算でも頻繁に役立つ。\n\n- 奇数のとき：$I_{2k+1} = \\dfrac{2k}{2k+1} \\cdot \\dfrac{2k-2}{2k-1} \\cdots \\dfrac{2}{3} \\cdot 1$\n- 偶数のとき：$I_{2k} = \\dfrac{2k-1}{2k} \\cdot \\dfrac{2k-3}{2k-2} \\cdots \\dfrac{1}{2} \\cdot \\dfrac{\\pi}{2}$\n\n2. 落とし穴（減点ポイント）\n\n- 境界項が $0$ になる確認：$n \\geqq 2$ より $n - 1 \\geqq 1$ であるため、$x = 0$ で $\\sin^{n-1} 0 = 0$、$x = \\dfrac{\\pi}{2}$ で $\\cos\\dfrac{\\pi}{2} = 0$ となり境界項が消える。$n = 1$ では $\\sin^0 0$ が消えないので $n \\geqq 2$ の条件が効いている。",
+        "alternative":  "",
+        "createdAt":  "2026-12-30T10:00:49.294Z",
+        "updatedAt":  "2026-12-30T10:00:49.294Z"
+    },
+    {
+        "id":  "q-1798624849194",
+        "title":  "ウォリス積分の隣接積の不変量と n x_n^2 の極限値",
+        "category":  "数学III・C",
+        "difficulty":  3,
+        "tags":  [
+                     "積分法",
+                     "部分積分",
+                     "ウォリス積分",
+                     "はさみうちの原理",
+                     "極限",
+                     "名古屋市立大 (理)"
+                 ],
+        "problem":  "$$x_n = \\int_{0}^{\\frac{\\pi}{2}} \\cos^n \\theta\\,d\\theta \\quad (n = 0, 1, 2, \\cdots)$$\n\nによって定義される数列 $\\{x_n\\}$ について，次の問に答えよ。\n\n(1) $n \\geqq 1$ のとき，$x_{n-1} \\cdot x_n$ の値を求めよ。\n\n(2) 不等式 $x_n \u003e x_{n+1}$（$n = 0, 1, 2, \\cdots$）が成り立つことを示せ。\n\n(3) $\\displaystyle\\lim_{n \\to \\infty} n x_n^2$ の値を求めよ。",
+        "hint":  "R58：a_[n]の係数にnが含まれる漸化式は、f(n)a_[n]の固まりが作れるように調整せよ\n(1) では部分積分で n x_n = (n - 1)x_{n-2} を導き、両辺に x_{n-1} を掛けると n x_{n-1} x_n = (n - 1)x_{n-2} x_{n-1}（一定値）となる。\n\nR7：そのままだと扱いにくい条件は、うまく言い換えよ\n(3) では (2) の単調減少性 x_{n+1} \u003c x_n \u003c x_{n-1} の各辺に n x_n を掛けて n x_n x_{n+1} \u003c n x_n^2 \u003c n x_{n-1} x_n を作り、(1) の結果とはさみうちの原理を適用する。",
+        "solution":  "### 【模範解答】\n\n(1) まず $x_0,\\ x_1$ を求める。\n\n$$x_0 = \\int_{0}^{\\frac{\\pi}{2}} 1\\,d\\theta = \\dfrac{\\pi}{2},\\qquad x_1 = \\int_{0}^{\\frac{\\pi}{2}} \\cos\\theta\\,d\\theta = \\Bigl[\\sin\\theta\\Bigr]_{0}^{\\frac{\\pi}{2}} = 1$$\n\n次に $n \\geqq 2$ のとき、$\\cos^n \\theta = \\cos^{n-1}\\theta (\\sin\\theta)\u0027$ とみて部分積分法を用いると、\n\n$$\\begin{aligned}\nx_n \u0026= \\Bigl[\\cos^{n-1}\\theta \\sin\\theta\\Bigr]_{0}^{\\frac{\\pi}{2}} + (n - 1)\\int_{0}^{\\frac{\\pi}{2}} \\cos^{n-2}\\theta \\sin^2\\theta\\,d\\theta \\\\\n\u0026= 0 + (n - 1)\\int_{0}^{\\frac{\\pi}{2}} \\cos^{n-2}\\theta (1 - \\cos^2\\theta)\\,d\\theta \\\\\n\u0026= (n - 1)(x_{n-2} - x_n)\n\\end{aligned}$$\n\n整理すると $n x_n = (n - 1)x_{n-2}$（$n \\geqq 2$）である。この両辺に $x_{n-1}$ を掛けると、\n\n$$n x_{n-1} x_n = (n - 1) x_{n-2} x_{n-1} \\quad (n \\geqq 2)$$\n\nよって数列 $\\{n x_{n-1} x_n\\}$（$n \\geqq 1$）は定数であり、すべての $n \\geqq 1$ に対して\n\n$$n x_{n-1} x_n = 1 \\cdot x_0 x_1 = \\dfrac{\\pi}{2} \\cdot 1 = \\dfrac{\\pi}{2}$$\n\nしたがって、$n \\geqq 1$ のとき\n\n$$\\bm{x_{n-1} \\cdot x_n = \\dfrac{\\pi}{2n}}$$\n\nである。\n\n(2) $0 \u003c \\theta \u003c \\dfrac{\\pi}{2}$ の範囲では $0 \u003c \\cos\\theta \u003c 1$ であるから、すべての $n = 0, 1, 2, \\cdots$ に対して\n\n$$\\cos^n\\theta - \\cos^{n+1}\\theta = \\cos^n\\theta(1 - \\cos\\theta) \u003e 0$$\n\nが成り立つ。被積分関数は連続かつ開区間 $\\left(0, \\dfrac{\\pi}{2}\\right)$ で常に正であるから、\n\n$$x_n - x_{n+1} = \\int_{0}^{\\frac{\\pi}{2}} \\cos^n\\theta(1 - \\cos\\theta)\\,d\\theta \u003e 0$$\n\nよって、すべての $n = 0, 1, 2, \\cdots$ に対して $x_n \u003e x_{n+1}$ が成り立つ。\n\n(3) $0 \u003c \\theta \u003c \\dfrac{\\pi}{2}$ で $\\cos^n\\theta \u003e 0$ より $x_n \u003e 0$ である。(2) より $n \\geqq 1$ に対して\n\n$$x_{n+1} \u003c x_n \u003c x_{n-1}$$\n\n各辺に $n x_n \u003e 0$ を掛けると、\n\n$$n x_n x_{n+1} \u003c n x_n^2 \u003c n x_{n-1} x_n$$\n\nここで (1) の結果より $x_{n-1} x_n = \\dfrac{\\pi}{2n}$、$x_n x_{n+1} = \\dfrac{\\pi}{2(n + 1)}$ であるから、\n\n$$\\dfrac{n}{n + 1} \\cdot \\dfrac{\\pi}{2} \u003c n x_n^2 \u003c \\dfrac{\\pi}{2}$$\n\n$\\displaystyle\\lim_{n \\to \\infty} \\dfrac{n}{n + 1} \\cdot \\dfrac{\\pi}{2} = \\dfrac{\\pi}{2}$ であるから、はさみうちの原理より\n\n$$\\bm{\\lim_{n \\to \\infty} n x_n^2 = \\dfrac{\\pi}{2}}$$\n\nである。\n\n---\n\n### 【詳細解説】\n\n1. $n x_{n-1} x_n = \\dfrac{\\pi}{2}$ の不変量（R58）\n\n$n x_n = (n - 1)x_{n-2}$ の両辺に $x_{n-1}$ を掛けるだけで「$n$ 番目と $(n - 1)$ 番目の積 $\\times n$」が不変量になる。一般項を偶奇で分けて書く必要がなく、しかも (3) のはさみうちへそのまま直結する洗練された流れになっている。\n\n2. 背景（ウォリスの公式）\n\n(3) の結果から $\\displaystyle\\lim_{n \\to \\infty} \\sqrt{n}\\,x_n = \\sqrt{\\dfrac{\\pi}{2}}$ が得られ、偶数項 $x_{2m}$ の表式と合わせると円周率の無限積表示（ウォリスの公式）やガウス積分の計算につながる。",
+        "alternative":  "",
+        "createdAt":  "2026-12-30T10:00:49.194Z",
+        "updatedAt":  "2026-12-30T10:00:49.194Z"
+    },
+    {
+        "id":  "q-1798624849094",
+        "title":  "定積分列 a_n = ∫[0→1] x^n e^(1-x) dx による自然対数の底 e の無理性証明",
+        "category":  "数学III・C",
+        "difficulty":  4,
+        "tags":  [
+                     "積分法",
+                     "部分積分",
+                     "漸化式",
+                     "背理法",
+                     "無理数の証明"
+                 ],
+        "problem":  "$0$ 以上の整数 $n$ に対して，関数 $f_n(x) = x^n e^{1-x}$ と，その定積分 $a_n = \\displaystyle\\int_{0}^{1} f_n(x)\\,dx$ を考える。ただし，$e$ は自然対数の底である。次の問に答えよ。\n\n(1) $n \\geqq 1$ のとき，区間 $0 \\leqq x \\leqq 1$ 上で $0 \\leqq f_n(x) \\leqq 1$ であることを示し，さらに $0 \u003c a_n \u003c 1$ が成り立つことを示せ。\n\n(2) $a_1$ を求めよ。$n \u003e 1$ に対して $a_n$ と $a_{n-1}$ の間の漸化式を求めよ。\n\n(3) $e$ は無理数であることを示せ。",
+        "hint":  "R6：関数の最大・最小は、原則グラフを考えよ\n(1) は f_n\u0027(x) = x^{n-1}(n - x)e^{1-x} ≧ 0 より f_n(x) が [0, 1] で単調増加であることを示し、f_n(0) = 0、f_n(1) = 1 から 0 ≦ f_n(x) ≦ 1 と 0 \u003c a_n \u003c 1 を導く。\n\nR9：式で表しにくいときは、背理法や対偶を疑え\n(2) の漸化式 a_n = n a_{n-1} - 1 から帰納的に a_n = n! e - k_n（k_n は整数）となる。(3) では背理法で e = p/q（p, q は自然数）とおいて n = q を代入すると、a_q が整数になって (1) の 0 \u003c a_q \u003c 1 に矛盾する。",
+        "solution":  "### 【模範解答】\n\n(1) $n \\geqq 1$ とする。$f_n(x) = x^n e^{1-x}$（$0 \\leqq x \\leqq 1$）を微分すると、\n\n$$f_n\u0027(x) = n x^{n-1} e^{1-x} - x^n e^{1-x} = x^{n-1}(n - x)e^{1-x}$$\n\n$0 \u003c x \u003c 1$ のとき、$x^{n-1} \u003e 0$、$n - x \\geqq 1 - x \u003e 0$、$e^{1-x} \u003e 0$ より $f_n\u0027(x) \u003e 0$ であるから、$f_n(x)$ は閉区間 $[0, 1]$ で狭義単調に増加する。\n\nしたがって、$0 \\leqq x \\leqq 1$ に対して\n\n$$0 = f_n(0) \\leqq f_n(x) \\leqq f_n(1) = 1^n e^0 = 1$$\n\nが成り立つ。さらに $0 \u003c x \u003c 1$ では連続関数 $f_n(x)$ について厳密に $0 \u003c f_n(x) \u003c 1$ が成り立つから、両辺を $0$ から $1$ まで積分して\n\n$$0 = \\int_{0}^{1} 0\\,dx \u003c \\int_{0}^{1} f_n(x)\\,dx \u003c \\int_{0}^{1} 1\\,dx = 1$$\n\nすなわち $0 \u003c a_n \u003c 1$ が成り立つ。\n\n(2) まず $a_0 = \\displaystyle\\int_{0}^{1} e^{1-x}\\,dx = \\Bigl[-e^{1-x}\\Bigr]_{0}^{1} = e - 1$ である。\n\n$n \\geqq 1$ のとき、部分積分法より\n\n$$\\begin{aligned}\na_n \u0026= \\int_{0}^{1} x^n (-e^{1-x})\u0027\\,dx \\\\\n\u0026= \\Bigl[-x^n e^{1-x}\\Bigr]_{0}^{1} + n\\int_{0}^{1} x^{n-1} e^{1-x}\\,dx \\\\\n\u0026= -1 + n a_{n-1}\n\\end{aligned}$$\n\nよって $n = 1$ のとき\n\n$$a_1 = 1 \\cdot a_0 - 1 = (e - 1) - 1 = \\bm{e - 2}$$\n\nであり、$n \u003e 1$（$n \\geqq 2$）に対する漸化式は\n\n$$\\bm{a_n = n a_{n-1} - 1}$$\n\nである。\n\n(3) まず、すべての自然数 $n$ に対して「$a_n = n!\\,e - k_n$ を満たす整数 $k_n$ が存在する」ことを数学的帰納法で示す。\n\n(i) $n = 1$ のとき：(2) より $a_1 = 1!\\,e - 2$ であり、$k_1 = 2$（整数）として成り立つ。\n\n(ii) $n = m$ のとき $a_m = m!\\,e - k_m$（$k_m$ は整数）と仮定すると、(2) の漸化式より\n\n$$a_{m+1} = (m + 1)(m!\\,e - k_m) - 1 = (m + 1)!\\,e - \\{(m + 1)k_m + 1\\}$$\n\n$k_{m+1} = (m + 1)k_m + 1$ は整数なので $n = m + 1$ でも成り立つ。\n\n以上より、すべての自然数 $n$ に対して $a_n = n!\\,e - k_n$（$k_n$ は整数）と表せる。\n\nここで $e$ が有理数であると仮定する。$e \u003e 0$ より、ある自然数 $p, q$ を用いて $e = \\dfrac{p}{q}$ と表せる。\n\n上の式に $n = q$（$\\geqq 1$）を代入すると、\n\n$$a_q = q! \\cdot \\dfrac{p}{q} - k_q = (q - 1)!\\,p - k_q$$\n\n右辺の $(q - 1)!\\,p$ および $k_q$ はともに整数であるから、$a_q$ は整数となる。\n\nしかしこれは (1) で示した $0 \u003c a_q \u003c 1$ に矛盾する（$0$ と $1$ の間に整数は存在しない）。\n\nしたがって背理法により、$e$ は無理数であることが示された。\n\n---\n\n### 【詳細解説】\n\n1. 「$0 \u003c (\\text{整数}) \u003c 1$」で矛盾を導く王道パターン（R9）\n\n無理数の証明（$e$ や $\\pi$ の無理性）では、背理法で有理数 $\\dfrac{p}{q}$ とおき、ある量（ここでは $a_q$）が「整数になる」ことと「$0$ より大きく $1$ より小さい」ことの両方を示して矛盾に追い込む手法が定番である。\n\n2. (2) の結果と $e$ の級数展開\n\n$a_n = n!\\,e - k_n$ の両辺を $n!$ で割ると $e - \\displaystyle\\sum_{j=0}^{n} \\dfrac{1}{j!} = \\dfrac{a_n}{n!}$ となる。つまり $a_n$ はまさにマクローリン展開の剰余項に $n!$ を掛けた量であり、$0 \u003c a_n \u003c 1$ は $e$ の近似誤差が $\\dfrac{1}{n!}$ 未満であることを表している。",
+        "alternative":  "",
+        "createdAt":  "2026-12-30T10:00:49.094Z",
+        "updatedAt":  "2026-12-30T10:00:49.094Z"
+    },
+    {
+        "id":  "q-1798624848994",
+        "title":  "定積分の漸化式と極限評価による円周率 π の無理性証明",
+        "category":  "数学III・C",
+        "difficulty":  5,
+        "tags":  [
+                     "積分法",
+                     "部分積分",
+                     "漸化式",
+                     "背理法",
+                     "無理数の証明",
+                     "大阪大 (理)"
+                 ],
+        "problem":  "$\\pi$ を円周率とする。次の定積分について考える。ただし，$0! = 1$ である。\n\n$$I_n = \\dfrac{\\pi^{n+1}}{n!} \\int_{0}^{1} t^n (1 - t)^n \\sin \\pi t\\,dt \\quad (n = 0, 1, 2, \\cdots).$$\n\n(1) $I_0,\\ I_1$ の値を求めよ。また漸化式\n\n$$I_{n+1} = \\dfrac{4n + 2}{\\pi} I_n - I_{n-1} \\quad (n = 1, 2, 3, \\cdots)$$\n\nが成立することを示せ。\n\n(2) 任意の正の数 $a$ に対して，$\\displaystyle\\lim_{n \\to \\infty} a^n I_n$ の値を求めよ。ただし，任意の正の数 $b$ に対して成立する次の公式\n\n$$\\lim_{n \\to \\infty} \\dfrac{b^n}{n!} = 0$$\n\nは用いてもよい。\n\n(3) $\\pi$ が無理数であることを示せ。",
+        "hint":  "恒等式 (1 - 2t)^2 = 1 - 4t(1 - t) と2回の部分積分で漸化式を導く\n(1) では u(t) = t(1 - t) とおくと {u^{n+1}}\u0027\u0027 = n(n+1)u^{n-1} - (n+1)(4n+2)u^n となり、sin πt に対して2回部分積分するだけで境界項がすべて消えて漸化式が得られる。\n\nR9：式で表しにくいときは、背理法や対偶を疑え\n(3) では背理法で π = p/q（p, q は自然数）とおくと、漸化式から p^n I_n がすべての n で正の整数になることが帰納的に示せる。一方 (2) で a = p とすると p^n I_n → 0 となり矛盾する。",
+        "solution":  "### 【模範解答】\n\n(1) まず $I_0$ を求める。\n\n$$I_0 = \\dfrac{\\pi}{0!}\\int_{0}^{1} \\sin \\pi t\\,dt = \\pi\\left[-\\dfrac{\\cos \\pi t}{\\pi}\\right]_{0}^{1} = -(-1 - 1) = \\bm{2}$$\n\n次に $I_1$ を求める。$u(t) = t(1 - t) = t - t^2$ とおくと、$u(0) = u(1) = 0$、$u\u0027(t) = 1 - 2t$、$u\u0027\u0027(t) = -2$ である。部分積分法を2回用いると、\n\n$$\\begin{aligned}\nI_1 \u0026= \\pi^2 \\int_{0}^{1} u(t)\\sin \\pi t\\,dt \\\\\n\u0026= \\pi^2\\left(\\left[-u(t)\\dfrac{\\cos \\pi t}{\\pi}\\right]_{0}^{1} + \\dfrac{1}{\\pi}\\int_{0}^{1} u\u0027(t)\\cos \\pi t\\,dt\\right) \\\\\n\u0026= \\pi\\left(\\left[u\u0027(t)\\dfrac{\\sin \\pi t}{\\pi}\\right]_{0}^{1} - \\dfrac{1}{\\pi}\\int_{0}^{1} (-2)\\sin \\pi t\\,dt\\right) \\\\\n\u0026= 2\\int_{0}^{1} \\sin \\pi t\\,dt = 2 \\cdot \\dfrac{2}{\\pi} = \\bm{\\dfrac{4}{\\pi}}\n\\end{aligned}$$\n\n続いて $n \\geqq 1$ に対して漸化式を示す。$u = t(1 - t)$、$f(t) = u^{n+1} = t^{n+1}(1 - t)^{n+1}$ とおくと、$n + 1 \\geqq 2$ より $f(0) = f(1) = 0$ かつ $f\u0027(0) = f\u0027(1) = 0$ である。\n\nまた $u\u0027 = 1 - 2t,\\ u\u0027\u0027 = -2$ および $(u\u0027)^2 = (1 - 2t)^2 = 1 - 4t(1 - t) = 1 - 4u$ より、\n\n$$f\u0027(t) = (n + 1)u^n u\u0027$$\n\n$$\\begin{aligned}\nf\u0027\u0027(t) \u0026= (n + 1)n u^{n-1}(u\u0027)^2 + (n + 1)u^n u\u0027\u0027 \\\\\n\u0026= (n + 1)n u^{n-1}(1 - 4u) - 2(n + 1)u^n \\\\\n\u0026= n(n + 1)u^{n-1} - (n + 1)(4n + 2)u^n\n\\end{aligned}$$\n\nとなる。$I_{n+1}$ に部分積分法を2回適用すると境界項はすべて $0$ となり、\n\n$$\\begin{aligned}\nI_{n+1} \u0026= \\dfrac{\\pi^{n+2}}{(n + 1)!}\\int_{0}^{1} f(t)\\sin \\pi t\\,dt \\\\\n\u0026= \\dfrac{\\pi^{n+2}}{(n + 1)!}\\left(-\\dfrac{1}{\\pi^2}\\int_{0}^{1} f\u0027\u0027(t)\\sin \\pi t\\,dt\\right) \\\\\n\u0026= -\\dfrac{\\pi^n}{(n + 1)!}\\int_{0}^{1} \\bigl\\{n(n + 1)u^{n-1} - (n + 1)(4n + 2)u^n\\bigr\\}\\sin \\pi t\\,dt \\\\\n\u0026= \\dfrac{(4n + 2)\\pi^n}{n!}\\int_{0}^{1} u^n \\sin \\pi t\\,dt - \\dfrac{\\pi^n}{(n - 1)!}\\int_{0}^{1} u^{n-1} \\sin \\pi t\\,dt \\\\\n\u0026= \\dfrac{4n + 2}{\\pi}\\left(\\dfrac{\\pi^{n+1}}{n!}\\int_{0}^{1} u^n \\sin \\pi t\\,dt\\right) - \\dfrac{\\pi^n}{(n - 1)!}\\int_{0}^{1} u^{n-1} \\sin \\pi t\\,dt \\\\\n\u0026= \\dfrac{4n + 2}{\\pi} I_n - I_{n-1}\n\\end{aligned}$$\n\nが示された。\n\n(2) 区間 $0 \\leqq t \\leqq 1$ において、$t(1 - t) = \\dfrac{1}{4} - \\left(t - \\dfrac{1}{2}\\right)^2$ より $0 \\leqq t(1 - t) \\leqq \\dfrac{1}{4}$ であり、$0 \\leqq \\sin \\pi t \\leqq 1$ である。また開区間 $(0, 1)$ で被積分関数は連続かつ正であるから、\n\n$$0 \u003c I_n \\leqq \\dfrac{\\pi^{n+1}}{n!}\\int_{0}^{1} \\left(\\dfrac{1}{4}\\right)^n \\cdot 1\\,dt = \\pi \\cdot \\dfrac{\\left(\\dfrac{\\pi}{4}\\right)^n}{n!}$$\n\n任意の正の数 $a$ に対して $a^n \u003e 0$ を掛けると、\n\n$$0 \u003c a^n I_n \\leqq \\pi \\cdot \\dfrac{\\left(\\dfrac{a\\pi}{4}\\right)^n}{n!}$$\n\n$b = \\dfrac{a\\pi}{4} \u003e 0$ とおけば、与えられた公式より $\\displaystyle\\lim_{n \\to \\infty} \\dfrac{b^n}{n!} = 0$ である。よってはさみうちの原理より、\n\n$$\\bm{\\lim_{n \\to \\infty} a^n I_n = 0}$$\n\nである。\n\n(3) $\\pi$ が有理数であると仮定して矛盾を導く。$\\pi \u003e 0$ より、正の整数 $p, q$ を用いて $\\pi = \\dfrac{p}{q}$ と表せる。\n\nすべての $0$ 以上の整数 $n$ に対して $p^n I_n$ が整数であることを数学的帰納法で示す。\n\n(i) $n = 0$ のとき：$p^0 I_0 = 2$（整数）。\n\n$n = 1$ のとき：$p^1 I_1 = p \\cdot \\dfrac{4}{\\pi} = p \\cdot \\dfrac{4q}{p} = 4q$（整数）。\n\n(ii) $n = k - 1,\\ k$（$k \\geqq 1$）のとき $p^{k-1} I_{k-1},\\ p^k I_k$ がともに整数であると仮定する。\n\n(1) の漸化式の両辺に $p^{k+1}$ を掛けると、$\\dfrac{p}{\\pi} = q$ より\n\n$$\\begin{aligned}\np^{k+1} I_{k+1} \u0026= (4k + 2)\\dfrac{p}{\\pi}(p^k I_k) - p^2 (p^{k-1} I_{k-1}) \\\\\n\u0026= (4k + 2)q (p^k I_k) - p^2 (p^{k-1} I_{k-1})\n\\end{aligned}$$\n\n右辺は整数の和・差・積のみからなるため、$p^{k+1} I_{k+1}$ も整数である。\n\n(i), (ii) より、すべての $0$ 以上の整数 $n$ に対して $p^n I_n$ は整数である。さらに (2) で示した通り $I_n \u003e 0$ かつ $p \u003e 0$ であるから、$p^n I_n$ は正の整数、すなわちすべての $n \\geqq 0$ に対して\n\n$$p^n I_n \\geqq 1$$\n\nが成り立つ。ところが (2) の結果に $a = p$（$\u003e 0$）を適用すると $\\displaystyle\\lim_{n \\to \\infty} p^n I_n = 0$ となり、十分大きい $n$ に対して $0 \u003c p^n I_n \u003c 1$ となるので矛盾する。\n\nしたがって背理法により、$\\pi$ は無理数であることが示された。\n\n---\n\n### 【詳細解説】\n\n1. (1) の計算を劇的に軽くする恒等式 $(1 - 2t)^2 = 1 - 4t(1 - t)$\n\n$t^{n+1}(1 - t)^{n+1}$ をそのまま積の微分で2回展開すると項数が増えて煩雑になりやすいが、$u = t(1 - t)$ と固まりで扱い $(u\u0027)^2 = 1 - 4u$ を代入すれば、$f\u0027\u0027(t)$ が $u^{n-1}$ と $u^n$ の2項だけにまとまる。\n\n2. (3) の落とし穴（$q^n$ ではなく $p^n$ を掛ける）\n\n$\\pi = \\dfrac{p}{q}$ のとき、漸化式の係数に現れるのは $\\dfrac{1}{\\pi} = \\dfrac{q}{p}$ であるため、分母を払って整数にするには $q^n$ ではなく分子の $p^n$ を掛ける必要がある。$p I_1 = 4q$ が整数になることを確認すれば間違いに気づける。",
+        "alternative":  "",
+        "createdAt":  "2026-12-30T10:00:48.994Z",
+        "updatedAt":  "2026-12-30T10:00:48.994Z"
+    },
+    {
+        "id":  "q-1798624848894",
+        "title":  "定積分による関数の漸化式と連立数列の一般項",
+        "category":  "数学III・C",
+        "difficulty":  3,
+        "tags":  [
+                     "積分法",
+                     "積分方程式",
+                     "漸化式",
+                     "数列",
+                     "京都大 (理)"
+                 ],
+        "problem":  "関数 $f_n(x)$（$n = 1, 2, 3, \\cdots$）は\n\n$$f_1(x) = 4x^2 + 1,$$\n\n$$f_n(x) = \\int_{0}^{1} \\bigl(3x^2 t f_{n-1}\u0027(t) + 3 f_{n-1}(t)\\bigr)\\,dt \\quad (n = 2, 3, 4, \\cdots)$$\n\nで帰納的に定義されている。この $f_n(x)$ を求めよ。",
+        "hint":  "R30：積分方程式において、∫[a→b] f(t)dt は文字でおき直し、∫[a→x] f(t)dt は x で微分せよ\n定積分の外に x^2 を出すと、f_n(x) = a_n x^2 + b_n の形（x の2次式）になることがわかる。係数の連立漸化式 a_n = 2a_{n-1}、b_n = 3b_{n-1} + a_{n-1} を立てて解く。\n\nR56：a_[n+1]=p・a_[n]+f(n)型の漸化式は、q^(n+1)で割るか、係数を比較して等比型に帰着させよ\nb_n = 3b_{n-1} + 2^n は b_n + 2^{n+1} = 3(b_{n-1} + 2^n)（または両辺を 2^{n+1} で割る）と変形すれば等比数列に帰着できる。",
+        "solution":  "### 【模範解答】\n\n与えられた漸化式で $x^2$ は積分変数 $t$ に関して定数であるから、$n \\geqq 2$ に対して\n\n$$f_n(x) = \\left(3\\int_{0}^{1} t f_{n-1}\u0027(t)\\,dt\\right)x^2 + 3\\int_{0}^{1} f_{n-1}(t)\\,dt$$\n\nと表せる。$f_1(x) = 4x^2 + 1$ であるから、すべての自然数 $n$ に対して $f_n(x)$ は定数 $a_n, b_n$ を用いて\n\n$$f_n(x) = a_n x^2 + b_n \\quad (a_1 = 4,\\ b_1 = 1)$$\n\nの形に書ける。このとき $f_{n-1}(t) = a_{n-1} t^2 + b_{n-1}$、$f_{n-1}\u0027(t) = 2a_{n-1} t$ であるから、$n \\geqq 2$ に対して\n\n$$a_n = 3\\int_{0}^{1} t(2a_{n-1} t)\\,dt = 6a_{n-1}\\left[\\dfrac{t^3}{3}\\right]_{0}^{1} = 2a_{n-1}$$\n\n$$b_n = 3\\int_{0}^{1} (a_{n-1} t^2 + b_{n-1})\\,dt = 3\\left[\\dfrac{a_{n-1}}{3}t^3 + b_{n-1} t\\right]_{0}^{1} = a_{n-1} + 3b_{n-1}$$\n\nを得る。まず $a_n = 2a_{n-1}$ と $a_1 = 4$ より、\n\n$$a_n = 4 \\cdot 2^{n-1} = 2^{n+1} \\quad (n \\geqq 1)$$\n\nである。これを $b_n$ の漸化式に代入すると、$n \\geqq 2$ に対して\n\n$$b_n = 3b_{n-1} + 2^n$$\n\nとなる。両辺に $2^{n+1}$ を加えると、\n\n$$b_n + 2^{n+1} = 3b_{n-1} + 2^n + 2 \\cdot 2^n = 3(b_{n-1} + 2^n)$$\n\nよって数列 $\\{b_n + 2^{n+1}\\}$ は初項 $b_1 + 2^2 = 1 + 4 = 5$、公比 $3$ の等比数列であるから、\n\n$$b_n + 2^{n+1} = 5 \\cdot 3^{n-1} \\implies b_n = 5 \\cdot 3^{n-1} - 2^{n+1} \\quad (n \\geqq 1)$$\n\n以上より、求める関数 $f_n(x)$ は\n\n$$\\bm{f_n(x) = 2^{n+1}x^2 + 5 \\cdot 3^{n-1} - 2^{n+1}}$$\n\n（$= 2^{n+1}(x^2 - 1) + 5 \\cdot 3^{n-1}$）である。\n\n---\n\n### 【詳細解説】\n\n1. $f_n(x) = a_n x^2 + b_n$ とおける根拠（R30）\n\n定積分 $\\displaystyle\\int_0^1 t f_{n-1}\u0027(t)\\,dt$ と $\\displaystyle\\int_0^1 f_{n-1}(t)\\,dt$ はどちらも $x$ を含まない定数になるため、$f_1(x)$ の形にかかわらず $n \\geqq 2$ では必ず $a_n x^2 + b_n$ の形になる。$f_1(x) = 4x^2 + 1$ も同じ形なので、$n = 1$ から統一して係数 $a_n, b_n$ の漸化式で処理できる。\n\n2. 検算\n\n$n = 1$ で $4x^2 + 1$、$n = 2$ で $f_2(x) = \\displaystyle\\int_0^1 (24x^2 t^2 + 12t^2 + 3)\\,dt = 8x^2 + 7$。公式に $n = 2$ を代入すると $2^3 x^2 + 5 \\cdot 3 - 2^3 = 8x^2 + 7$ となり一致する。",
+        "alternative":  "",
+        "createdAt":  "2026-12-30T10:00:48.894Z",
+        "updatedAt":  "2026-12-30T10:00:48.894Z"
+    },
+    {
+        "id":  "q-1798624848794",
+        "title":  "半角の公式と部分積分による振動積分の極限（リーマン・ルベーグ型）",
+        "category":  "数学III・C",
+        "difficulty":  3,
+        "tags":  [
+                     "積分法",
+                     "極限",
+                     "部分積分",
+                     "はさみうちの原理",
+                     "三角関数",
+                     "東京工業大"
+                 ],
+        "problem":  "極限値 $\\displaystyle\\lim_{n \\to \\infty} \\int_{0}^{\\frac{\\pi}{2}} \\dfrac{\\sin^2 nx}{1 + x}\\,dx$ を求めよ。",
+        "hint":  "R24：三角関数の諸公式は、加法定理から導ける\n半角の公式 sin^2 nx = (1 - cos 2nx)/2 を使って、n を含まない主項 ∫ (1/(2(1+x))) dx と振動項 ∫ (cos 2nx)/(2(1+x)) dx に分離する。\n\n部分積分法で振動項から 1/n をくくり出す\n∫ (cos 2nx)/(1+x) dx に部分積分法を適用すると係数 1/(2n) が前に出るため、|sin 2nx| ≦ 1 からはさみうちの原理で 0 に収束することを示せる。",
+        "solution":  "### 【模範解答】\n\n半角の公式 $\\sin^2 nx = \\dfrac{1 - \\cos 2nx}{2}$ を用いると、\n\n$$\\int_{0}^{\\frac{\\pi}{2}} \\dfrac{\\sin^2 nx}{1 + x}\\,dx = \\dfrac{1}{2}\\int_{0}^{\\frac{\\pi}{2}} \\dfrac{1}{1 + x}\\,dx - \\dfrac{1}{2}\\int_{0}^{\\frac{\\pi}{2}} \\dfrac{\\cos 2nx}{1 + x}\\,dx$$\n\nとなる。第1項は\n\n$$\\dfrac{1}{2}\\int_{0}^{\\frac{\\pi}{2}} \\dfrac{1}{1 + x}\\,dx = \\dfrac{1}{2}\\Bigl[\\log(1 + x)\\Bigr]_{0}^{\\frac{\\pi}{2}} = \\dfrac{1}{2}\\log\\left(1 + \\dfrac{\\pi}{2}\\right)$$\n\nである。次に第2項の積分 $J_n = \\displaystyle\\int_{0}^{\\frac{\\pi}{2}} \\dfrac{\\cos 2nx}{1 + x}\\,dx$ を部分積分法で変形する（$n \u003e 0$）。\n\n$$\\begin{aligned}\nJ_n \u0026= \\int_{0}^{\\frac{\\pi}{2}} \\left(\\dfrac{\\sin 2nx}{2n}\\right)\u0027 \\dfrac{1}{1 + x}\\,dx \\\\\n\u0026= \\left[\\dfrac{\\sin 2nx}{2n(1 + x)}\\right]_{0}^{\\frac{\\pi}{2}} + \\dfrac{1}{2n}\\int_{0}^{\\frac{\\pi}{2}} \\dfrac{\\sin 2nx}{(1 + x)^2}\\,dx \\\\\n\u0026= \\dfrac{\\sin n\\pi}{2n\\left(1 + \\dfrac{\\pi}{2}\\right)} + \\dfrac{1}{2n}\\int_{0}^{\\frac{\\pi}{2}} \\dfrac{\\sin 2nx}{(1 + x)^2}\\,dx\n\\end{aligned}$$\n\nここで $|\\sin n\\pi| \\leqq 1$ および $|\\sin 2nx| \\leqq 1$ を用いて $|J_n|$ を評価すると、\n\n$$\\begin{aligned}\n0 \\leqq |J_n| \u0026\\leqq \\dfrac{1}{2n\\left(1 + \\dfrac{\\pi}{2}\\right)} + \\dfrac{1}{2n}\\int_{0}^{\\frac{\\pi}{2}} \\dfrac{1}{(1 + x)^2}\\,dx \\\\\n\u0026= \\dfrac{1}{2n\\left(1 + \\dfrac{\\pi}{2}\\right)} + \\dfrac{1}{2n}\\left[-\\dfrac{1}{1 + x}\\right]_{0}^{\\frac{\\pi}{2}} \\\\\n\u0026= \\dfrac{1}{2n\\left(1 + \\dfrac{\\pi}{2}\\right)} + \\dfrac{1}{2n}\\left(1 - \\dfrac{1}{1 + \\dfrac{\\pi}{2}}\\right) \\\\\n\u0026= \\dfrac{1}{2n}\n\\end{aligned}$$\n\n$\\displaystyle\\lim_{n \\to \\infty} \\dfrac{1}{2n} = 0$ であるから、はさみうちの原理より $\\displaystyle\\lim_{n \\to \\infty} J_n = 0$ を得る。\n\nしたがって、求める極限値は\n\n$$\\lim_{n \\to \\infty} \\int_{0}^{\\frac{\\pi}{2}} \\dfrac{\\sin^2 nx}{1 + x}\\,dx = \\bm{\\dfrac{1}{2}\\log\\left(1 + \\dfrac{\\pi}{2}\\right)}$$\n\nである。\n\n---\n\n### 【詳細解説】\n\n1. 背景（リーマン・ルベーグの補題）\n\n滑らかな関数 $g(x)$ に対して $\\displaystyle\\lim_{n \\to \\infty} \\int_a^b g(x)\\cos nx\\,dx = 0$ となる事実は「リーマン・ルベーグの補題」として知られる。高速に振動する $\\cos 2nx$ の正と負の領域が打ち消し合うため極限が $0$ になり、結果として $\\sin^2 nx$ は平均値の $\\dfrac{1}{2}$ に置き換えた積分に収束する。\n\n2. $n$ が整数でない場合にも対応する評価\n\nもし $n$ が自然数なら $\\sin n\\pi = 0$ なので境界項はその場で消えるが、本解のように $|\\sin n\\pi| \\leqq 1$ で評価しておけば、$n$ が自然数でも実数でも関係なく $|J_n| \\leqq \\dfrac{1}{2n}$ がそのまま成り立つ。",
+        "alternative":  "",
+        "createdAt":  "2026-12-30T10:00:48.794Z",
+        "updatedAt":  "2026-12-30T10:00:48.794Z"
+    },
+    {
+        "id":  "q-1798624848694",
+        "title":  "減衰する振動絶対値積分の厳密計算と極限 2/π",
+        "category":  "数学III・C",
+        "difficulty":  5,
+        "tags":  [
+                     "積分法",
+                     "絶対値",
+                     "極限",
+                     "部分積分",
+                     "等比数列の和",
+                     "京都大 (理)"
+                 ],
+        "problem":  "次の極限値を求めよ。\n\n$$\\lim_{n \\to \\infty} \\int_{0}^{n\\pi} e^{-x}|\\sin nx|\\,dx.$$",
+        "hint":  "R29：絶対値付き関数の積分は、絶対値を外す境目と積分区間の位置関係を考えよ\n積分区間 [0, nπ] を x = kπ/n（k = 0, 1, ..., n^2）で n^2 個の小区間に分割すると、x = kπ/n + t の平行移動により各小区間の積分が e^{-kπ/n}・J_0 という公比 e^{-π/n} の等比数列になる。\n\n指数関数の基本極限 lim (1 - e^{-h})/h = 1 につなげる\n等比数列の和でまとめたあと、h = π/n → 0 として (π/n)/(1 - e^{-π/n}) → 1 を用いると極限 2/π が得られる。",
+        "solution":  "### 【模範解答】\n\n$n$ を正の整数とし、$I_n = \\displaystyle\\int_{0}^{n\\pi} e^{-x}|\\sin nx|\\,dx$ とおく。\n\n積分区間 $[0, n\\pi]$ を $x = \\dfrac{k\\pi}{n}$（$k = 0, 1, 2, \\dots, n^2$）で $n^2$ 個の小区間に分割すると、\n\n$$I_n = \\sum_{k=0}^{n^2 - 1} \\int_{\\frac{k\\pi}{n}}^{\\frac{(k+1)\\pi}{n}} e^{-x}|\\sin nx|\\,dx$$\n\n各区間において $x = \\dfrac{k\\pi}{n} + t$（$0 \\leqq t \\leqq \\dfrac{\\pi}{n}$）と置換すると、$dx = dt$ および $|\\sin(k\\pi + nt)| = \\sin nt$ であるから、\n\n$$\\int_{\\frac{k\\pi}{n}}^{\\frac{(k+1)\\pi}{n}} e^{-x}|\\sin nx|\\,dx = e^{-\\frac{k\\pi}{n}} \\int_{0}^{\\frac{\\pi}{n}} e^{-t}\\sin nt\\,dt$$\n\nとなる。ここで $J_0 = \\displaystyle\\int_{0}^{\\frac{\\pi}{n}} e^{-t}\\sin nt\\,dt$ を部分積分法を2回用いて計算する。\n\n$$\\begin{aligned}\nJ_0 \u0026= \\Bigl[-e^{-t}\\sin nt\\Bigr]_{0}^{\\frac{\\pi}{n}} + n\\int_{0}^{\\frac{\\pi}{n}} e^{-t}\\cos nt\\,dt \\\\\n\u0026= n\\left(\\Bigl[-e^{-t}\\cos nt\\Bigr]_{0}^{\\frac{\\pi}{n}} - n\\int_{0}^{\\frac{\\pi}{n}} e^{-t}\\sin nt\\,dt\\right) \\\\\n\u0026= n\\left(e^{-\\frac{\\pi}{n}} + 1\\right) - n^2 J_0\n\\end{aligned}$$\n\n移項して整理すると、\n\n$$J_0 = \\dfrac{n\\left(1 + e^{-\\frac{\\pi}{n}}\\right)}{n^2 + 1}$$\n\nを得る。したがって $I_n$ は初項 $1$、公比 $e^{-\\frac{\\pi}{n}}$（$\u003c 1$）、項数 $n^2$ の等比数列の和を用いて、\n\n$$\\begin{aligned}\nI_n \u0026= J_0 \\sum_{k=0}^{n^2 - 1} \\left(e^{-\\frac{\\pi}{n}}\\right)^k \\\\\n\u0026= \\dfrac{n\\left(1 + e^{-\\frac{\\pi}{n}}\\right)}{n^2 + 1} \\cdot \\dfrac{1 - e^{-n\\pi}}{1 - e^{-\\frac{\\pi}{n}}} \\\\\n\u0026= \\dfrac{n^2}{n^2 + 1} \\cdot \\dfrac{1}{\\pi} \\cdot \\dfrac{\\dfrac{\\pi}{n}}{1 - e^{-\\frac{\\pi}{n}}} \\cdot \\left(1 + e^{-\\frac{\\pi}{n}}\\right)\\left(1 - e^{-n\\pi}\\right)\n\\end{aligned}$$\n\nここで $h = \\dfrac{\\pi}{n}$ とおくと $n \\to \\infty$ のとき $h \\to +0$ であり、微分係数の定義より\n\n$$\\lim_{h \\to +0} \\dfrac{1 - e^{-h}}{h} = \\lim_{h \\to +0} \\dfrac{e^{-h} - e^0}{-h} = \\left.\\dfrac{d}{dx}(e^{-x})\\right|_{x=0} \\cdot (-1) = 1$$\n\nまた $\\displaystyle\\lim_{n \\to \\infty} \\dfrac{n^2}{n^2 + 1} = 1$、$\\displaystyle\\lim_{n \\to \\infty} \\left(1 + e^{-\\frac{\\pi}{n}}\\right) = 2$、$\\displaystyle\\lim_{n \\to \\infty} (1 - e^{-n\\pi}) = 1$ である。\n\nしたがって、求める極限値は\n\n$$\\lim_{n \\to \\infty} I_n = 1 \\cdot \\dfrac{1}{\\pi} \\cdot 1 \\cdot 2 \\cdot 1 = \\bm{\\dfrac{2}{\\pi}}$$\n\nである。\n\n---\n\n### 【詳細解説】\n\n1. 直感的な意味と検算\n\n$|\\sin nx|$ の1周期分の平均値は $\\dfrac{1}{\\pi}\\displaystyle\\int_0^{\\pi} \\sin u\\,du = \\dfrac{2}{\\pi}$ であり、$n \\to \\infty$ で高速に振動するため、$\\displaystyle\\int_0^{n\\pi} e^{-x}|\\sin nx|\\,dx \\to \\dfrac{2}{\\pi}\\int_0^{\\infty} e^{-x}\\,dx = \\dfrac{2}{\\pi} \\cdot 1 = \\dfrac{2}{\\pi}$ となる。\n\n2. 落とし穴（減点ポイント）\n\n- 小区間の個数のミス：区間の上端は $\\pi$ ではなく $n\\pi$ なので、幅 $\\dfrac{\\pi}{n}$ の小区間は $n$ 個ではなく $n^2$ 個になる。そのため等比数列の和の分子は $1 - \\left(e^{-\\frac{\\pi}{n}}\\right)^{n^2} = 1 - e^{-n\\pi}$ となる。\n- $\\dfrac{1 - e^{-h}}{h} \\to 1$ の処理：分子と分母に $\\dfrac{\\pi}{n}$ を補って $\\dfrac{n^2}{n^2 + 1}$ と $\\dfrac{\\frac{\\pi}{n}}{1 - e^{-\\frac{\\pi}{n}}}$ にきれいに分離する変形を押さえておくとミスがない。",
+        "alternative":  "### 【別解】部分積分を使わずに小区間ごとにはさみうちで求める方法\n\n各小区間 $\\left[\\dfrac{k\\pi}{n},\\ \\dfrac{(k + 1)\\pi}{n}\\right]$ で $e^{-\\frac{(k+1)\\pi}{n}} \\leqq e^{-x} \\leqq e^{-\\frac{k\\pi}{n}}$ かつ $\\displaystyle\\int_{\\frac{k\\pi}{n}}^{\\frac{(k+1)\\pi}{n}} |\\sin nx|\\,dx = \\dfrac{2}{n}$ であるから、\n\n$$\\dfrac{2}{n}\\sum_{k=0}^{n^2 - 1} e^{-\\frac{(k+1)\\pi}{n}} \\leqq I_n \\leqq \\dfrac{2}{n}\\sum_{k=0}^{n^2 - 1} e^{-\\frac{k\\pi}{n}}$$\n\n右辺は $\\dfrac{2}{n} \\cdot \\dfrac{1 - e^{-n\\pi}}{1 - e^{-\\frac{\\pi}{n}}} = \\dfrac{2}{\\pi} \\cdot \\dfrac{\\frac{\\pi}{n}}{1 - e^{-\\frac{\\pi}{n}}}(1 - e^{-n\\pi}) \\to \\dfrac{2}{\\pi}$ であり、左辺は右辺の $e^{-\\frac{\\pi}{n}}$ 倍なので同じく $\\dfrac{2}{\\pi}$ に収束する。はさみうちの原理より極限値 $\\dfrac{2}{\\pi}$ を得る。",
+        "createdAt":  "2026-12-30T10:00:48.694Z",
+        "updatedAt":  "2026-12-30T10:00:48.694Z"
+    },
+    {
+        "id":  "q-1798624848594",
+        "title":  "べき乗の差の不等式と交代和の極限（はさみうちと区分求積法）",
+        "category":  "数学III・C",
+        "difficulty":  3,
+        "tags":  [
+                     "積分法",
+                     "極限",
+                     "はさみうちの原理",
+                     "区分求積法",
+                     "京都大 (理)"
+                 ],
+        "problem":  "次の問に答えよ。\n\n(1) $m$ を正の整数，$a, b$ を $a \u003c b$ である正の実数とするとき，不等式\n\n$$m a^{m-1} \\leqq \\dfrac{b^m - a^m}{b - a} \\leqq m b^{m-1}$$\n\nが成立することを示せ。\n\n(2) 極限 $\\displaystyle\\lim_{n \\to \\infty} \\sum_{k=1}^{2n} (-1)^k \\left(\\dfrac{k}{2n}\\right)^{100}$ を求めよ。",
+        "hint":  "R94：整数問題でx^n±y^nの形をみたら、因数分解の利用を疑え\n(1) は (b^m - a^m)/(b - a) = b^{m-1} + b^{m-2}a + ... + a^{m-1}（m 項の和）と展開し、0 \u003c a \u003c b より各項が a^{m-1} 以上 b^{m-1} 以下であることから示す（平均値の定理でも同様に示せる）。\n\n隣り合う2項をペアにして (1) と区分求積法へ帰着させる\n(2) は交代和の奇数番目と偶数番目を2項ずつ組にして {(2j/2n)^100 - ((2j-1)/2n)^100} の形を作り、(1) を適用して区分求積法とはさみうちの原理で極限 1/2 を求める。",
+        "solution":  "### 【模範解答】\n\n(1) $m$ が正の整数、$0 \u003c a \u003c b$ より $b - a \u003e 0$ であり、\n\n$$\\dfrac{b^m - a^m}{b - a} = b^{m-1} + b^{m-2}a + b^{m-3}a^2 + \\cdots + b a^{m-2} + a^{m-1} = \\sum_{j=0}^{m-1} b^{m-1-j} a^j$$\n\nと表せる。$0 \u003c a \u003c b$ であるから、各 $j = 0, 1, \\dots, m - 1$ に対して\n\n$$a^{m-1} \\leqq b^{m-1-j} a^j \\leqq b^{m-1}$$\n\nが成り立つ。これを $j = 0$ から $m - 1$ までの $m$ 個の項について辺々加えると、\n\n$$m a^{m-1} \\leqq \\dfrac{b^m - a^m}{b - a} \\leqq m b^{m-1}$$\n\nが成立する。\n\n(2) 求める和を $S_n$ とおき、隣り合う2項（$k = 2j - 1$ と $k = 2j$）を組にすると、\n\n$$S_n = \\sum_{k=1}^{2n} (-1)^k \\left(\\dfrac{k}{2n}\\right)^{100} = \\sum_{j=1}^{n} \\left\\{ \\left(\\dfrac{2j}{2n}\\right)^{100} - \\left(\\dfrac{2j - 1}{2n}\\right)^{100} \\right\\}$$\n\n各 $j = 1, 2, \\dots, n$ に対して、(1) の不等式で $m = 100$、$a = \\dfrac{2j - 1}{2n}$、$b = \\dfrac{2j}{2n}$（$0 \u003c a \u003c b$、$b - a = \\dfrac{1}{2n}$）とおくと、\n\n$$100\\left(\\dfrac{2j - 1}{2n}\\right)^{99} \\cdot \\dfrac{1}{2n} \\leqq \\left(\\dfrac{2j}{2n}\\right)^{100} - \\left(\\dfrac{2j - 1}{2n}\\right)^{100} \\leqq 100\\left(\\dfrac{2j}{2n}\\right)^{99} \\cdot \\dfrac{1}{2n}$$\n\nさらに左辺について、$j \\geqq 1$ より $\\dfrac{2j - 1}{2n} \u003e \\dfrac{2j - 2}{2n} = \\dfrac{j - 1}{n} \\geqq 0$ であるから、\n\n$$\\dfrac{50}{n}\\left(\\dfrac{j - 1}{n}\\right)^{99} \u003c \\left(\\dfrac{2j}{2n}\\right)^{100} - \\left(\\dfrac{2j - 1}{2n}\\right)^{100} \\leqq \\dfrac{50}{n}\\left(\\dfrac{j}{n}\\right)^{99}$$\n\nが成り立つ。これを $j = 1, 2, \\dots, n$ について辺々加えると、\n\n$$\\dfrac{50}{n}\\sum_{j=1}^{n} \\left(\\dfrac{j - 1}{n}\\right)^{99} \u003c S_n \\leqq \\dfrac{50}{n}\\sum_{j=1}^{n} \\left(\\dfrac{j}{n}\\right)^{99}$$\n\nここで区分求積法より、左辺と右辺はともに $n \\to \\infty$ のとき\n\n$$50\\int_{0}^{1} x^{99}\\,dx = 50\\left[\\dfrac{x^{100}}{100}\\right]_{0}^{1} = \\dfrac{50}{100} = \\dfrac{1}{2}$$\n\nに収束する。したがって、はさみうちの原理より\n\n$$\\bm{\\lim_{n \\to \\infty} \\sum_{k=1}^{2n} (-1)^k \\left(\\dfrac{k}{2n}\\right)^{100} = \\dfrac{1}{2}}$$\n\nである。\n\n---\n\n### 【詳細解説】\n\n1. (2) の一般化（指数 $100$ を任意の自然数 $m$ にしても $\\dfrac{1}{2}$）\n\n一般の $m$ でも $\\dfrac{m}{2}\\displaystyle\\int_0^1 x^{m-1}\\,dx = \\dfrac{m}{2} \\cdot \\dfrac{1}{m} = \\dfrac{1}{2}$ となり、実は指数が何乗であっても極限は常に $\\dfrac{1}{2}$ になる（$f(x) = x^m$ について $\\dfrac{1}{2}\\{f(1) - f(0)\\} = \\dfrac{1}{2}$ に対応している）。\n\n2. 落とし穴（減点ポイント）\n\n- 左辺の下界を $\\dfrac{j - 1}{n}$ に落とす工夫：$\\dfrac{50}{n}\\displaystyle\\sum_{j=1}^n \\left(\\dfrac{2j - 1}{2n}\\right)^{99}$ のままだと区分求積法の標準形 $\\dfrac{1}{n}\\sum f\\left(\\dfrac{j}{n}\\right)$ とわずかにずれるが、$\\dfrac{2j - 1}{2n} \u003e \\dfrac{j - 1}{n}$ と1段だけ落とせば、$\\displaystyle\\sum_{j=1}^n \\left(\\dfrac{j - 1}{n}\\right)^{99} = \\sum_{i=0}^{n-1} \\left(\\dfrac{i}{n}\\right)^{99}$ としてそのまま区分求積法が使える。",
+        "alternative":  "### 【別解】(1) を平均値の定理で示す方法\n\n$f(x) = x^m$ に対して閉区間 $[a, b]$ で平均値の定理を適用すると、$\\dfrac{b^m - a^m}{b - a} = m c^{m-1}$（$a \u003c c \u003c b$）を満たす実数 $c$ が存在する。$m - 1 \\geqq 0$ かつ $0 \u003c a \u003c c \u003c b$ より $a^{m-1} \\leqq c^{m-1} \\leqq b^{m-1}$ となるため、両辺に $m$ を掛けて $m a^{m-1} \\leqq \\dfrac{b^m - a^m}{b - a} \\leqq m b^{m-1}$ を得る。",
+        "createdAt":  "2026-12-30T10:00:48.594Z",
+        "updatedAt":  "2026-12-30T10:00:48.594Z"
+    },
+    {
+        "id":  "q-1798624848494",
+        "title":  "対数関数 log(1 + x) のマクローリン近似不等式と log 1.1 の数値評価",
+        "category":  "数学III・C",
+        "difficulty":  2,
+        "tags":  [
+                     "積分法",
+                     "不等式の証明",
+                     "等比数列の和",
+                     "数値評価",
+                     "奈良教育大 (理)"
+                 ],
+        "problem":  "$m$ を自然数とし，$x \u003e 0$ とするとき，次の問に答えよ。\n\n(1) 次の不等式を示せ。\n\n$$\\log(1 + x) \u003e x - \\dfrac{1}{2}x^2 + \\dfrac{1}{3}x^3 - \\dfrac{1}{4}x^4 + \\cdots - \\dfrac{1}{2m}x^{2m}.$$\n\n(2) 次の不等式を示せ。\n\n$$\\log(1 + x) \u003c x - \\dfrac{1}{2}x^2 + \\dfrac{1}{3}x^3 - \\dfrac{1}{4}x^4 + \\cdots + \\dfrac{1}{2m + 1}x^{2m+1}.$$\n\n(3) (1), (2) を使って $\\log 1.1$ の値を小数点以下 $3$ 桁まで求めよ。",
+        "hint":  "log(1 + x) = ∫[0→x] 1/(1 + t) dt と等比数列の和の公式を組み合わせる\n(1)・(2) は等比数列の和 1 - t + t^2 - ... + (-1)^{N-1} t^{N-1} = (1 - (-t)^N)/(1 + t) を変形して 1/(1 + t) との差を 0 から x まで積分すると、N = 2m で正の積分、N = 2m + 1 で負の積分になることが一目でわかる。\n\nR3：方針が立たない時は、「解けるように作られている」視点で糸口を探せ\n(3) は x = 0.1 としてまず最小の m = 1 を代入してみると、下限 0.095・上限 0.09533... となり、m = 1 だけで小数点以下3桁が確定する。",
+        "solution":  "### 【模範解答】\n\n任意の自然数 $N$ と $t \u003e 0$ に対して、初項 $1$、公比 $-t$、項数 $N$ の等比数列の和の公式より\n\n$$1 - t + t^2 - t^3 + \\cdots + (-1)^{N-1} t^{N-1} = \\dfrac{1 - (-t)^N}{1 + t}$$\n\nしたがって、\n\n$$\\dfrac{1}{1 + t} - \\left\\{1 - t + t^2 - t^3 + \\cdots + (-1)^{N-1} t^{N-1}\\right\\} = \\dfrac{(-t)^N}{1 + t} \\quad \\cdots \\text{①}$$\n\nが成り立つ。① の両辺を $t = 0$ から $t = x$（$x \u003e 0$）まで積分すると、$\\displaystyle\\int_{0}^{x} \\dfrac{1}{1 + t}\\,dt = \\log(1 + x)$ より\n\n$$\\log(1 + x) - \\left\\{x - \\dfrac{1}{2}x^2 + \\dfrac{1}{3}x^3 - \\dfrac{1}{4}x^4 + \\cdots + \\dfrac{(-1)^{N-1}}{N}x^N\\right\\} = \\int_{0}^{x} \\dfrac{(-t)^N}{1 + t}\\,dt \\quad \\cdots \\text{②}$$\n\nを得る。\n\n(1) ② において $N = 2m$（偶数）とおくと、$0 \u003c t \\leqq x$ で $\\dfrac{(-t)^{2m}}{1 + t} = \\dfrac{t^{2m}}{1 + t} \u003e 0$ であるから、\n\n$$\\int_{0}^{x} \\dfrac{t^{2m}}{1 + t}\\,dt \u003e 0$$\n\nよって、\n\n$$\\log(1 + x) \u003e x - \\dfrac{1}{2}x^2 + \\dfrac{1}{3}x^3 - \\dfrac{1}{4}x^4 + \\cdots - \\dfrac{1}{2m}x^{2m}$$\n\nが成り立つ。\n\n(2) ② において $N = 2m + 1$（奇数）とおくと、$0 \u003c t \\leqq x$ で $\\dfrac{(-t)^{2m+1}}{1 + t} = -\\dfrac{t^{2m+1}}{1 + t} \u003c 0$ であるから、\n\n$$\\int_{0}^{x} \\dfrac{(-t)^{2m+1}}{1 + t}\\,dt \u003c 0$$\n\nよって、\n\n$$\\log(1 + x) \u003c x - \\dfrac{1}{2}x^2 + \\dfrac{1}{3}x^3 - \\dfrac{1}{4}x^4 + \\cdots + \\dfrac{1}{2m + 1}x^{2m+1}$$\n\nが成り立つ。\n\n(3) (1), (2) において $m = 1,\\ x = 0.1$ を代入すると、\n\n$$0.1 - \\dfrac{(0.1)^2}{2} \u003c \\log 1.1 \u003c 0.1 - \\dfrac{(0.1)^2}{2} + \\dfrac{(0.1)^3}{3}$$\n\n各辺を計算すると、\n\n$$0.1 - 0.005 = 0.095$$\n\n$$0.095 + \\dfrac{0.001}{3} = 0.095333\\cdots \u003c 0.0954$$\n\nよって $0.095 \u003c \\log 1.1 \u003c 0.0954$（特に $0.0950 \u003c \\log 1.1 \u003c 0.0955$）が成り立つ。したがって、小数第4位を切り捨てても四捨五入しても、$\\log 1.1$ の小数点以下 $3$ 桁までの値は\n\n$$\\bm{0.095}$$\n\nである。\n\n---\n\n### 【詳細解説】\n\n1. 微分による証明との比較\n\n(1)・(2) は差をとって $x$ で微分する方法でも示せるが、微分すると導関数がそのまま ① の $\\dfrac{(-x)^N}{1 + x}$ になり、結局同じ計算になる。積分の形 ② から出発すれば、剰余項が $\\displaystyle\\int_0^x \\dfrac{(-t)^N}{1 + t}\\,dt$ として陽に表せるうえ、(1) と (2) を1つの等式 ② から統一的に導ける（$N = 2m$ と $N = 2m + 1$ の代入のみ）。\n\n2. (3) の精度確認\n\n実際の値は $\\log 1.1 \\approx 0.09531018$ である。$m = 1$ の時点で $0.0950 \u003c \\log 1.1 \u003c 0.0954 \u003c 0.0955$ となるため、小数点以下3桁の決定（切り捨て・四捨五入のどちらの解釈でも `0.095`）が $m = 1$ だけで完結する。",
+        "alternative":  "",
+        "createdAt":  "2026-12-30T10:00:48.494Z",
+        "updatedAt":  "2026-12-30T10:00:48.494Z"
+    },
+    {
         "id":  "q-1798624187724",
         "title":  "対数を含む関数のグラフ・接線のy切片の最大値と平均値の定理",
         "category":  "数学III・C",
