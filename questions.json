@@ -479,12 +479,11 @@
   },
   {
     "id": "q-1798624849594",
-    "title": "1/cos θ の不定積分と媒介変数表示された曲線の長さ",
+    "title": "不定積分と媒介変数表示された曲線の長さ",
     "category": "数学III・C",
     "difficulty": 2,
     "tags": [
       "積分法",
-      "置換積分",
       "曲線の長さ",
       "三角関数",
       "広島大 (理)"
@@ -494,7 +493,7 @@
     "solution": "(1) \n分母・分子に $\\cos\\theta$ を掛けると、\n\n$$\\int \\dfrac{1}{\\cos\\theta}\\,d\\theta = \\int \\dfrac{\\cos\\theta}{\\cos^2\\theta}\\,d\\theta = \\int \\dfrac{\\cos\\theta}{1 - \\sin^2\\theta}\\,d\\theta$$\n\nここで $t = \\sin\\theta$ とおくと $dt = \\cos\\theta\\,d\\theta$ であるから、部分分数分解を用いて\n\n$$\\begin{aligned}\n\\int \\dfrac{1}{1 - t^2}\\,dt &= \\dfrac{1}{2}\\int \\left(\\dfrac{1}{1 + t} + \\dfrac{1}{1 - t}\\right) dt \\\\\n&= \\dfrac{1}{2}\\bigl(\\log|1 + t| - \\log|1 - t|\\bigr) + C \\\\\n&= \\dfrac{1}{2}\\log\\left|\\dfrac{1 + t}{1 - t}\\right| + C\n\\end{aligned}$$\n\n$t = \\sin\\theta$ を戻すと、$\\cos\\theta \\neq 0$ のとき $|\\sin\\theta| < 1$ より $\\dfrac{1 + \\sin\\theta}{1 - \\sin\\theta} > 0$ であるから、\n\n$$\\bm{\\dfrac{1}{2}\\log\\dfrac{1 + \\sin\\theta}{1 - \\sin\\theta} + C} \\quad (C \\text{ は積分定数})$$\n\n(2) \n$x(\\theta),\\ y(\\theta)$ を $\\theta$ で微分すると、\n\n$$x'(\\theta) = 1 + \\tan\\theta,\\qquad y'(\\theta) = 1 - \\tan\\theta$$\n\nしたがって、\n\n$$\\begin{aligned}\n\\{x'(\\theta)\\}^2 + \\{y'(\\theta)\\}^2 &= (1 + \\tan\\theta)^2 + (1 - \\tan\\theta)^2 \\\\\n&= 2(1 + \\tan^2\\theta) \\\\\n&= \\dfrac{2}{\\cos^2\\theta}\n\\end{aligned}$$\n\n$0 \\leqq \\theta \\leqq \\dfrac{\\pi}{3}$ において $\\cos\\theta > 0$ であるから、求める曲線の長さ $L$ は (1) の結果を用いて\n\n$$\\begin{aligned}\nL &= \\int_{0}^{\\frac{\\pi}{3}} \\sqrt{\\{x'(\\theta)\\}^2 + \\{y'(\\theta)\\}^2}\\,d\\theta \\\\\n&= \\int_{0}^{\\frac{\\pi}{3}} \\dfrac{\\sqrt{2}}{\\cos\\theta}\\,d\\theta \\\\\n&= \\dfrac{\\sqrt{2}}{2}\\left[\\log\\dfrac{1 + \\sin\\theta}{1 - \\sin\\theta}\\right]_{0}^{\\frac{\\pi}{3}} \\\\\n&= \\dfrac{\\sqrt{2}}{2}\\left(\\log\\dfrac{1 + \\dfrac{\\sqrt{3}}{2}}{1 - \\dfrac{\\sqrt{3}}{2}} - \\log 1\\right) \\\\\n&= \\dfrac{\\sqrt{2}}{2}\\log\\dfrac{2 + \\sqrt{3}}{2 - \\sqrt{3}} \\\\\n&= \\dfrac{\\sqrt{2}}{2}\\log(2 + \\sqrt{3})^2 \\\\\n&= \\bm{\\sqrt{2}\\log(2 + \\sqrt{3})}\n\\end{aligned}$$\n\nである。\n\n---\n\n### 【詳細解説】\n\n1. (1) の別表現について\n\n$\\dfrac{1 + \\sin\\theta}{1 - \\sin\\theta} = \\dfrac{(1 + \\sin\\theta)^2}{\\cos^2\\theta}$ であるため、答えは $\\log\\left|\\dfrac{1 + \\sin\\theta}{\\cos\\theta}\\right| + C$ や $\\log\\left|\\tan\\left(\\dfrac{\\theta}{2} + \\dfrac{\\pi}{4}\\right)\\right| + C$ と書いても完全に同値である。\n\n2. (2) の計算ミス防止\n\n$0 \\leqq \\theta \\leqq \\dfrac{\\pi}{3}$ で $\\cos\\theta > 0$ であることを確認してから $\\sqrt{\\dfrac{2}{\\cos^2\\theta}} = \\dfrac{\\sqrt{2}}{\\cos\\theta}$ と根号を外すこと。また最後の有理化 $\\dfrac{2 + \\sqrt{3}}{2 - \\sqrt{3}} = \\dfrac{(2 + \\sqrt{3})^2}{4 - 3} = (2 + \\sqrt{3})^2$ により係数 $\\dfrac{1}{2}$ が約分されて簡潔な形になる。",
     "alternative": "",
     "createdAt": "2026-12-30T10:00:49.594Z",
-    "updatedAt": "2027-01-01T08:32:59.170Z"
+    "updatedAt": "2027-01-01T08:33:35.547Z"
   },
   {
     "id": "q-1798624849494",
