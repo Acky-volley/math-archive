@@ -498,22 +498,21 @@
   },
   {
     "id": "q-1798624849494",
-    "title": "定積分 I_n = ∫[0→1] x^n e^(-x) dx の漸化式と一般項",
+    "title": "定積分の漸化式と一般項",
     "category": "数学III・C",
     "difficulty": 3,
     "tags": [
       "積分法",
-      "部分積分",
+      "数列",
       "漸化式",
-      "階乗",
       "琉球大 (理)"
     ],
     "problem": "$I_n = \\displaystyle\\int_{0}^{1} x^n e^{-x}\\,dx$ とするとき，\n\n(1) $I_n$ と $I_{n-1}$ の関係式をつくれ。\n\n(2) $I_n$ を求めよ。",
-    "hint": "R58：a_[n]の係数にnが含まれる漸化式は、f(n)a_[n]の固まりが作れるように調整せよ\n(1) で部分積分により I_n = n I_{n-1} - 1/e を導いたあと、(2) では両辺を n! で割ることで I_n/n! - I_{n-1}/(n-1)! = -1/(e・n!) の階差型に帰着させる。",
-    "solution": "### 【模範解答】\n\n(1) $n \\geqq 1$ とする。部分積分法により、\n\n$$\\begin{aligned}\nI_n &= \\int_{0}^{1} x^n (-e^{-x})'\\,dx \\\\\n&= \\Bigl[-x^n e^{-x}\\Bigr]_{0}^{1} + n\\int_{0}^{1} x^{n-1} e^{-x}\\,dx \\\\\n&= -\\dfrac{1}{e} + n I_{n-1}\n\\end{aligned}$$\n\nしたがって、求める関係式は\n\n$$\\bm{I_n = n I_{n-1} - \\dfrac{1}{e}} \\quad (n \\geqq 1)$$\n\nである。\n\n(2) まず $n = 0$ のとき、\n\n$$I_0 = \\int_{0}^{1} e^{-x}\\,dx = \\Bigl[-e^{-x}\\Bigr]_{0}^{1} = 1 - \\dfrac{1}{e}$$\n\nである。次に (1) の両辺を $n!$（$> 0$）で割ると、$n \\geqq 1$ に対して\n\n$$\\dfrac{I_n}{n!} - \\dfrac{I_{n-1}}{(n - 1)!} = -\\dfrac{1}{e \\cdot n!}$$\n\nを得る。これを $k = 1, 2, \\dots, n$ について辺々加えると、\n\n$$\\dfrac{I_n}{n!} - \\dfrac{I_0}{0!} = -\\dfrac{1}{e}\\sum_{k=1}^{n} \\dfrac{1}{k!}$$\n\nここで $0! = 1$、$I_0 = 1 - \\dfrac{1}{e}$ であるから、\n\n$$\\dfrac{I_n}{n!} = 1 - \\dfrac{1}{e} - \\dfrac{1}{e}\\sum_{k=1}^{n} \\dfrac{1}{k!} = 1 - \\dfrac{1}{e}\\sum_{k=0}^{n} \\dfrac{1}{k!}$$\n\n両辺に $n!$ を掛けて、\n\n$$\\bm{I_n = n!\\left(1 - \\dfrac{1}{e}\\sum_{k=0}^{n} \\dfrac{1}{k!}\\right)}$$\n\nを得る（この式は $n = 0$ のときも $I_0 = 1 - \\dfrac{1}{e}$ となって成り立つ）。\n\n---\n\n### 【詳細解説】\n\n1. $n!$ で割る発想（R58）\n\n$I_n - n I_{n-1} = -\\dfrac{1}{e}$ のように $I_{n-1}$ の係数に $n$ が掛かっている漸化式では、両辺を $n!$ で割ると $\\dfrac{n}{n!} = \\dfrac{1}{(n - 1)!}$ となり、$\\dfrac{I_n}{n!}$ についての階差数列に帰着する。この変形は積分漸化式で頻出の重要手法である。\n\n2. 検算と自然対数の底 $e$ との関係\n\n$n = 1$ で $I_1 = 1 - \\dfrac{2}{e}$、$n = 2$ で $I_2 = 2 - \\dfrac{5}{e}$ となり漸化式と一致する。また $0 < I_n \\leqq \\displaystyle\\int_0^1 x^n\\,dx = \\dfrac{1}{n + 1}$ より $\\dfrac{I_n}{n!} \\to 0$ となるため、両辺の極限から有名なマクローリン展開 $e = \\displaystyle\\sum_{k=0}^{\\infty} \\dfrac{1}{k!}$ が導かれる。",
+    "hint": "R58：$a_n$の係数に$n$が含まれる漸化式は、$f(n)a_n$の固まりが作れるように調整せよ\n(1) で部分積分により $I_n = n I_{n-1} - \\dfrac{1}{e}$ を導いたあと、(2) では両辺を $n!$ で割ることで $\\dfrac{I_n}{n!} - \\dfrac{I_{n-1}}{(n-1)!} = -\\dfrac{1}{e・n!}$ の階差型に帰着させる。",
+    "solution": "(1) \n$n \\geqq 1$ とする。部分積分法により、\n\n$$\\begin{aligned}\nI_n &= \\int_{0}^{1} x^n (-e^{-x})'\\,dx \\\\\n&= \\Bigl[-x^n e^{-x}\\Bigr]_{0}^{1} + n\\int_{0}^{1} x^{n-1} e^{-x}\\,dx \\\\\n&= -\\dfrac{1}{e} + n I_{n-1}\n\\end{aligned}$$\n\nしたがって、求める関係式は\n\n$$\\bm{I_n = n I_{n-1} - \\dfrac{1}{e}} \\quad (n \\geqq 1)$$\n\nである。\n\n(2) \nまず $n = 0$ のとき、\n\n$$I_0 = \\int_{0}^{1} e^{-x}\\,dx = \\Bigl[-e^{-x}\\Bigr]_{0}^{1} = 1 - \\dfrac{1}{e}$$\n\nである。次に (1) の両辺を $n!$（$> 0$）で割ると、$n \\geqq 1$ に対して\n\n$$\\dfrac{I_n}{n!} - \\dfrac{I_{n-1}}{(n - 1)!} = -\\dfrac{1}{e \\cdot n!}$$\n\nを得る。これを $k = 1, 2, \\dots, n$ について辺々加えると、\n\n$$\\dfrac{I_n}{n!} - \\dfrac{I_0}{0!} = -\\dfrac{1}{e}\\sum_{k=1}^{n} \\dfrac{1}{k!}$$\n\nここで $0! = 1$、$I_0 = 1 - \\dfrac{1}{e}$ であるから、\n\n$$\\dfrac{I_n}{n!} = 1 - \\dfrac{1}{e} - \\dfrac{1}{e}\\sum_{k=1}^{n} \\dfrac{1}{k!} = 1 - \\dfrac{1}{e}\\sum_{k=0}^{n} \\dfrac{1}{k!}$$\n\n両辺に $n!$ を掛けて、\n\n$$\\bm{I_n = n!\\left(1 - \\dfrac{1}{e}\\sum_{k=0}^{n} \\dfrac{1}{k!}\\right)}$$\n\nを得る（この式は $n = 0$ のときも $I_0 = 1 - \\dfrac{1}{e}$ となって成り立つ）。\n\n---\n\n### 【詳細解説】\n\n1. $n!$ で割る発想（R58）\n\n$I_n - n I_{n-1} = -\\dfrac{1}{e}$ のように $I_{n-1}$ の係数に $n$ が掛かっている漸化式では、両辺を $n!$ で割ると $\\dfrac{n}{n!} = \\dfrac{1}{(n - 1)!}$ となり、$\\dfrac{I_n}{n!}$ についての階差数列に帰着する。この変形は積分漸化式で頻出の重要手法である。\n\n2. 検算と自然対数の底 $e$ との関係\n\n$n = 1$ で $I_1 = 1 - \\dfrac{2}{e}$、$n = 2$ で $I_2 = 2 - \\dfrac{5}{e}$ となり漸化式と一致する。また $0 < I_n \\leqq \\displaystyle\\int_0^1 x^n\\,dx = \\dfrac{1}{n + 1}$ より $\\dfrac{I_n}{n!} \\to 0$ となるため、両辺の極限から有名なマクローリン展開 $e = \\displaystyle\\sum_{k=0}^{\\infty} \\dfrac{1}{k!}$ が導かれる。",
     "alternative": "",
     "createdAt": "2026-12-30T10:00:49.494Z",
-    "updatedAt": "2026-12-30T10:00:49.494Z"
+    "updatedAt": "2027-01-01T08:27:26.724Z"
   },
   {
     "id": "q-1798624849394",
